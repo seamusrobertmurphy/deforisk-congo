@@ -83,3 +83,15 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 ![Fig. 1](03.outputs/PNG/fig-market-access.png)
 
 *Fig. 1 Market access, Mai Ndombe and surroundings, 1 km. Red line, Mai Ndombe province; dashed lines, provinces; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more.*
+
+![Fig. 2](03.outputs/PNG/fig-demography.png)
+
+*Fig. 2 Rural demography, Mai Ndombe, 2018. Left, people per km² averaged within 3 km; right, local supply, people around each cell weighted by distance up to 8 km.*
+
+![Fig. 3](03.outputs/PNG/fig-market-ladder.png)
+
+*Fig. 3 Hours to the nearest settlement of at least 500 people (left) and 5,000 people (right), Mai Ndombe, 1 km. Cells beyond 24 hours take the top colour.*
+
+![Fig. 4](03.outputs/PNG/fig-haulage.png)
+
+*Fig. 4 Travel time and haulage, Mai Ndombe, 1 km. Top left, hours to the nearest district town; top right, bottom left and bottom right, haulage cost in km of truck haulage to the nearest district town, regional centre and Kinshasa. Cells beyond 24 hours or 600 km take the top colour.*

@@ -843,6 +843,72 @@ tmap::tm_shape(relief, bbox = sf::st_bbox(grid1k)) + tmap::tm_raster(col.scale =
   tmap::tm_layout(legend.text.size = 0.5, legend.title.size = 0.6)
 ```
 
+```{r}
+#| label: map-panels
+#| echo: true
+#| output: false
+# One panel per pressure layer, framed on Mai Ndombe with 30 km around it, over the same relief, water, borders and towns as the market access map
+frame_md <- sf::st_bbox(sf::st_buffer(sf::st_transform(mai_ndombe, lc_grid$crsCode), 30000))
+# The district towns and regional centres of the haulage layers are labelled too, from the town flags, beside the gazetteer's towns
+centre_points <- do.call(rbind, lapply(centres, \(x) sf::st_sf(NAME = x$name, geometry = sf::st_geometry(x))))
+towns_md <- rbind(centre_points, sf::st_sf(NAME = towns$NAME, geometry = sf::st_geometry(towns))[!towns$NAME %in% centre_points$NAME, ]) |>
+  sf::st_filter(sf::st_buffer(sf::st_as_sfc(frame_md), -10000))
+panel_map <- function(layer, title, scale) {
+  tmap::tm_shape(relief, bbox = frame_md) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
+    tmap::tm_shape(layer) + tmap::tm_raster(col.scale = scale, col_alpha = 0.75, col.legend = tmap::tm_legend(title = title, position = tmap::tm_pos_in("left", "top"), bg.color = "white", frame = TRUE, reverse = TRUE, height = 8)) +
+    tmap::tm_shape(lakes) + tmap::tm_polygons(fill = "turquoise", col = "turquoise4", lwd = 0.3) +
+    tmap::tm_shape(rivers) + tmap::tm_lines(col = "turquoise3", lwd = 0.6) +
+    tmap::tm_shape(provinces) + tmap::tm_borders(col = "grey35", lwd = 0.4, lty = "dashed") +
+    tmap::tm_shape(countries) + tmap::tm_borders(col = "grey20", lwd = 0.8) +
+    tmap::tm_shape(sf::st_transform(mai_ndombe, lc_grid$crsCode)) + tmap::tm_borders(col = "red", lwd = 1.2) +
+    tmap::tm_shape(towns_md) + tmap::tm_dots(size = 0.06, fill = "black") +
+    tmap::tm_labels("NAME", size = 0.4, col = "grey5", bgcol = "white", bgcol_alpha = 0.6, xmod = 0.4, options = tmap::opt_tm_labels(remove_overlap = TRUE)) +
+    tmap::tm_graticules(lines = TRUE, labels.rot = c(0, 90), lwd = 0.2, labels.size = 0.45) +
+    tmap::tm_scalebar(position = c("RIGHT", "BOTTOM"), text.size = 0.4) +
+    tmap::tm_compass(type = "4star", size = 1, color.dark = "gray60", text.color = "gray60", position = c("RIGHT", "TOP")) +
+    tmap::tm_credits("EPSG:32734", color = "gray40", size = 0.4, position = c("LEFT", "BOTTOM")) +
+    tmap::tm_layout(legend.text.size = 0.45, legend.title.size = 0.5)
+}
+```
+
+```{r}
+#| label: fig-demography
+#| fig-cap: "Rural demography, Mai Ndombe, 2018. Left, people per km² averaged within 3 km; right, local supply, people around each cell weighted by distance up to 8 km."
+#| echo: true
+#| fig-width: 6.5
+#| fig-height: 3.4
+tmap::tmap_arrange(
+  panel_map(terra::rast("03.outputs/TIF/population_2018_k3_500m.tif"), "People per km²", tmap::tm_scale_continuous_log1p(values = "brewer.yl_or_rd")),
+  panel_map(terra::rast("03.outputs/TIF/local_supply_1km.tif"), "Local supply", tmap::tm_scale_continuous_log1p(values = "brewer.yl_or_rd")),
+  ncol = 2)
+```
+
+```{r}
+#| label: fig-market-ladder
+#| fig-cap: "Hours to the nearest settlement of at least 500 people (left) and 5,000 people (right), Mai Ndombe, 1 km. Cells beyond 24 hours take the top colour."
+#| echo: true
+#| fig-width: 6.5
+#| fig-height: 3.4
+tmap::tmap_arrange(
+  panel_map(terra::rast("03.outputs/TIF/market_hours_500_1km.tif"), "Hours", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 24), outliers.trunc = c(FALSE, TRUE))),
+  panel_map(terra::rast("03.outputs/TIF/market_hours_5000_1km.tif"), "Hours", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 24), outliers.trunc = c(FALSE, TRUE))),
+  ncol = 2)
+```
+
+```{r}
+#| label: fig-haulage
+#| fig-cap: "Travel time and haulage, Mai Ndombe, 1 km. Top left, hours to the nearest district town; top right, bottom left and bottom right, haulage cost in km of truck haulage to the nearest district town, regional centre and Kinshasa. Cells beyond 24 hours or 600 km take the top colour."
+#| echo: true
+#| fig-width: 6.5
+#| fig-height: 6.8
+tmap::tmap_arrange(
+  panel_map(terra::rast("03.outputs/TIF/travel_hours_district_1km.tif"), "Hours", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 24), outliers.trunc = c(FALSE, TRUE))),
+  panel_map(terra::rast("03.outputs/TIF/haulage_district_1km.tif"), "Truck km", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 600), outliers.trunc = c(FALSE, TRUE))),
+  panel_map(terra::rast("03.outputs/TIF/haulage_regional_1km.tif"), "Truck km", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 600), outliers.trunc = c(FALSE, TRUE))),
+  panel_map(terra::rast("03.outputs/TIF/haulage_kinshasa_1km.tif"), "Truck km", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 600), outliers.trunc = c(FALSE, TRUE))),
+  ncol = 2)
+```
+
 ## Benchmark comparison
 
 Placeholder. The comparison with Verra's deforestation risk maps for Mai Ndombe and Equateur provinces [@verra2026jurisdictional] is waiting on access to the maps and on Verra's terms for their published use. In the meantime, the national forest reference emission level of the Democratic Republic of the Congo is being considered as a benchmark [@unfccc2018report]. Its deforestation areas for 2000 to 2014 came from reference samples [@unfccc2018report]. A global forest change dataset, such as that of @Hansen_2013, is being considered as a second benchmark.
