@@ -312,6 +312,57 @@ purrr::iwalk(nonforest, \(nf, y) if (!paste0("projects/manuscripts-december/asse
 ```
 
 ```{r}
+#| label: forest-change
+#| echo: true
+#| output: false
+# Forest change in VT0007's terms. Forest is the Trees class, and a pixel counts as forest at a date only if it was forest at every earlier date.
+# The change code is 3 for forest at all three dates, 2 for forest cleared between 2021 and 2026, 1 for forest cleared between 2016 and 2021 and 0 for non-forest in 2016
+trees <- purrr::map(c(`2016` = 2016L, `2021` = 2021L, `2026` = 2026L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/landcover_", y))$eq(5L))
+forest_2021 <- trees[["2016"]]$And(trees[["2021"]])
+change <- trees[["2016"]]$add(forest_2021)$add(forest_2021$And(trees[["2026"]]))$rename("change")
+# The area of each change class at 10 m runs as an Earth Engine task, because the province holds about 1.3 billion pixels
+area_asset <- "projects/manuscripts-december/assets/deforisk-congo/forest_change_area"
+listed_here <- c(purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name"), purrr::map_chr(purrr::keep(ee$data$getTaskList(), \(t) t$state %in% c("READY", "RUNNING")), \(t) paste0("projects/manuscripts-december/assets/deforisk-congo/", t$description)))
+if (!area_asset %in% listed_here) {
+  areas <- ee$Image$pixelArea()$addBands(change)$reduceRegion(reducer = ee$Reducer$sum()$group(1L, "change"), geometry = region, crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(NULL, areas))), description = "forest_change_area", assetId = area_asset)$start()
+}
+if (!file.exists("03.outputs/TBL/forest-change-area.csv") && area_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
+  groups <- ee$FeatureCollection(area_asset)$first()$get("groups")$getInfo()
+  readr::write_excel_csv(tibble::tibble(change = purrr::map_int(groups, "change"), km2 = purrr::map_dbl(groups, "sum") / 1e6), "03.outputs/TBL/forest-change-area.csv")
+}
+```
+
+```{r}
+#| label: forest-samples
+#| echo: true
+#| output: false
+# Two samples of 10 m forest pixels, drawn in Earth Engine with the seed 2026, each pixel carrying its change code and its distance to non-forest
+# The fit sample takes 5,000 pixels cleared between 2016 and 2021 and 5,000 kept, all forest in 2016. The test sample takes about 100,000 pixels at random
+# from forest in 2021, so the share of the clearing of 2021 to 2026 in each map's riskiest tenth is estimated from a simple random sample
+edge <- purrr::map(c(`2016` = 2016L, `2021` = 2021L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y)))
+sample_assets <- c(fit = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_fit", test = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_test")
+if (!sample_assets[["fit"]] %in% listed_here) {
+  fit_image <- change$eq(1L)$rename("cleared")$addBands(edge[["2016"]]$rename("edge_m"))$updateMask(trees[["2016"]])
+  ee$batch$Export$table$toAsset(collection = fit_image$stratifiedSample(numPoints = 5000L, classBand = "cleared", region = region, scale = 10, seed = 2026L, geometries = TRUE, tileScale = 4L), description = "forest_sample_fit", assetId = sample_assets[["fit"]])$start()
+}
+if (!sample_assets[["test"]] %in% listed_here) {
+  test_image <- change$eq(2L)$rename("cleared")$addBands(edge[["2021"]]$rename("edge_m"))$updateMask(forest_2021)
+  ee$batch$Export$table$toAsset(collection = test_image$sample(region = region, scale = 10, numPixels = 100000L, seed = 2026L, geometries = TRUE, tileScale = 4L), description = "forest_sample_test", assetId = sample_assets[["test"]])$start()
+}
+# Each finished sample is read once into a CSV of coordinates in the map projection, the cleared flag and the edge distance
+for (k in names(sample_assets)) {
+  file <- sprintf("03.outputs/TBL/forest-sample-%s.csv", k)
+  if (!file.exists(file) && sample_assets[[k]] %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
+    fetch(ee$FeatureCollection(sample_assets[[k]])$getDownloadURL("geojson"), sub("csv$", "geojson", file))
+    points <- sf::st_transform(sf::st_read(sub("csv$", "geojson", file), quiet = TRUE), lc_grid$crsCode)
+    readr::write_excel_csv(dplyr::bind_cols(tibble::as_tibble(sf::st_coordinates(points)), sf::st_drop_geometry(points)[, c("cleared", "edge_m")]), file)
+    file.remove(sub("csv$", "geojson", file))
+  }
+}
+```
+
+```{r}
 #| label: pressure-layers
 #| echo: true
 #| output: false
