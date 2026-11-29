@@ -1142,6 +1142,21 @@ if (!file.exists("03.outputs/TIF/risk_2021_100m.tif")) {
 ```
 
 ```{r}
+#| label: risk-map-test
+#| echo: true
+#| output: false
+# The same test over every 100 m cell of 2021 forest, weighting each cell by the share of it cleared between 2021 and 2026. A cell the forest summary
+# leaves empty for clearing had none, because Earth Engine writes a zero share as no data
+forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif")
+risk <- terra::rast("03.outputs/TIF/risk_2021_100m.tif")
+cell_test <- tibble::tibble(cleared = dplyr::coalesce(terra::values(forest_summary[["cleared_2021_2026"]])[, 1], 0),
+  edge = terra::values(risk[["edge"]])[, 1], pressures = terra::values(risk[["pressures"]])[, 1]) |>
+  dplyr::filter(!is.na(pressures))
+readr::write_excel_csv(tibble::tibble(Map = c("Forest edge", "Pressures"), cells = nrow(cell_test),
+  share = c(sum(cell_test$cleared[cell_test$edge == 10]), sum(cell_test$cleared[cell_test$pressures == 10])) / sum(cell_test$cleared)), "03.outputs/TBL/test-riskiest-tenth-100m.csv")
+```
+
+```{r}
 #| label: fig-risk
 #| fig-cap: "Forest clearing and deforestation risk, Mai Ndombe, 100 m. Top, share of each cell cleared in 2016 to 2021 and in 2021 to 2026; bottom, risk tenths for 2021 to 2026 from VT0007's benchmark, distance to the forest edge alone, and from the pressures model, 10 the riskiest."
 #| echo: true
