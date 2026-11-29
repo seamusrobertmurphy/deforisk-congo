@@ -23,12 +23,32 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 <tr><td align="left">Distance to the forest edge</td><td align="left">Lowers</td><td align="left">In the Democratic Republic of the Congo, 81.53% of the forest cover changes of 2000 to 2005 lay less than 1 km from existing secondary forest (Kibambe Lubamba, 2013).</td></tr>
 <tr><td align="left">Distance to new forest roads</td><td align="left">Mixed</td><td align="left">Each kilometre of first-cut road in the basin was followed by 186 ha of forest loss and degradation (Engert et al., 2025). Engert et al. (2025) wrote that industrial selective logging there could “degrade forests but lead to little outright deforestation”.</td></tr>
 <tr><td align="left">Distance to settlements and camps</td><td align="left">Lowers</td><td align="left">About 80% of the deforestation of 2015 to 2020 in the six countries lay within 3 km of the nearest road or settlement (Shapiro et al., 2023).</td></tr>
-<tr><td align="left">Territory’s share of Kinshasa’s charcoal</td><td align="left">Mixed</td><td align="left">In Mai Ndombe in 2021, 60% of producers made charcoal from trees felled to open fields (Dubiez et al., 2021). A review found “a mismatch” between wood energy use and forest degradation (Besisa Nguba et al., 2025).</td></tr>
+<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="left">Mixed</td><td align="left">In Mai Ndombe in 2021, 60% of producers made charcoal from trees felled to open fields (Dubiez et al., 2021). A review found “a mismatch” between wood energy use and forest degradation (Besisa Nguba et al., 2025).</td></tr>
 <tr><td align="left">Household wealth and cooking fuel</td><td align="left">Mixed</td><td align="left">Ngouhouo-Poufoun et al. (2024) found, among 1,035 households of the Tridom landscape shared by three countries, that “a marginally higher income from cocoa production-based livelihood portfolios is associated with six to seven times higher deforestation”. In two pilot sites of Equateur province, Samndong et al. (2018) found that “shifting cultivation is driven by the poverty conditions of the study area”. Behrendt et al. (2013) judged that charcoal supply “could represent the single biggest threat to Congo Basin forests in the coming decades”.</td></tr>
 </tbody>
 </table>
 
-*Table 2 Distance and population variables in 89 published risk models. Cap, a limit on travel time or distance. Decay, the form in which an effect fell with distance.*
+*Table 2 Forest and forest clearing, Mai Ndombe, 2016 to 2026, from the 10 m maps.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Class</th>
+<th align="right">Area (km²)</th>
+<th align="right">Share (%)</th>
+<th align="left">Per year (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Forest, 2016</td><td align="right">97,754</td><td align="right">76.10</td><td align="left"></td></tr>
+<tr><td align="left">Cleared, 2016 to 2021</td><td align="right">1,908</td><td align="right">1.95</td><td align="left">0.39</td></tr>
+<tr><td align="left">Forest, 2021</td><td align="right">95,846</td><td align="right">74.61</td><td align="left"></td></tr>
+<tr><td align="left">Cleared, 2021 to 2026</td><td align="right">3,780</td><td align="right">3.94</td><td align="left">0.79</td></tr>
+<tr><td align="left">Forest, 2026</td><td align="right">92,066</td><td align="right">71.67</td><td align="left"></td></tr>
+</tbody>
+</table>
+
+*Table 3 Distance and population variables in 89 published risk models. Cap, a limit on travel time or distance. Decay, the form in which an effect fell with distance.*
 
 <table>
 <thead>
@@ -54,7 +74,7 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </tbody>
 </table>
 
-*Table 3 Distances travelled for wood, fields and trade in 86 African field studies. Values, measurements read from the studies.*
+*Table 4 Distances travelled for wood, fields and trade in 86 African field studies. Values, measurements read from the studies.*
 
 <table>
 <thead>
@@ -95,3 +115,45 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 ![Fig. 4](03.outputs/PNG/fig-haulage.png)
 
 *Fig. 4 Travel time and haulage, Mai Ndombe, 1 km. Top left, hours to the nearest district town; top right, bottom left and bottom right, haulage cost in km of truck haulage to the nearest district town, regional centre and Kinshasa. Cells beyond 24 hours or 600 km take the top colour.*
+
+*Table 5 Logistic regression of forest clearing, Mai Ndombe, 2016 to 2021. Estimates in log odds per standard deviation; CI, confidence interval. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Predictor</th>
+<th align="left">Estimate</th>
+<th align="left">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Distance to forest edge</td><td align="left">-1.45***</td><td align="left">[-1.53, -1.36]</td></tr>
+<tr><td align="left">People per km², 8 km</td><td align="left">0.23***</td><td align="left">[0.12, 0.34]</td></tr>
+<tr><td align="left">Local supply</td><td align="left">0.04</td><td align="left">[-0.06, 0.15]</td></tr>
+<tr><td align="left">Hours to 10,000 people</td><td align="left">0.61***</td><td align="left">[0.48, 0.74]</td></tr>
+<tr><td align="left">Market access</td><td align="left">-0.04</td><td align="left">[-0.19, 0.11]</td></tr>
+<tr><td align="left">Haulage to district towns</td><td align="left">0.06</td><td align="left">[-0.06, 0.18]</td></tr>
+<tr><td align="left">Haulage to regional centres</td><td align="left">-0.81***</td><td align="left">[-1.00, -0.61]</td></tr>
+<tr><td align="left">Haulage to Kinshasa</td><td align="left">-0.73***</td><td align="left">[-0.92, -0.55]</td></tr>
+<tr><td align="left">Distance to forest road</td><td align="left">0.31***</td><td align="left">[0.23, 0.38]</td></tr>
+<tr><td align="left">Distance to settlement</td><td align="left">-0.38***</td><td align="left">[-0.46, -0.30]</td></tr>
+<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="left">-0.06</td><td align="left">[-0.13, 0.00]</td></tr>
+</tbody>
+</table>
+
+*Table 6 Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Map</th>
+<th align="right">Share (%)</th>
+<th align="left">95% CI</th>
+<th align="right">AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Forest edge</td><td align="right">45.3</td><td align="left">[43.5, 46.7]</td><td align="right">0.829</td></tr>
+<tr><td align="left">Pressures</td><td align="right">55.4</td><td align="left">[53.8, 57.0]</td><td align="right">0.878</td></tr>
+</tbody>
+</table>

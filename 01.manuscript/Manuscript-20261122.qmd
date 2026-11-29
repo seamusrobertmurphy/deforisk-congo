@@ -76,12 +76,14 @@ fetch <- function(url, file) if (!file.exists(file)) {
   download.file(url, paste0(file, ".part"), mode = "wb")
   file.rename(paste0(file, ".part"), file)
 }
-fmt_tbl <- function(df, right = NULL) {
+fmt_tbl <- function(df, right = NULL, md = NULL) {
   df <- dplyr::mutate(df, dplyr::across(dplyr::any_of("Year"), as.integer))
   right <- union(names(df)[vapply(df, is.numeric, TRUE)], right)
-  # Text cells are read as Markdown, so a citation inside a table prints and joins the reference list
-  flextable::flextable(df) |>
-    ftExtra::colformat_md() |>
+  # Columns named in md are read as Markdown, so a citation inside a table prints and joins the reference list. A cell that opens with a bracket
+  # starts with a non-breaking space, because LaTeX reads a bracket straight after flextable's font command as a font option
+  ft <- flextable::flextable(df)
+  if (!is.null(md)) ft <- rlang::inject(ftExtra::colformat_md(ft, j = !!md))
+  ft |>
     flextable::fontsize(size = 9, part = "all") |>
     flextable::align(align = "center", part = "header") |>
     flextable::align(j = setdiff(names(df), right), align = "left", part = "body") |>
@@ -228,7 +230,7 @@ pressures <- tibble::tribble(
   "Household wealth and cooking fuel", "Mixed", "@ngouhouopoufoun2024cocoa found, among 1,035 households of the Tridom landscape shared by three countries, that \"a marginally higher income from cocoa production-based livelihood portfolios is associated with six to seven times higher deforestation\". In two pilot sites of Equateur province, @samndong2018institutional found that \"shifting cultivation is driven by the poverty conditions of the study area\". @behrendt2013deforestation judged that charcoal supply \"could represent the single biggest threat to Congo Basin forests in the coming decades\"."
 )
 readr::write_excel_csv(pressures, "03.outputs/TBL/tbl-pressures.csv")
-fmt_tbl(pressures)
+fmt_tbl(pressures, md = "Reasoning")
 ```
 
 ```{r}
@@ -324,13 +326,30 @@ change <- trees[["2016"]]$add(forest_2021)$add(forest_2021$And(trees[["2026"]]))
 area_asset <- "projects/manuscripts-december/assets/deforisk-congo/forest_change_area"
 listed_here <- c(purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name"), purrr::map_chr(purrr::keep(ee$data$getTaskList(), \(t) t$state %in% c("READY", "RUNNING")), \(t) paste0("projects/manuscripts-december/assets/deforisk-congo/", t$description)))
 if (!area_asset %in% listed_here) {
-  areas <- ee$Image$pixelArea()$addBands(change)$reduceRegion(reducer = ee$Reducer$sum()$group(1L, "change"), geometry = region, crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e13, tileScale = 4L)
-  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(NULL, areas))), description = "forest_change_area", assetId = area_asset)$start()
+  # One band of pixel area for each change code, summed, because a table asset stores numbers but not lists
+  areas <- ee$Image$cat(purrr::map(0:3, \(k) ee$Image$pixelArea()$updateMask(change$eq(k))$rename(paste0("area_", k))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "forest_change_area", assetId = area_asset)$start()
 }
 if (!file.exists("03.outputs/TBL/forest-change-area.csv") && area_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
-  groups <- ee$FeatureCollection(area_asset)$first()$get("groups")$getInfo()
-  readr::write_excel_csv(tibble::tibble(change = purrr::map_int(groups, "change"), km2 = purrr::map_dbl(groups, "sum") / 1e6), "03.outputs/TBL/forest-change-area.csv")
+  sums <- ee$FeatureCollection(area_asset)$first()$toDictionary()$getInfo()
+  readr::write_excel_csv(tibble::tibble(change = 0:3, km2 = purrr::map_dbl(0:3, \(k) sums[[paste0("area_", k)]]) / 1e6), "03.outputs/TBL/forest-change-area.csv")
 }
+```
+
+```{r}
+#| label: tbl-forest-change
+#| tbl-cap: "Forest and forest clearing, Mai Ndombe, 2016 to 2026, from the 10 m maps."
+#| echo: true
+areas <- readr::read_csv("03.outputs/TBL/forest-change-area.csv", show_col_types = FALSE)
+km2 <- purrr::set_names(areas$km2, areas$change)
+forest <- c(`2016` = sum(km2[c("1", "2", "3")]), `2021` = sum(km2[c("2", "3")]), `2026` = km2[["3"]])
+forest_change <- tibble::tibble(
+  Class = c("Forest, 2016", "Cleared, 2016 to 2021", "Forest, 2021", "Cleared, 2021 to 2026", "Forest, 2026"),
+  `Area (km²)` = c(forest[["2016"]], km2[["1"]], forest[["2021"]], km2[["2"]], forest[["2026"]]),
+  `Share (%)` = c(100 * forest[["2016"]] / sum(km2), 100 * km2[["1"]] / forest[["2016"]], 100 * forest[["2021"]] / sum(km2), 100 * km2[["2"]] / forest[["2021"]], 100 * forest[["2026"]] / sum(km2)),
+  `Per year (%)` = c(NA, 100 * km2[["1"]] / forest[["2016"]] / 5, NA, 100 * km2[["2"]] / forest[["2021"]] / 5, NA))
+readr::write_excel_csv(forest_change, "03.outputs/TBL/tbl-forest-change.csv")
+fmt_tbl(dplyr::mutate(forest_change, `Area (km²)` = prettyNum(round(`Area (km²)`), big.mark = ","), dplyr::across(dplyr::ends_with("(%)"), \(x) ifelse(is.na(x), "", sprintf("%.2f", x)))), right = c("Area (km²)", "Share (%)", "Per year (%)"))
 ```
 
 ```{r}
@@ -958,6 +977,126 @@ tmap::tmap_arrange(
   panel_map(terra::rast("03.outputs/TIF/haulage_regional_1km.tif"), "Truck km", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 600), outliers.trunc = c(FALSE, TRUE))),
   panel_map(terra::rast("03.outputs/TIF/haulage_kinshasa_1km.tif"), "Truck km", tmap::tm_scale_continuous(values = "-viridis", limits = c(0, 600), outliers.trunc = c(FALSE, TRUE))),
   ncol = 2)
+```
+
+## Risk model
+
+```{r}
+#| label: model-data
+#| echo: true
+#| output: false
+# Every pressure layer read at each sampled pixel. Population comes from the map nearest the start of each period, 2018 for the fit and 2024 for the test,
+# and the edge distance from the forest map at the start of each period, as the samples carry it
+static_layers <- c(market_access = "market_access_1km", kinshasa_hours = "travel_time_kinshasa", district_hours = "travel_hours_district_1km",
+  regional_hours = "travel_hours_regional_1km", haul_district = "haulage_district_1km", haul_regional = "haulage_regional_1km",
+  haul_kinshasa = "haulage_kinshasa_1km", local_supply = "local_supply_1km", people_3km = "hrsl_people_3km_1km",
+  settlement_m = "settlement_distance", forest_road_m = "forest_road_distance", charcoal_share = "charcoal_share",
+  market_500 = "market_hours_500_1km", market_1500 = "market_hours_1500_1km", market_2500 = "market_hours_2500_1km",
+  market_5000 = "market_hours_5000_1km", market_10000 = "market_hours_10000_1km")
+period_layers <- list(fit = c(density_1km = "population_2018_k1_500m", density_3km = "population_2018_k3_500m", density_8km = "population_2018_k8_500m"),
+  test = c(density_1km = "population_2024_k1_500m", density_3km = "population_2024_k3_500m", density_8km = "population_2024_k8_500m"))
+model_data <- purrr::imap(period_layers, \(dens, k) {
+  file <- sprintf("03.outputs/TBL/forest-sample-%s.csv", k)
+  if (!file.exists(file)) return(NULL)
+  pts <- readr::read_csv(file, show_col_types = FALSE)
+  xy <- as.matrix(pts[, c("X", "Y")])
+  values <- purrr::map(c(static_layers, dens), \(f) terra::extract(terra::rast(sprintf("03.outputs/TIF/%s.tif", f)), xy, method = "bilinear")[, 1])
+  dplyr::bind_cols(pts, tibble::as_tibble(values))
+})
+```
+
+```{r}
+#| label: model-fit
+#| echo: true
+#| output: false
+# Logistic regression of clearing between 2016 and 2021 on the fit sample. Distances, hours, costs and densities enter as log(1 + x), and every predictor is
+# scaled to mean 0 and standard deviation 1 on the fit sample, so each coefficient is the change in log odds for one standard deviation
+skewed <- setdiff(c("edge_m", names(static_layers), names(period_layers$fit)), "charcoal_share")
+fit_data <- tidyr::drop_na(model_data$fit)
+centre <- purrr::map(c("edge_m", names(static_layers), names(period_layers$fit)), \(v) { x <- if (v %in% skewed) log1p(pmax(fit_data[[v]], 0)) else fit_data[[v]]; c(mean(x), stats::sd(x)) }) |>
+  purrr::set_names(c("edge_m", names(static_layers), names(period_layers$fit)))
+prep <- function(d) {
+  for (v in names(centre)) d[[v]] <- ((if (v %in% skewed) log1p(pmax(d[[v]], 0)) else d[[v]]) - centre[[v]][1]) / centre[[v]][2]
+  d
+}
+fit_data <- prep(fit_data)
+# Five folds drawn with the seed 2026 give cross-validated predictions for every pixel of the fit sample
+set.seed(2026)
+folds <- sample(rep(1:5, length.out = nrow(fit_data)))
+cross_validate <- function(predictors) {
+  form <- stats::reformulate(predictors, "cleared")
+  pred <- numeric(nrow(fit_data)); rmse <- matrix(NA, 5, 2, dimnames = list(NULL, c("train", "test")))
+  for (f in 1:5) {
+    m <- stats::glm(form, stats::binomial, fit_data[folds != f, ])
+    pred[folds == f] <- stats::predict(m, fit_data[folds == f, ], type = "response")
+    rmse[f, ] <- c(sqrt(mean((stats::fitted(m) - fit_data$cleared[folds != f])^2)), sqrt(mean((pred[folds == f] - fit_data$cleared[folds == f])^2)))
+  }
+  roc <- pROC::roc(fit_data$cleared, pred, quiet = TRUE)
+  ci <- as.numeric(pROC::ci.auc(roc))
+  # Theil's U bias, the share of the mean squared error due to the difference between the mean prediction and the mean outcome
+  tibble::tibble(auc = ci[2], auc_low = ci[1], auc_high = ci[3], rmse_ratio = mean(rmse[, "test"]) / mean(rmse[, "train"]),
+    theil_bias = (mean(pred) - mean(fit_data$cleared))^2 / mean((pred - fit_data$cleared)^2))
+}
+# The density radius and the market size are each chosen by the cross-validated area under the curve of a model holding that layer alone
+radius_skill <- purrr::map(names(period_layers$fit), cross_validate) |> purrr::list_rbind() |> dplyr::mutate(layer = names(period_layers$fit), .before = 1)
+market_skill <- purrr::map(grep("^market_[0-9]", names(static_layers), value = TRUE), cross_validate) |> purrr::list_rbind() |> dplyr::mutate(layer = grep("^market_[0-9]", names(static_layers), value = TRUE), .before = 1)
+readr::write_excel_csv(dplyr::bind_rows(radius_skill, market_skill), "03.outputs/TBL/layer-selection.csv")
+predictors <- c("edge_m", radius_skill$layer[which.max(radius_skill$auc)], "local_supply", market_skill$layer[which.max(market_skill$auc)], "market_access",
+  "haul_district", "haul_regional", "haul_kinshasa", "forest_road_m", "settlement_m", "charcoal_share")
+pressure_model <- stats::glm(stats::reformulate(predictors, "cleared"), stats::binomial, fit_data)
+model_skill <- dplyr::bind_rows(cross_validate("edge_m"), cross_validate(predictors)) |> dplyr::mutate(model = c("Forest edge", "Pressures"), .before = 1)
+readr::write_excel_csv(model_skill, "03.outputs/TBL/model-skill.csv")
+```
+
+```{r}
+#| label: tbl-model
+#| tbl-cap: "Logistic regression of forest clearing, Mai Ndombe, 2016 to 2021. Estimates in log odds per standard deviation; CI, confidence interval. \\* p ≤ 0.05, \\*\\* p ≤ 0.01, \\*\\*\\* p ≤ 0.001."
+#| echo: true
+labels <- c(edge_m = "Distance to forest edge", density_1km = "People per km², 1 km", density_3km = "People per km², 3 km", density_8km = "People per km², 8 km",
+  local_supply = "Local supply", market_500 = "Hours to 500 people", market_1500 = "Hours to 1,500 people", market_2500 = "Hours to 2,500 people",
+  market_5000 = "Hours to 5,000 people", market_10000 = "Hours to 10,000 people", market_access = "Market access", haul_district = "Haulage to district towns",
+  haul_regional = "Haulage to regional centres", haul_kinshasa = "Haulage to Kinshasa", forest_road_m = "Distance to forest road",
+  settlement_m = "Distance to settlement", charcoal_share = "Territory's share of Kinshasa's charcoal")
+coefs <- broom::tidy(pressure_model, conf.int = TRUE) |>
+  dplyr::filter(term != "(Intercept)") |>
+  dplyr::transmute(Predictor = labels[term],
+    Estimate = paste0(sprintf("%.2f", estimate), dplyr::case_when(p.value <= 0.001 ~ "***", p.value <= 0.01 ~ "**", p.value <= 0.05 ~ "*", .default = "")),
+    `95% CI` = sprintf("\u00a0[%.2f, %.2f]", conf.low, conf.high))
+readr::write_excel_csv(coefs, "03.outputs/TBL/tbl-model.csv")
+fmt_tbl(coefs, right = c("Estimate", "95% CI"))
+```
+
+```{r}
+#| label: test-risk
+#| echo: true
+#| output: false
+# VT0007's benchmark ranks forest by its distance to non-forest alone, the nearest first; the pressure model ranks it by its predicted log odds.
+# Each map's riskiest tenth is the tenth of the 2021 forest sample it ranks highest, ties broken at random with the seed 2026, and the test is the share
+# of the sampled pixels cleared between 2021 and 2026 that fell inside it, with a 95% interval from 1,000 bootstrap resamples
+if (!is.null(model_data$test)) {
+  test_data <- prep(tidyr::drop_na(model_data$test))
+  scores <- list(`Forest edge` = -test_data$edge_m, Pressures = stats::predict(pressure_model, test_data, type = "link"))
+  set.seed(2026)
+  top_share <- function(score, cleared) {
+    top <- rank(score, ties.method = "random") > 0.9 * length(score)
+    sum(cleared[top]) / sum(cleared)
+  }
+  test_result <- purrr::imap(scores, \(score, name) {
+    boot <- replicate(1000, { i <- sample.int(length(score), replace = TRUE); top_share(score[i], test_data$cleared[i]) })
+    tibble::tibble(Map = name, share = top_share(score, test_data$cleared), low = stats::quantile(boot, 0.025), high = stats::quantile(boot, 0.975),
+      auc = as.numeric(pROC::auc(test_data$cleared, score, quiet = TRUE)))
+  }) |> purrr::list_rbind()
+  readr::write_excel_csv(dplyr::mutate(test_result, pixels = nrow(test_data), cleared = sum(test_data$cleared)), "03.outputs/TBL/test-riskiest-tenth.csv")
+}
+```
+
+```{r}
+#| label: tbl-test
+#| tbl-cap: "Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve."
+#| echo: true
+test_result <- readr::read_csv("03.outputs/TBL/test-riskiest-tenth.csv", show_col_types = FALSE)
+fmt_tbl(dplyr::transmute(test_result, Map, `Share (%)` = sprintf("%.1f", 100 * share), `95% CI` = sprintf("\u00a0[%.1f, %.1f]", 100 * low, 100 * high), AUC = sprintf("%.3f", auc)),
+  right = c("Share (%)", "95% CI", "AUC"))
 ```
 
 ## Benchmark comparison
