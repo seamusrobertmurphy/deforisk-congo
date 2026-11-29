@@ -1099,6 +1099,65 @@ fmt_tbl(dplyr::transmute(test_result, Map, `Share (%)` = sprintf("%.1f", 100 * s
   right = c("Share (%)", "95% CI", "AUC"))
 ```
 
+```{r}
+#| label: risk-map
+#| echo: true
+#| output: false
+# The 10 m forest maps summarised onto the 100 m pressure grid in Earth Engine: the mean distance to non-forest of the cell's 2021 forest pixels, the share
+# of the cell in forest in 2021, and the shares cleared in each period. The box is read in 16 tiles, the size Earth Engine serves in one request
+if (!file.exists("03.outputs/TIF/forest_summary_100m.tif")) {
+  summary_image <- ee$Image$cat(list(edge[["2021"]]$updateMask(forest_2021)$rename("edge_m"), forest_2021$unmask(0)$multiply(100)$rename("forest_2021"),
+    change$eq(1L)$unmask(0)$multiply(100)$rename("cleared_2016_2021"), change$eq(2L)$unmask(0)$multiply(100)$rename("cleared_2021_2026")))$
+    reduceResolution(ee$Reducer$mean(), maxPixels = 256L)$reproject(crs = lc_grid$crsCode, crsTransform = c(100, 0, terra::xmin(grid100), 0, -100, terra::ymax(grid100)))$toUint16()
+  cuts <- tidyr::expand_grid(i = 0:3, j = 0:3)
+  tile_files <- sprintf("03.outputs/TIF/tiles/forest_summary_%d%d.tif", cuts$i, cuts$j)
+  dx <- (terra::xmax(grid100) - terra::xmin(grid100)) / 4
+  dy <- (terra::ymax(grid100) - terra::ymin(grid100)) / 4
+  purrr::pwalk(list(cuts$i, cuts$j, tile_files), \(i, j, file) for (attempt in 1:3) {
+    box <- c(terra::xmin(grid100) + i * dx, terra::ymin(grid100) + j * dy, terra::xmin(grid100) + (i + 1) * dx, terra::ymin(grid100) + (j + 1) * dy)
+    got <- try(fetch(summary_image$getDownloadURL(list(region = ee$Geometry$Rectangle(as.list(box), lc_grid$crsCode, FALSE), crs = lc_grid$crsCode, crs_transform = c(100, 0, terra::xmin(grid100), 0, -100, terra::ymax(grid100)), format = "GEO_TIFF")), file))
+    if (!inherits(got, "try-error")) break
+    Sys.sleep(60)
+  })
+  forest_summary <- terra::extend(terra::crop(terra::merge(terra::sprc(purrr::map(tile_files, terra::rast))), grid100), grid100)
+  names(forest_summary) <- c("edge_m", "forest_2021", "cleared_2016_2021", "cleared_2021_2026")
+  save_rast(forest_summary, "03.outputs/TIF/forest_summary_100m.tif")
+  unlink("03.outputs/TIF/tiles", recursive = TRUE)
+}
+# Risk for every 100 m cell with forest in 2021, from the pressure model with its 2021 layers and from VT0007's benchmark, which ranks by edge distance alone.
+# Each map is shown in tenths of the forest it ranks, from the tenth least at risk, 1, to the riskiest, 10
+if (!file.exists("03.outputs/TIF/risk_2021_100m.tif")) {
+  forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif")
+  cells <- which(terra::values(forest_summary[["forest_2021"]])[, 1] > 0)
+  layers <- c(static_layers, period_layers$test)
+  grid_values <- purrr::map(layers, \(f) terra::values(terra::resample(terra::rast(sprintf("03.outputs/TIF/%s.tif", f)), grid100, method = "bilinear"))[cells, 1])
+  cell_data <- prep(dplyr::bind_cols(tibble::tibble(edge_m = terra::values(forest_summary[["edge_m"]])[cells, 1]), tibble::as_tibble(grid_values)))
+  score <- stats::predict(pressure_model, cell_data, type = "link")
+  tenth <- \(x) { r <- rank(x, ties.method = "first", na.last = "keep"); ceiling(10 * r / sum(!is.na(x))) }
+  values <- matrix(NA_real_, terra::ncell(grid100), 2, dimnames = list(NULL, c("edge", "pressures")))
+  values[cells, ] <- cbind(tenth(-cell_data$edge_m), tenth(score))
+  risk <- terra::rast(grid100, nlyrs = 2, names = c("edge", "pressures"), vals = values)
+  save_rast(risk, "03.outputs/TIF/risk_2021_100m.tif")
+}
+```
+
+```{r}
+#| label: fig-risk
+#| fig-cap: "Forest clearing and deforestation risk, Mai Ndombe, 100 m. Top, share of each cell cleared in 2016 to 2021 and in 2021 to 2026; bottom, risk tenths for 2021 to 2026 from VT0007's benchmark, distance to the forest edge alone, and from the pressures model, 10 the riskiest."
+#| echo: true
+#| fig-width: 6.5
+#| fig-height: 6.8
+forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif")
+risk <- terra::rast("03.outputs/TIF/risk_2021_100m.tif")
+cleared_scale <- tmap::tm_scale_continuous(values = "brewer.or_rd", limits = c(0, 100))
+tmap::tmap_arrange(
+  panel_map(terra::ifel(forest_summary[["cleared_2016_2021"]] > 0, forest_summary[["cleared_2016_2021"]], NA), "Cleared (%)", cleared_scale),
+  panel_map(terra::ifel(forest_summary[["cleared_2021_2026"]] > 0, forest_summary[["cleared_2021_2026"]], NA), "Cleared (%)", cleared_scale),
+  panel_map(risk[["edge"]], "Risk tenth", tmap::tm_scale_continuous(values = "-magma", limits = c(1, 10))),
+  panel_map(risk[["pressures"]], "Risk tenth", tmap::tm_scale_continuous(values = "-magma", limits = c(1, 10))),
+  ncol = 2)
+```
+
 ## Benchmark comparison
 
 Placeholder. The comparison with Verra's deforestation risk maps for Mai Ndombe and Equateur provinces [@verra2026jurisdictional] is waiting on access to the maps and on Verra's terms for their published use. In the meantime, the national forest reference emission level of the Democratic Republic of the Congo is being considered as a benchmark [@unfccc2018report]. Its deforestation areas for 2000 to 2014 came from reference samples [@unfccc2018report]. A global forest change dataset, such as that of @Hansen_2013, is being considered as a second benchmark.

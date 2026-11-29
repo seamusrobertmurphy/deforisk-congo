@@ -157,3 +157,7 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 <tr><td align="left">Pressures</td><td align="right">55.4</td><td align="left">[53.8, 57.0]</td><td align="right">0.878</td></tr>
 </tbody>
 </table>
+
+![Fig. 5](03.outputs/PNG/fig-risk.png)
+
+*Fig. 5 Forest clearing and deforestation risk, Mai Ndombe, 100 m. Top, share of each cell cleared in 2016 to 2021 and in 2021 to 2026; bottom, risk tenths for 2021 to 2026 from VT0007’s benchmark, distance to the forest edge alone, and from the pressures model, 10 the riskiest.*
