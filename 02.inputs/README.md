@@ -257,15 +257,3 @@ Each source takes one entry in this form.
 | Retrieved | 2026-11-27 |
 | Local path | `02.inputs/naturalearth/raw/` |
 | Read by | `map-backdrop` |
-
-### Global Forest Change
-
-| Field | Entry |
-|---|---|
-| Dataset | Global Forest Change 2000 to 2025, version 1.13, `UMD/hansen/global_forest_change_2025_v1_13` |
-| Publisher | University of Maryland, from Hansen et al. (2013), served by Earth Engine |
-| Link | https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2025_v1_13, https://doi.org/10.1126/science.1244693 |
-| Licence | Creative Commons Attribution 4.0, as listed on the catalog page |
-| Retrieved | 2026-11-28, read in Earth Engine |
-| Local path | none, read in Earth Engine |
-| Read by | `map-checks` |
