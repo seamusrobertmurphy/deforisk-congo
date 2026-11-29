@@ -372,6 +372,43 @@ if (!file.exists("03.outputs/TIF/speckle_1km.tif") && check_assets[["speckle"]] 
 ```
 
 ```{r}
+#| label: reference-change
+#| echo: true
+#| output: false
+# Clearing from three independent products, each counted only inside the forest of the 10 m maps at the start of the period, because global land cover
+# products disagreed widely in the Congo Basin and most of all over savanna (Renaudineau et al., 2025; Castle et al., 2026)
+# Dynamic World V1, Google and World Resources Institute, the most common class over each year's Sentinel-2 scenes, trees coded 1
+# https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1, https://doi.org/10.1038/s41597-022-01307-4
+dw_trees <- \(start, end) ee$ImageCollection("GOOGLE/DYNAMICWORLD/V1")$filterBounds(region)$filterDate(start, end)$select("label")$mode()$eq(1L)
+# Esri and Impact Observatory 10 m annual land use and land cover, served by the Earth Engine community catalog, trees coded 2, first year 2017
+# https://gee-community-catalog.org/projects/S2TSLULC/, https://doi.org/10.1109/IGARSS47720.2021.9553499
+io_trees <- \(year) ee$ImageCollection("projects/sat-io/open-datasets/landcover/ESRI_Global-LULC_10m_TS")$filterDate(sprintf("%d-01-01", year), sprintf("%d-01-01", year + 1L))$mosaic()$select("b1")$eq(2L)
+# Tropical Moist Forest annual change, version 2024, Joint Research Centre, forest coded 1 undisturbed, 2 degraded and 4 regrowth, last year 2024
+# https://forobs.jrc.ec.europa.eu/TMF, https://doi.org/10.1126/sciadv.abe1603
+tmf_forest <- \(year) { b <- ee$ImageCollection("projects/JRC/TMF/v1_2024/AnnualChanges")$mosaic()$select(sprintf("Dec%d", year)); b$eq(1L)$Or(b$eq(2L))$Or(b$eq(4L)) }
+start_forest <- list(p1 = trees[["2016"]], p2 = forest_2021)
+cleared_by <- list(
+  p1 = list(dw = dw_trees("2016-01-01", "2017-01-01")$And(dw_trees("2021-01-01", "2022-01-01")$Not()), io = io_trees(2017L)$And(io_trees(2021L)$Not()), tmf = tmf_forest(2016L)$And(tmf_forest(2021L)$Not())),
+  p2 = list(dw = dw_trees("2021-01-01", "2022-01-01")$And(dw_trees("2026-01-01", "2026-11-18")$Not()), io = io_trees(2021L)$And(io_trees(2025L)$Not()), tmf = tmf_forest(2021L)$And(tmf_forest(2024L)$Not())))
+agreement <- purrr::imap(cleared_by, \(x, k) ee$Image(0L)$add(x$dw$unmask(0))$add(x$io$unmask(0))$add(x$tmf$unmask(0))$updateMask(start_forest[[k]])$rename(paste0("agree_", k)))
+reference_asset <- "projects/manuscripts-december/assets/deforisk-congo/reference_change_area"
+if (!reference_asset %in% listed_here) {
+  bands <- list()
+  for (k in names(cleared_by)) {
+    bands[[paste0(k, "_ours")]] <- change$eq(if (k == "p1") 1L else 2L)
+    for (s in names(cleared_by[[k]])) bands[[paste0(k, "_", s)]] <- cleared_by[[k]][[s]]$And(start_forest[[k]])
+    for (n in 1:3) bands[[paste0(k, "_agree", n)]] <- agreement[[k]]$gte(n)
+  }
+  areas <- ee$Image$cat(unname(purrr::imap(bands, \(b, n) ee$Image$pixelArea()$updateMask(b)$rename(n))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, scale = 30, maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "reference_change_area", assetId = reference_asset)$start()
+}
+if (!file.exists("03.outputs/TBL/reference-change-area.csv") && reference_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
+  sums <- ee$FeatureCollection(reference_asset)$first()$toDictionary()$getInfo()
+  readr::write_excel_csv(tibble::tibble(measure = names(sums), km2 = unlist(sums) / 1e6), "03.outputs/TBL/reference-change-area.csv")
+}
+```
+
+```{r}
 #| label: forest-samples
 #| echo: true
 #| output: false

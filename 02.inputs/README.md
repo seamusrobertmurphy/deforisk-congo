@@ -257,3 +257,39 @@ Each source takes one entry in this form.
 | Retrieved | 2026-11-27 |
 | Local path | `02.inputs/naturalearth/raw/` |
 | Read by | `map-backdrop` |
+
+### Dynamic World
+
+| Field | Entry |
+|---|---|
+| Dataset | Dynamic World V1, `GOOGLE/DYNAMICWORLD/V1`, the most common class of each year's scenes |
+| Publisher | Google and World Resources Institute, from Brown et al. (2022), served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1, https://doi.org/10.1038/s41597-022-01307-4 |
+| Licence | Creative Commons Attribution 4.0, as listed on the catalog page |
+| Retrieved | 2026-11-29, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `reference-change` |
+
+### Esri land cover
+
+| Field | Entry |
+|---|---|
+| Dataset | Esri and Impact Observatory 10 m annual land use and land cover, `projects/sat-io/open-datasets/landcover/ESRI_Global-LULC_10m_TS` |
+| Publisher | Esri and Impact Observatory, from Karra et al. (2021), served by the Earth Engine community catalog |
+| Link | https://gee-community-catalog.org/projects/S2TSLULC/, https://doi.org/10.1109/IGARSS47720.2021.9553499 |
+| Licence | As listed by the community catalog |
+| Retrieved | 2026-11-29, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `reference-change` |
+
+### JRC moist forest
+
+| Field | Entry |
+|---|---|
+| Dataset | Tropical Moist Forest annual change, version 2024, `projects/JRC/TMF/v1_2024/AnnualChanges` |
+| Publisher | European Commission Joint Research Centre, from Vancutsem et al. (2021), served by Earth Engine |
+| Link | https://forobs.jrc.ec.europa.eu/TMF, https://doi.org/10.1126/sciadv.abe1603 |
+| Licence | As stated on the JRC page |
+| Retrieved | 2026-11-29, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `reference-change` |
