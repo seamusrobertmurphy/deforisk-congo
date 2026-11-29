@@ -338,18 +338,14 @@ if (!file.exists("03.outputs/TBL/forest-change-area.csv") && area_asset %in% pur
 
 ```{r}
 #| label: tbl-forest-change
-#| tbl-cap: "Forest and forest clearing, Mai Ndombe, 2016 to 2026, from the 10 m maps."
+#| tbl-cap: "Forest area, Mai Ndombe, 2016, 2021 and 2026, from the 10 m maps."
 #| echo: true
 areas <- readr::read_csv("03.outputs/TBL/forest-change-area.csv", show_col_types = FALSE)
 km2 <- purrr::set_names(areas$km2, areas$change)
-forest <- c(`2016` = sum(km2[c("1", "2", "3")]), `2021` = sum(km2[c("2", "3")]), `2026` = km2[["3"]])
-forest_change <- tibble::tibble(
-  Class = c("Forest, 2016", "Cleared, 2016 to 2021", "Forest, 2021", "Cleared, 2021 to 2026", "Forest, 2026"),
-  `Area (km²)` = c(forest[["2016"]], km2[["1"]], forest[["2021"]], km2[["2"]], forest[["2026"]]),
-  `Share (%)` = c(100 * forest[["2016"]] / sum(km2), 100 * km2[["1"]] / forest[["2016"]], 100 * forest[["2021"]] / sum(km2), 100 * km2[["2"]] / forest[["2021"]], 100 * forest[["2026"]] / sum(km2)),
-  `Per year (%)` = c(NA, 100 * km2[["1"]] / forest[["2016"]] / 5, NA, 100 * km2[["2"]] / forest[["2021"]] / 5, NA))
+forest_change <- tibble::tibble(Year = c(2016L, 2021L, 2026L), `Forest (km²)` = c(sum(km2[c("1", "2", "3")]), sum(km2[c("2", "3")]), km2[["3"]])) |>
+  dplyr::mutate(`Share of province (%)` = 100 * `Forest (km²)` / sum(km2))
 readr::write_excel_csv(forest_change, "03.outputs/TBL/tbl-forest-change.csv")
-fmt_tbl(dplyr::mutate(forest_change, `Area (km²)` = prettyNum(round(`Area (km²)`), big.mark = ","), dplyr::across(dplyr::ends_with("(%)"), \(x) ifelse(is.na(x), "", sprintf("%.2f", x)))), right = c("Area (km²)", "Share (%)", "Per year (%)"))
+fmt_tbl(dplyr::mutate(forest_change, `Forest (km²)` = prettyNum(round(`Forest (km²)`), big.mark = ","), `Share of province (%)` = sprintf("%.1f", `Share of province (%)`)), right = c("Forest (km²)", "Share of province (%)"))
 ```
 
 ```{r}
@@ -409,21 +405,44 @@ if (!file.exists("03.outputs/TBL/reference-change-area.csv") && reference_asset 
 ```
 
 ```{r}
+#| label: tbl-reference-change
+#| tbl-cap: "Forest cleared inside the 10 m forest of Mai Ndombe by each product and by their agreement, km². DW, Dynamic World; IO, Esri and Impact Observatory; TMF, Tropical Moist Forest."
+#| echo: true
+reference <- readr::read_csv("03.outputs/TBL/reference-change-area.csv", show_col_types = FALSE) |>
+  tidyr::separate_wider_delim(measure, "_", names = c("period", "source"))
+reference_table <- reference |>
+  tidyr::pivot_wider(names_from = period, values_from = km2) |>
+  dplyr::mutate(Source = c(ours = "10 m maps of this study", dw = "DW, 2016 to 2021 and 2021 to 2026", io = "IO, 2017 to 2021 and 2021 to 2025", tmf = "TMF, 2016 to 2021 and 2021 to 2024",
+    agree1 = "At least one product", agree2 = "At least two products", agree3 = "All three products")[source]) |>
+  dplyr::arrange(match(source, c("ours", "dw", "io", "tmf", "agree1", "agree2", "agree3"))) |>
+  dplyr::transmute(Source, `First period` = p1, `Second period` = p2)
+readr::write_excel_csv(reference_table, "03.outputs/TBL/tbl-reference-change.csv")
+fmt_tbl(dplyr::mutate(reference_table, dplyr::across(-Source, \(x) prettyNum(round(x), big.mark = ","))), right = c("First period", "Second period"))
+```
+
+```{r}
 #| label: forest-samples
 #| echo: true
 #| output: false
-# Two samples of 10 m forest pixels, drawn in Earth Engine with the seed 2026, each pixel carrying its change code and its distance to non-forest
-# The fit sample takes 5,000 pixels cleared between 2016 and 2021 and 5,000 kept, all forest in 2016. The test sample takes about 100,000 pixels at random
-# from forest in 2021, so the share of the clearing of 2021 to 2026 in each map's riskiest tenth is estimated from a simple random sample
+# Two samples of 10 m forest pixels, drawn in Earth Engine with the seed 2026, each carrying its clearing label and its distance to non-forest.
+# A pixel counts as cleared where at least two of the three products agree, as Seamus set on 29 November 2026. The fit sample takes 5,000 pixels cleared
+# between 2016 and 2021 and 5,000 kept, all forest in 2016. The test sample takes 5,000 pixels cleared between 2021 and 2026 and 30,000 kept, all forest in 2021,
+# because agreed clearing touched so little forest that a random sample would hold too few cleared pixels
 edge <- purrr::map(c(`2016` = 2016L, `2021` = 2021L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y)))
-sample_assets <- c(fit = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_fit", test = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_test")
+sample_assets <- c(fit = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_fit_agreed", test = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_test_agreed")
 if (!sample_assets[["fit"]] %in% listed_here) {
-  fit_image <- change$eq(1L)$rename("cleared")$addBands(edge[["2016"]]$rename("edge_m"))$updateMask(trees[["2016"]])
-  ee$batch$Export$table$toAsset(collection = fit_image$stratifiedSample(numPoints = 5000L, classBand = "cleared", region = region, scale = 10, seed = 2026L, geometries = TRUE, tileScale = 4L), description = "forest_sample_fit", assetId = sample_assets[["fit"]])$start()
+  fit_image <- agreement$p1$gte(2L)$rename("cleared")$addBands(edge[["2016"]]$rename("edge_m"))$updateMask(trees[["2016"]])
+  ee$batch$Export$table$toAsset(collection = fit_image$stratifiedSample(numPoints = 5000L, classBand = "cleared", region = region, scale = 10, seed = 2026L, geometries = TRUE, tileScale = 4L), description = "forest_sample_fit_agreed", assetId = sample_assets[["fit"]])$start()
 }
-if (!sample_assets[["test"]] %in% listed_here) {
-  test_image <- change$eq(2L)$rename("cleared")$addBands(edge[["2021"]]$rename("edge_m"))$updateMask(forest_2021)
-  ee$batch$Export$table$toAsset(collection = test_image$sample(region = region, scale = 10, numPixels = 100000L, seed = 2026L, geometries = TRUE, tileScale = 4L), description = "forest_sample_test", assetId = sample_assets[["test"]])$start()
+# The 2021 to 2026 agreement is saved as a 10 m image first, because sampling it straight from the products ran out of memory twice in Earth Engine
+agreement_asset <- "projects/manuscripts-december/assets/deforisk-congo/agreement_2021_2026"
+grid_10m <- c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY)
+if (!agreement_asset %in% listed_here) ee$batch$Export$image$toAsset(image = agreement$p2$toByte(), description = "agreement_2021_2026", assetId = agreement_asset,
+  region = region$bounds(), crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e11)$start()
+agreement_saved <- agreement_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")
+if (!sample_assets[["test"]] %in% listed_here && agreement_saved) {
+  test_image <- ee$Image(agreement_asset)$gte(2L)$rename("cleared")$addBands(edge[["2021"]]$rename("edge_m"))$updateMask(forest_2021)
+  ee$batch$Export$table$toAsset(collection = test_image$stratifiedSample(numPoints = 0L, classBand = "cleared", region = region, scale = 10, seed = 2026L, classValues = list(0L, 1L), classPoints = list(30000L, 5000L), geometries = TRUE, tileScale = 16L), description = "forest_sample_test_agreed", assetId = sample_assets[["test"]])$start()
 }
 # Each finished sample is read once into a CSV of coordinates in the map projection, the cleared flag and the edge distance
 for (k in names(sample_assets)) {
@@ -451,6 +470,7 @@ save_rast <- function(x, file) {
   terra::writeRaster(x, sub("\\.tif$", "-part.tif", file), overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
   file.rename(sub("\\.tif$", "-part.tif", file), file)
 }
+# Layer names live in a side file that the rename leaves behind, so a multi-layer raster is named again wherever it is read
 # Population density in people per km², from counts summed onto the 100 m cells
 # Modelled gridded population estimates for the Kinshasa, Kongo-Central, Kwango, Kwilu, and Mai-Ndombe provinces in the Democratic Republic of the Congo, version 2.0, WorldPop
 # https://data.worldpop.org/repo/wopr/COD/population/v2.0/, https://doi.org/10.5258/SOTON/WP00669
@@ -1127,18 +1147,22 @@ fmt_tbl(coefs, right = c("Estimate", "95% CI"))
 #| echo: true
 #| output: false
 # VT0007's benchmark ranks forest by its distance to non-forest alone, the nearest first; the pressure model ranks it by its predicted log odds.
-# Each map's riskiest tenth is the tenth of the 2021 forest sample it ranks highest, ties broken at random with the seed 2026, and the test is the share
-# of the sampled pixels cleared between 2021 and 2026 that fell inside it, with a 95% interval from 1,000 bootstrap resamples
+# Each map's riskiest tenth is the tenth of the 2021 forest it ranks highest, estimated from the 30,000 kept pixels, which hold nearly all of that forest.
+# The test is the share of the 5,000 cleared pixels whose score passes that line, with a 95% interval from 1,000 bootstrap resamples within each stratum
 if (!is.null(model_data$test)) {
   test_data <- prep(tidyr::drop_na(model_data$test))
   scores <- list(`Forest edge` = -test_data$edge_m, Pressures = stats::predict(pressure_model, test_data, type = "link"))
   set.seed(2026)
+  # Ties at the line, common in edge distance, are shared out by the fraction of tied kept pixels that the riskiest tenth needs
   top_share <- function(score, cleared) {
-    top <- rank(score, ties.method = "random") > 0.9 * length(score)
-    sum(cleared[top]) / sum(cleared)
+    line <- stats::quantile(score[cleared == 0], 0.9, type = 1)
+    above <- mean(score[cleared == 0] > line); tied <- mean(score[cleared == 0] == line)
+    part <- if (tied > 0) (0.1 - above) / tied else 0
+    mean(score[cleared == 1] > line) + part * mean(score[cleared == 1] == line)
   }
+  strata <- split(seq_along(test_data$cleared), test_data$cleared)
   test_result <- purrr::imap(scores, \(score, name) {
-    boot <- replicate(1000, { i <- sample.int(length(score), replace = TRUE); top_share(score[i], test_data$cleared[i]) })
+    boot <- replicate(1000, { i <- unlist(lapply(strata, \(s) sample(s, replace = TRUE))); top_share(score[i], test_data$cleared[i]) })
     tibble::tibble(Map = name, share = top_share(score, test_data$cleared), low = stats::quantile(boot, 0.025), high = stats::quantile(boot, 0.975),
       auc = as.numeric(pROC::auc(test_data$cleared, score, quiet = TRUE)))
   }) |> purrr::list_rbind()
@@ -1160,10 +1184,11 @@ fmt_tbl(dplyr::transmute(test_result, Map, `Share (%)` = sprintf("%.1f", 100 * s
 #| echo: true
 #| output: false
 # The 10 m forest maps summarised onto the 100 m pressure grid in Earth Engine: the mean distance to non-forest of the cell's 2021 forest pixels, the share
-# of the cell in forest in 2021, and the shares cleared in each period. The box is read in 16 tiles, the size Earth Engine serves in one request
+# of the cell in forest in 2021, and the share cleared between 2021 and 2026 where two of the three products agreed. The box is read in 16 tiles, the size
+# Earth Engine serves in one request
 if (!file.exists("03.outputs/TIF/forest_summary_100m.tif")) {
   summary_image <- ee$Image$cat(list(edge[["2021"]]$updateMask(forest_2021)$rename("edge_m"), forest_2021$unmask(0)$multiply(100)$rename("forest_2021"),
-    change$eq(1L)$unmask(0)$multiply(100)$rename("cleared_2016_2021"), change$eq(2L)$unmask(0)$multiply(100)$rename("cleared_2021_2026")))$
+    ee$Image(agreement_asset)$gte(2L)$unmask(0)$multiply(100)$rename("cleared_2021_2026")))$
     reduceResolution(ee$Reducer$mean(), maxPixels = 256L)$reproject(crs = lc_grid$crsCode, crsTransform = c(100, 0, terra::xmin(grid100), 0, -100, terra::ymax(grid100)))$toUint16()
   cuts <- tidyr::expand_grid(i = 0:3, j = 0:3)
   tile_files <- sprintf("03.outputs/TIF/tiles/forest_summary_%d%d.tif", cuts$i, cuts$j)
@@ -1176,14 +1201,14 @@ if (!file.exists("03.outputs/TIF/forest_summary_100m.tif")) {
     Sys.sleep(60)
   })
   forest_summary <- terra::extend(terra::crop(terra::merge(terra::sprc(purrr::map(tile_files, terra::rast))), grid100), grid100)
-  names(forest_summary) <- c("edge_m", "forest_2021", "cleared_2016_2021", "cleared_2021_2026")
+  names(forest_summary) <- c("edge_m", "forest_2021", "cleared_2021_2026")
   save_rast(forest_summary, "03.outputs/TIF/forest_summary_100m.tif")
   unlink("03.outputs/TIF/tiles", recursive = TRUE)
 }
 # Risk for every 100 m cell with forest in 2021, from the pressure model with its 2021 layers and from VT0007's benchmark, which ranks by edge distance alone.
 # Each map is shown in tenths of the forest it ranks, from the tenth least at risk, 1, to the riskiest, 10
 if (!file.exists("03.outputs/TIF/risk_2021_100m.tif")) {
-  forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif")
+  forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif") |> stats::setNames(c("edge_m", "forest_2021", "cleared_2021_2026"))
   cells <- which(terra::values(forest_summary[["forest_2021"]])[, 1] > 0)
   layers <- c(static_layers, period_layers$test)
   grid_values <- purrr::map(layers, \(f) terra::values(terra::resample(terra::rast(sprintf("03.outputs/TIF/%s.tif", f)), grid100, method = "bilinear"))[cells, 1])
@@ -1203,8 +1228,8 @@ if (!file.exists("03.outputs/TIF/risk_2021_100m.tif")) {
 #| output: false
 # The same test over every 100 m cell of 2021 forest, weighting each cell by the share of it cleared between 2021 and 2026. A cell the forest summary
 # leaves empty for clearing had none, because Earth Engine writes a zero share as no data
-forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif")
-risk <- terra::rast("03.outputs/TIF/risk_2021_100m.tif")
+forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif") |> stats::setNames(c("edge_m", "forest_2021", "cleared_2021_2026"))
+risk <- terra::rast("03.outputs/TIF/risk_2021_100m.tif") |> stats::setNames(c("edge", "pressures"))
 cell_test <- tibble::tibble(cleared = dplyr::coalesce(terra::values(forest_summary[["cleared_2021_2026"]])[, 1], 0),
   edge = terra::values(risk[["edge"]])[, 1], pressures = terra::values(risk[["pressures"]])[, 1]) |>
   dplyr::filter(!is.na(pressures))
@@ -1214,19 +1239,17 @@ readr::write_excel_csv(tibble::tibble(Map = c("Forest edge", "Pressures"), cells
 
 ```{r}
 #| label: fig-risk
-#| fig-cap: "Forest clearing and deforestation risk, Mai Ndombe, 100 m. Top, share of each cell cleared in 2016 to 2021 and in 2021 to 2026; bottom, risk tenths for 2021 to 2026 from VT0007's benchmark, distance to the forest edge alone, and from the pressures model, 10 the riskiest."
+#| fig-cap: "Forest clearing and deforestation risk, Mai Ndombe, 2021 to 2026. Left, share of each 1 km cell cleared where two of three products agreed; centre, risk tenths from VT0007's benchmark, distance to the forest edge alone; right, risk tenths from the pressures model at 100 m, 10 the riskiest."
 #| echo: true
 #| fig-width: 6.5
-#| fig-height: 6.8
-forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif")
-risk <- terra::rast("03.outputs/TIF/risk_2021_100m.tif")
-cleared_scale <- tmap::tm_scale_continuous(values = "brewer.or_rd", limits = c(0, 100))
+#| fig-height: 2.9
+forest_summary <- terra::rast("03.outputs/TIF/forest_summary_100m.tif") |> stats::setNames(c("edge_m", "forest_2021", "cleared_2021_2026"))
+risk <- terra::rast("03.outputs/TIF/risk_2021_100m.tif") |> stats::setNames(c("edge", "pressures"))
 tmap::tmap_arrange(
-  panel_map(terra::ifel(forest_summary[["cleared_2016_2021"]] > 0, forest_summary[["cleared_2016_2021"]], NA), "Cleared (%)", cleared_scale),
-  panel_map(terra::ifel(forest_summary[["cleared_2021_2026"]] > 0, forest_summary[["cleared_2021_2026"]], NA), "Cleared (%)", cleared_scale),
+  panel_map(terra::ifel(terra::aggregate(terra::subst(forest_summary[["cleared_2021_2026"]], NA, 0), 10, mean) > 0, terra::aggregate(terra::subst(forest_summary[["cleared_2021_2026"]], NA, 0), 10, mean), NA), "Cleared (%)", tmap::tm_scale_continuous_log1p(values = "brewer.or_rd")),
   panel_map(risk[["edge"]], "Risk tenth", tmap::tm_scale_continuous(values = "-magma", limits = c(1, 10))),
   panel_map(risk[["pressures"]], "Risk tenth", tmap::tm_scale_continuous(values = "-magma", limits = c(1, 10))),
-  ncol = 2)
+  ncol = 3)
 ```
 
 ## Benchmark comparison

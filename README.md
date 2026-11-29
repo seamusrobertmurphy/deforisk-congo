@@ -28,27 +28,45 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </tbody>
 </table>
 
-*Table 2 Forest and forest clearing, Mai Ndombe, 2016 to 2026, from the 10 m maps.*
+*Table 2 Forest area, Mai Ndombe, 2016, 2021 and 2026, from the 10 m maps.*
 
 <table>
 <thead>
 <tr>
-<th align="left">Class</th>
-<th align="right">Area (km²)</th>
-<th align="right">Share (%)</th>
-<th align="left">Per year (%)</th>
+<th align="right">Year</th>
+<th align="right">Forest (km²)</th>
+<th align="right">Share of province (%)</th>
 </tr>
 </thead>
 <tbody>
-<tr><td align="left">Forest, 2016</td><td align="right">97,754</td><td align="right">76.10</td><td align="left"></td></tr>
-<tr><td align="left">Cleared, 2016 to 2021</td><td align="right">1,908</td><td align="right">1.95</td><td align="left">0.39</td></tr>
-<tr><td align="left">Forest, 2021</td><td align="right">95,846</td><td align="right">74.61</td><td align="left"></td></tr>
-<tr><td align="left">Cleared, 2021 to 2026</td><td align="right">3,780</td><td align="right">3.94</td><td align="left">0.79</td></tr>
-<tr><td align="left">Forest, 2026</td><td align="right">92,066</td><td align="right">71.67</td><td align="left"></td></tr>
+<tr><td align="right">2016</td><td align="right">97,754</td><td align="right">76.1</td></tr>
+<tr><td align="right">2021</td><td align="right">95,846</td><td align="right">74.6</td></tr>
+<tr><td align="right">2026</td><td align="right">92,066</td><td align="right">71.7</td></tr>
 </tbody>
 </table>
 
-*Table 3 Distance and population variables in 89 published risk models. Cap, a limit on travel time or distance. Decay, the form in which an effect fell with distance.*
+*Table 3 Forest cleared inside the 10 m forest of Mai Ndombe by each product and by their agreement, km². DW, Dynamic World; IO, Esri and Impact Observatory; TMF, Tropical Moist Forest.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Source</th>
+<th align="right">First period</th>
+<th align="right">Second period</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">10 m maps of this study</td><td align="right">2,105</td><td align="right">4,962</td></tr>
+<tr><td align="left">DW, 2016 to 2021 and 2021 to 2026</td><td align="right">322</td><td align="right">305</td></tr>
+<tr><td align="left">IO, 2017 to 2021 and 2021 to 2025</td><td align="right">928</td><td align="right">1,025</td></tr>
+<tr><td align="left">TMF, 2016 to 2021 and 2021 to 2024</td><td align="right">1,344</td><td align="right">545</td></tr>
+<tr><td align="left">At least one product</td><td align="right">2,250</td><td align="right">1,714</td></tr>
+<tr><td align="left">At least two products</td><td align="right">301</td><td align="right">155</td></tr>
+<tr><td align="left">All three products</td><td align="right">43</td><td align="right">5</td></tr>
+</tbody>
+</table>
+
+*Table 4 Distance and population variables in 89 published risk models. Cap, a limit on travel time or distance. Decay, the form in which an effect fell with distance.*
 
 <table>
 <thead>
@@ -74,7 +92,7 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </tbody>
 </table>
 
-*Table 4 Distances travelled for wood, fields and trade in 86 African field studies. Values, measurements read from the studies.*
+*Table 5 Distances travelled for wood, fields and trade in 86 African field studies. Values, measurements read from the studies.*
 
 <table>
 <thead>
@@ -116,7 +134,7 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 
 *Fig. 4 Travel time and haulage, Mai Ndombe, 1 km. Top left, hours to the nearest district town; top right, bottom left and bottom right, haulage cost in km of truck haulage to the nearest district town, regional centre and Kinshasa. Cells beyond 24 hours or 600 km take the top colour.*
 
-*Table 5 Logistic regression of forest clearing, Mai Ndombe, 2016 to 2021. Estimates in log odds per standard deviation; CI, confidence interval. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001.*
+*Table 6 Logistic regression of forest clearing, Mai Ndombe, 2016 to 2021. Estimates in log odds per standard deviation; CI, confidence interval. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001.*
 
 <table>
 <thead>
@@ -127,21 +145,21 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </tr>
 </thead>
 <tbody>
-<tr><td align="left">Distance to forest edge</td><td align="left">-1.45***</td><td align="left">[-1.53, -1.36]</td></tr>
-<tr><td align="left">People per km², 8 km</td><td align="left">0.23***</td><td align="left">[0.12, 0.34]</td></tr>
-<tr><td align="left">Local supply</td><td align="left">0.04</td><td align="left">[-0.06, 0.15]</td></tr>
-<tr><td align="left">Hours to 10,000 people</td><td align="left">0.61***</td><td align="left">[0.48, 0.74]</td></tr>
-<tr><td align="left">Market access</td><td align="left">-0.04</td><td align="left">[-0.19, 0.11]</td></tr>
-<tr><td align="left">Haulage to district towns</td><td align="left">0.06</td><td align="left">[-0.06, 0.18]</td></tr>
-<tr><td align="left">Haulage to regional centres</td><td align="left">-0.81***</td><td align="left">[-1.00, -0.61]</td></tr>
-<tr><td align="left">Haulage to Kinshasa</td><td align="left">-0.73***</td><td align="left">[-0.92, -0.55]</td></tr>
-<tr><td align="left">Distance to forest road</td><td align="left">0.31***</td><td align="left">[0.23, 0.38]</td></tr>
-<tr><td align="left">Distance to settlement</td><td align="left">-0.38***</td><td align="left">[-0.46, -0.30]</td></tr>
-<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="left">-0.06</td><td align="left">[-0.13, 0.00]</td></tr>
+<tr><td align="left">Distance to forest edge</td><td align="left">-0.63***</td><td align="left">[-0.71, -0.56]</td></tr>
+<tr><td align="left">People per km², 3 km</td><td align="left">0.17***</td><td align="left">[0.09, 0.26]</td></tr>
+<tr><td align="left">Local supply</td><td align="left">-0.02</td><td align="left">[-0.11, 0.06]</td></tr>
+<tr><td align="left">Hours to 10,000 people</td><td align="left">0.46***</td><td align="left">[0.34, 0.58]</td></tr>
+<tr><td align="left">Market access</td><td align="left">1.40***</td><td align="left">[1.13, 1.67]</td></tr>
+<tr><td align="left">Haulage to district towns</td><td align="left">-0.12*</td><td align="left">[-0.23, -0.01]</td></tr>
+<tr><td align="left">Haulage to regional centres</td><td align="left">0.38***</td><td align="left">[0.21, 0.54]</td></tr>
+<tr><td align="left">Haulage to Kinshasa</td><td align="left">-1.82***</td><td align="left">[-2.00, -1.64]</td></tr>
+<tr><td align="left">Distance to forest road</td><td align="left">0.07</td><td align="left">[-0.00, 0.13]</td></tr>
+<tr><td align="left">Distance to settlement</td><td align="left">-0.49***</td><td align="left">[-0.57, -0.41]</td></tr>
+<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="left">-0.05</td><td align="left">[-0.11, 0.00]</td></tr>
 </tbody>
 </table>
 
-*Table 6 Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve.*
+*Table 7 Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve.*
 
 <table>
 <thead>
@@ -153,11 +171,11 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </tr>
 </thead>
 <tbody>
-<tr><td align="left">Forest edge</td><td align="right">45.3</td><td align="left">[43.5, 46.7]</td><td align="right">0.829</td></tr>
-<tr><td align="left">Pressures</td><td align="right">55.4</td><td align="left">[53.8, 57.0]</td><td align="right">0.878</td></tr>
+<tr><td align="left">Forest edge</td><td align="right">30.0</td><td align="left">[28.6, 31.4]</td><td align="right">0.754</td></tr>
+<tr><td align="left">Pressures</td><td align="right">49.4</td><td align="left">[47.7, 51.1]</td><td align="right">0.858</td></tr>
 </tbody>
 </table>
 
 ![Fig. 5](03.outputs/PNG/fig-risk.png)
 
-*Fig. 5 Forest clearing and deforestation risk, Mai Ndombe, 100 m. Top, share of each cell cleared in 2016 to 2021 and in 2021 to 2026; bottom, risk tenths for 2021 to 2026 from VT0007’s benchmark, distance to the forest edge alone, and from the pressures model, 10 the riskiest.*
+*Fig. 5 Forest clearing and deforestation risk, Mai Ndombe, 2021 to 2026. Left, share of each 1 km cell cleared where two of three products agreed; centre, risk tenths from VT0007’s benchmark, distance to the forest edge alone; right, risk tenths from the pressures model at 100 m, 10 the riskiest.*
