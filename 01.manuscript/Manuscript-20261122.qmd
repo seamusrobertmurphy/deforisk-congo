@@ -353,6 +353,42 @@ fmt_tbl(dplyr::mutate(forest_change, `Area (km²)` = prettyNum(round(`Area (km²
 ```
 
 ```{r}
+#| label: map-checks
+#| echo: true
+#| output: false
+# Two checks of the forest change maps, run as Earth Engine tasks. The first compares their clearing with Hansen's global forest loss, by area in each period
+# and by the share of their cleared area that Hansen also marked as lost. The second maps speckle, the non-forest of 2021 inside patches smaller than 0.5 ha,
+# the smallest forest area of the national definition, because an isolated speck of non-forest pulls the edge distance of the forest around it to near zero
+# Global Forest Change 2000 to 2025, version 1.13, Hansen et al. (2013), University of Maryland
+# https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2025_v1_13, https://doi.org/10.1126/science.1244693
+gfc <- ee$Image("UMD/hansen/global_forest_change_2025_v1_13")
+lost <- \(from, to) gfc$select("lossyear")$gte(from - 2000L)$And(gfc$select("lossyear")$lte(to - 2000L))
+check_assets <- c(area = "projects/manuscripts-december/assets/deforisk-congo/map_checks_area", speckle = "projects/manuscripts-december/assets/deforisk-congo/speckle_1km")
+if (!check_assets[["area"]] %in% listed_here) {
+  bands <- list(ours_2016_2021 = change$eq(1L), ours_2021_2026 = change$eq(2L),
+    hansen_2017_2021 = lost(2017L, 2021L)$And(trees[["2016"]]), hansen_2022_2025 = lost(2022L, 2025L)$And(forest_2021),
+    both_2016_2021 = change$eq(1L)$And(lost(2017L, 2021L)), both_2021_2026 = change$eq(2L)$And(lost(2022L, 2025L)),
+    hansen_any_ours_2021_2026 = change$eq(2L)$And(lost(2017L, 2025L)))
+  areas <- ee$Image$cat(unname(purrr::imap(bands, \(b, n) ee$Image$pixelArea()$updateMask(b)$rename(n))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, scale = 30, maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "map_checks_area", assetId = check_assets[["area"]])$start()
+}
+if (!check_assets[["speckle"]] %in% listed_here) {
+  nonforest_2021 <- forest_2021$Not()$selfMask()
+  speck <- nonforest_2021$connectedPixelCount(maxSize = 60L, eightConnected = TRUE)$lt(50L)$unmask(0)$multiply(100)
+  ee$batch$Export$image$toAsset(image = speck$reduceResolution(ee$Reducer$mean(), maxPixels = 10000L)$reproject(crs = lc_grid$crsCode, scale = 1000)$clip(region)$toFloat(),
+    description = "speckle_1km", assetId = check_assets[["speckle"]], region = region$bounds(), crs = lc_grid$crsCode, scale = 1000, maxPixels = 1e9)$start()
+}
+finished <- purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")
+if (!file.exists("03.outputs/TBL/map-checks.csv") && check_assets[["area"]] %in% finished) {
+  sums <- ee$FeatureCollection(check_assets[["area"]])$first()$toDictionary()$getInfo()
+  readr::write_excel_csv(tibble::tibble(measure = names(sums), km2 = unlist(sums) / 1e6), "03.outputs/TBL/map-checks.csv")
+}
+if (!file.exists("03.outputs/TIF/speckle_1km.tif") && check_assets[["speckle"]] %in% finished) {
+  fetch(ee$Image(check_assets[["speckle"]])$getDownloadURL(list(region = region$bounds(), crs = lc_grid$crsCode, scale = 1000, format = "GEO_TIFF")), "03.outputs/TIF/speckle_1km.tif")
+}
+```
+
+```{r}
 #| label: forest-samples
 #| echo: true
 #| output: false
