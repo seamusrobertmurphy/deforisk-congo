@@ -1117,8 +1117,15 @@ cross_validate <- function(predictors) {
 radius_skill <- purrr::map(names(period_layers$fit), cross_validate) |> purrr::list_rbind() |> dplyr::mutate(layer = names(period_layers$fit), .before = 1)
 market_skill <- purrr::map(grep("^market_[0-9]", names(static_layers), value = TRUE), cross_validate) |> purrr::list_rbind() |> dplyr::mutate(layer = grep("^market_[0-9]", names(static_layers), value = TRUE), .before = 1)
 readr::write_excel_csv(dplyr::bind_rows(radius_skill, market_skill), "03.outputs/TBL/layer-selection.csv")
-predictors <- c("edge_m", radius_skill$layer[which.max(radius_skill$auc)], "local_supply", market_skill$layer[which.max(market_skill$auc)], "market_access",
+candidates <- c("edge_m", radius_skill$layer[which.max(radius_skill$auc)], "local_supply", market_skill$layer[which.max(market_skill$auc)], "market_access",
   "haul_district", "haul_regional", "haul_kinshasa", "forest_road_m", "settlement_m", "charcoal_share")
+# Collinearity among the access layers. Each predictor's variance inflation factor is 1 / (1 - R²) of its regression on the others, and the predictor with
+# the highest factor is dropped, one at a time, until every factor falls below 5
+vif <- function(p) purrr::map_dbl(purrr::set_names(p), \(v) 1 / (1 - summary(stats::lm(stats::reformulate(setdiff(p, v), v), fit_data))$r.squared))
+predictors <- candidates
+while (max(vif(predictors)) >= 5) predictors <- setdiff(predictors, names(which.max(vif(predictors))))
+collinearity <- tibble::tibble(term = candidates, before = vif(candidates), after = vif(predictors)[candidates])
+readr::write_excel_csv(collinearity, "03.outputs/TBL/collinearity.csv")
 pressure_model <- stats::glm(stats::reformulate(predictors, "cleared"), stats::binomial, fit_data)
 model_skill <- dplyr::bind_rows(cross_validate("edge_m"), cross_validate(predictors)) |> dplyr::mutate(model = c("Forest edge", "Pressures"), .before = 1)
 readr::write_excel_csv(model_skill, "03.outputs/TBL/model-skill.csv")
@@ -1140,6 +1147,15 @@ coefs <- broom::tidy(pressure_model, conf.int = TRUE) |>
     `95% CI` = sprintf("\u00a0[%.2f, %.2f]", conf.low, conf.high))
 readr::write_excel_csv(coefs, "03.outputs/TBL/tbl-model.csv")
 fmt_tbl(coefs, right = c("Estimate", "95% CI"))
+```
+
+```{r}
+#| label: tbl-collinearity
+#| tbl-cap: "Variance inflation of candidate predictors, Mai Ndombe, 2016 to 2021. VIF, variance inflation factor."
+#| echo: true
+collinearity <- readr::read_csv("03.outputs/TBL/collinearity.csv", show_col_types = FALSE)
+fmt_tbl(dplyr::transmute(collinearity, Predictor = labels[term], `VIF, all candidates` = sprintf("%.2f", before),
+  `VIF, kept set` = dplyr::if_else(is.na(after), "dropped", sprintf("%.2f", after))), right = c("VIF, all candidates", "VIF, kept set"))
 ```
 
 ```{r}

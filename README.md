@@ -6,7 +6,6 @@
 
 The deforestation risk models of the Democratic Republic of the Congo measured access to markets as travel time to towns of 50,000 or more people. Little was known about whether those settings matched how far rural people travelled for wood, fields and trade. No study read had entered wood demand into a risk model. This study reviewed the distance and population settings of 89 published forest loss and pressure models, holding 376 variables, and 747 field measurements from 86 African studies. A second review screened 1,075 records on fuelwood, charcoal and timber supply and read 38 full texts. Of 44 models that measured access to markets, 11 stated the size of the town, 8 of them 50,000 or more people, and 9 capped travel time or distance. Only one study, of the villages supplying Bamako, fitted how wood flows to a town fell with travel time. In the field, households walked a median of 3 km to collect wood and farmed a median of 3 km from home. In the North Batéké chiefdom of Mai Ndombe, fields were normally absent beyond 8 km of a village. Of the charcoal producers surveyed in Mai Ndombe, 60% made charcoal from trees felled to open fields, and the province supplied 16.9% of Kinshasa's charcoal. A market access layer was therefore built at 1 km, treating every settlement of the High Resolution Settlement Layer as a market, whatever its size. Roads from four sources were merged, and each settlement was weighted by its population to the power 0.55 and its travel time to the power -1.25, as fitted for Bamako. The layer was built to predict the forest loss of 2016 to 2021 and to be tested against distance to the forest edge over 2021 to 2026. Risk models should therefore measure access to village markets as well as to large towns, because wood cutting and farming lay within a few kilometres of home.
 
-
 *Table 1 Pressures entered in the model, with the effect on forest clearing that the literature expected of a higher value of each.*
 
 <table>
@@ -145,21 +144,44 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </tr>
 </thead>
 <tbody>
-<tr><td align="left">Distance to forest edge</td><td align="left">-0.63***</td><td align="left">[-0.71, -0.56]</td></tr>
-<tr><td align="left">People per km², 3 km</td><td align="left">0.17***</td><td align="left">[0.09, 0.26]</td></tr>
-<tr><td align="left">Local supply</td><td align="left">-0.02</td><td align="left">[-0.11, 0.06]</td></tr>
-<tr><td align="left">Hours to 10,000 people</td><td align="left">0.46***</td><td align="left">[0.34, 0.58]</td></tr>
-<tr><td align="left">Market access</td><td align="left">1.40***</td><td align="left">[1.13, 1.67]</td></tr>
-<tr><td align="left">Haulage to district towns</td><td align="left">-0.12*</td><td align="left">[-0.23, -0.01]</td></tr>
-<tr><td align="left">Haulage to regional centres</td><td align="left">0.38***</td><td align="left">[0.21, 0.54]</td></tr>
-<tr><td align="left">Haulage to Kinshasa</td><td align="left">-1.82***</td><td align="left">[-2.00, -1.64]</td></tr>
-<tr><td align="left">Distance to forest road</td><td align="left">0.07</td><td align="left">[-0.00, 0.13]</td></tr>
-<tr><td align="left">Distance to settlement</td><td align="left">-0.49***</td><td align="left">[-0.57, -0.41]</td></tr>
-<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="left">-0.05</td><td align="left">[-0.11, 0.00]</td></tr>
+<tr><td align="left">Distance to forest edge</td><td align="left">-0.63***</td><td align="left">[-0.70, -0.56]</td></tr>
+<tr><td align="left">People per km², 3 km</td><td align="left">0.15***</td><td align="left">[0.06, 0.23]</td></tr>
+<tr><td align="left">Local supply</td><td align="left">-0.03</td><td align="left">[-0.11, 0.05]</td></tr>
+<tr><td align="left">Market access</td><td align="left">0.78***</td><td align="left">[0.57, 1.00]</td></tr>
+<tr><td align="left">Haulage to district towns</td><td align="left">0.12**</td><td align="left">[0.03, 0.21]</td></tr>
+<tr><td align="left">Haulage to Kinshasa</td><td align="left">-1.59***</td><td align="left">[-1.74, -1.44]</td></tr>
+<tr><td align="left">Distance to forest road</td><td align="left">0.00</td><td align="left">[-0.06, 0.06]</td></tr>
+<tr><td align="left">Distance to settlement</td><td align="left">-0.47***</td><td align="left">[-0.55, -0.39]</td></tr>
+<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="left">-0.03</td><td align="left">[-0.08, 0.03]</td></tr>
 </tbody>
 </table>
 
-*Table 7 Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve.*
+*Table 7 Variance inflation of candidate predictors, Mai Ndombe, 2016 to 2021. VIF, variance inflation factor.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Predictor</th>
+<th align="right">VIF, all candidates</th>
+<th align="left">VIF, kept set</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Distance to forest edge</td><td align="right">1.37</td><td align="left">1.37</td></tr>
+<tr><td align="left">People per km², 3 km</td><td align="right">2.84</td><td align="left">2.79</td></tr>
+<tr><td align="left">Local supply</td><td align="right">2.83</td><td align="left">2.74</td></tr>
+<tr><td align="left">Hours to 10,000 people</td><td align="right">5.28</td><td align="left">dropped</td></tr>
+<tr><td align="left">Market access</td><td align="right">4.83</td><td align="left">3.50</td></tr>
+<tr><td align="left">Haulage to district towns</td><td align="right">4.27</td><td align="left">3.17</td></tr>
+<tr><td align="left">Haulage to regional centres</td><td align="right">7.80</td><td align="left">dropped</td></tr>
+<tr><td align="left">Haulage to Kinshasa</td><td align="right">6.95</td><td align="left">4.47</td></tr>
+<tr><td align="left">Distance to forest road</td><td align="right">1.53</td><td align="left">1.38</td></tr>
+<tr><td align="left">Distance to settlement</td><td align="right">2.23</td><td align="left">2.17</td></tr>
+<tr><td align="left">Territory's share of Kinshasa's charcoal</td><td align="right">1.22</td><td align="left">1.15</td></tr>
+</tbody>
+</table>
+
+*Table 8 Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve.*
 
 <table>
 <thead>
@@ -172,7 +194,7 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 </thead>
 <tbody>
 <tr><td align="left">Forest edge</td><td align="right">30.0</td><td align="left">[28.6, 31.4]</td><td align="right">0.754</td></tr>
-<tr><td align="left">Pressures</td><td align="right">49.4</td><td align="left">[47.7, 51.1]</td><td align="right">0.858</td></tr>
+<tr><td align="left">Pressures</td><td align="right">51.5</td><td align="left">[49.9, 53.3]</td><td align="right">0.863</td></tr>
 </tbody>
 </table>
 
