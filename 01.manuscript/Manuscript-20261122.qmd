@@ -215,19 +215,26 @@ readr::write_excel_csv(accuracy, "03.outputs/TBL/forest-map-accuracy.csv")
 
 ## Pressures
 
+For Mai Ndombe, from 2016 to 2026, eleven candidate pressures entered the risk model, and household wealth was held for survey data (@tbl-pressures). Each pressure, and the distance over which it was measured, came from field studies of wood, farming and trade in Central and East Africa. Every layer was built on a grid of 100 m to 1 km and read at each sampled 10 m pixel by bilinear interpolation.
+
 ```{r}
 #| label: tbl-pressures
 #| tbl-cap: "Pressures entered in the model, with the effect on forest clearing that the literature expected of a higher value of each."
 #| echo: true
 pressures <- tibble::tribble(
   ~Pressure, ~`Expected effect`, ~Reasoning,
-  "Population density", "Mixed", "Small-scale clearing doubled with population growth across the basin from 2000 to 2014 [@tyukavina2018congo]. In a national model for 2000 to 2005, population distribution did not predict where forest changed [@kibambelubamba2013modeling].",
-  "Travel time to Kinshasa and the river landings, by road and river", "Lowers", "Across eight Congo Basin countries, from 2000 to 2012, forest clearing fell by 0.63% with each 1% rise in travel time to the nearest market centre [@wheeler2015road].",
   "Distance to the forest edge", "Lowers", "In the Democratic Republic of the Congo, 81.53% of the forest cover changes of 2000 to 2005 lay less than 1 km from existing secondary forest [@kibambelubamba2013modeling].",
-  "Distance to new forest roads", "Mixed", "Each kilometre of first-cut road in the basin was followed by 186 ha of forest loss and degradation [@engert2025explosive]. @engert2025explosive wrote that industrial selective logging there could \"degrade forests but lead to little outright deforestation\".",
+  "People per km², 1, 3 or 8 km", "Raises", "Around North Batéké villages, forest within 1 km was almost all farmed, and fields were normally absent beyond 8 km [@demichelis2021century]. About 80% of deforestation lay within 3 km of a road or settlement [@shapiro2023small].",
+  "Local supply within 8 km", "Raises", "In Tanzania's Eastern Arc Mountains, \"The distance at which 95% of the total quantity of charcoal produced comes from beyond the EAM frontiers is 8 km\" [@schaafsma2012towards]. Subsistence users were assumed to travel no more than a few kilometres for woodfuel [@bailis2015carbon].",
+  "Hours to the nearest settlement of 500 to 10,000 people", "Lowers", "No study fixed the size at which a village began to hold a market [@chamberlin2011unpacking]. The five steps followed published settlement classes [@eurostat2021applying; @un2005definition; @ec2024ghsl; @nelson2019suite; @deafrica2024africapolis].",
+  "Market access", "Raises", "Around Bamako, the wood a village supplied rose with its population and fell with its travel time to market [@gazull2011modelisation].",
+  "Haulage cost to district towns", "Lowers", "Around Inongo, planks sawn about 15 km from town were carried in by bicycle or pirogue [@ngabinzeke2021enjeux].",
+  "Haulage cost to regional centres", "Lowers", "Mai Ndombe food supplied Bandundu and Kikwit as well as Kinshasa [@omasombo2019maindombe].",
+  "Haulage cost to Kinshasa", "Lowers", "Mai Ndombe charcoal reached Kinshasa by water for 82 CDF/kg, against 124 to 185 CDF/kg by road from other provinces [@dubiez2021rapport].",
+  "Distance to forest roads", "Mixed", "Each kilometre of first-cut road in the basin was followed by 186 ha of forest loss and degradation [@engert2025explosive]. @engert2025explosive wrote that industrial selective logging there could \"degrade forests but lead to little outright deforestation\".",
   "Distance to settlements and camps", "Lowers", "About 80% of the deforestation of 2015 to 2020 in the six countries lay within 3 km of the nearest road or settlement [@shapiro2023small].",
   "Territory's share of Kinshasa's charcoal", "Mixed", "In Mai Ndombe in 2021, 60% of producers made charcoal from trees felled to open fields [@dubiez2021rapport]. A review found \"a mismatch\" between wood energy use and forest degradation [@nguba2025assessing].",
-  "Household wealth and cooking fuel", "Mixed", "@ngouhouopoufoun2024cocoa found, among 1,035 households of the Tridom landscape shared by three countries, that \"a marginally higher income from cocoa production-based livelihood portfolios is associated with six to seven times higher deforestation\". In two pilot sites of Equateur province, @samndong2018institutional found that \"shifting cultivation is driven by the poverty conditions of the study area\". @behrendt2013deforestation judged that charcoal supply \"could represent the single biggest threat to Congo Basin forests in the coming decades\"."
+  "Household wealth and cooking fuel, data pending", "Mixed", "@ngouhouopoufoun2024cocoa found, among 1,035 households of the Tridom landscape shared by three countries, that \"a marginally higher income from cocoa production-based livelihood portfolios is associated with six to seven times higher deforestation\". In two pilot sites of Equateur province, @samndong2018institutional found that \"shifting cultivation is driven by the poverty conditions of the study area\". @behrendt2013deforestation judged that charcoal supply \"could represent the single biggest threat to Congo Basin forests in the coming decades\"."
 )
 readr::write_excel_csv(pressures, "03.outputs/TBL/tbl-pressures.csv")
 fmt_tbl(pressures, md = "Reasoning")
@@ -300,6 +307,10 @@ if (!file.exists("02.inputs/hydrosheds/raw/rivers.geojson")) fetch(ee$FeatureCol
 # https://gee-community-catalog.org/projects/hydrolakes/
 if (!file.exists("02.inputs/hydrolakes/raw/lakes.geojson")) fetch(ee$FeatureCollection("projects/sat-io/open-datasets/HydroLakes/lake_poly_v10")$filterBounds(ee$Geometry$Rectangle(reach))$filter(ee$Filter$gte("Lake_area", 10))$select(list("Lake_name", "Lake_area"))$getDownloadURL("geojson"), "02.inputs/hydrolakes/raw/lakes.geojson")
 ```
+
+### Forest edge
+
+VT0007 built its benchmark from a single variable, "Euclidean distance to forest edge" [@verra2024vt0007]. Distance to the forest edge was measured at 10 m in Earth Engine, from each forest pixel to the nearest non-forest pixel of the map at the start of each period. Forest in 2021 counted only where the 2016 map was forest too.
 
 ```{r}
 #| label: edge-distance
@@ -456,6 +467,10 @@ for (k in names(sample_assets)) {
 }
 ```
 
+### Roads and settlements
+
+Distance to forest roads was measured to the roads opened before 2021 [@slagter2024monitoring], so one layer served both periods. Distance to settlements was measured to the named settlements and camps of GRID3 [@grid3names]. Each territory's share of Kinshasa's charcoal was read from the survey of wholesalers by @dubiez2021rapport.
+
 ```{r}
 #| label: pressure-layers
 #| echo: true
@@ -493,6 +508,14 @@ if (!file.exists("03.outputs/TIF/forest_road_distance.tif")) {
 if (!file.exists("03.outputs/TIF/charcoal_share.tif")) save_rast(terra::rasterize(terra::project(terra::vect(territories), lc_grid$crsCode), grid100, field = "share"), "03.outputs/TIF/charcoal_share.tif")
 ```
 
+### Rural demography
+
+Population came from the bottom-up maps of WorldPop for 2018 [@boo2022high] and 2024 [@worldpop2025bottomupb], the first used for fitting and the second for testing. WorldPop advised that "It is recommended to aggregate the data to a coarser scale for analysis" [@worldpop2025bottomupb]. Density was therefore averaged over circles of 1, 3 and 8 km on a 500 m grid.
+
+The three radii followed the farming rings mapped around the villages of the North Batéké chiefdom, near Bolobo. Within 1 km, forests were "almost entirely allocated to agriculture", and beyond 8 km "agricultural activities are normally absent" [@demichelis2021century]. The middle radius matched the finding that "about 80% of all deforestation is located within 3 km of the nearest road or settlement" across six Congo Basin countries [@shapiro2023small]. Only the radius with the highest cross-validated area under the curve entered the model.
+
+The 2018 map fell inside the 2016 to 2021 fitting period, so it was not lagged behind the clearing it was fitted to. Neither map modelled migration or displacement [@worldpop2025bottomupb].
+
 ```{r}
 #| label: demography-layers
 #| echo: true
@@ -508,6 +531,14 @@ for (year in c(2018, 2024)) for (km in c(1, 3, 8)) {
   }
 }
 ```
+
+### Route network
+
+Travel time and haulage cost were measured over one 1 km route network. Roads came from four sources, GRID3 [@grid3roads], the forest roads opened before 2021 [@slagter2024monitoring], GRIP4 [@meijer2018global] and the roads Microsoft mined from Bing imagery [@microsoft2025roads]. Each GRID3 road kept the speed GRID3 estimated for it. A road found only in another source took the median speed GRID3 gave its tracks.
+
+Water routes were GRID3's boat routes, rivers with a mean discharge of 300 m³/s or more [@lehner2008new] and lakes of 10 km² or more [@messager2016estimating]. GRID3 omitted the Congo River and the Lukenie, so these were added at the median speed of GRID3's water tracks. In Mai Ndombe, "la distance et le temps de parcours ne sont pas nécessairement corrélés" [@omasombo2019maindombe]. With one exception, Semendwa in Kutu territory, every large centre of the province lay on a navigable waterway [@omasombo2019maindombe].
+
+Away from roads and water, travel was on foot, at the speeds of the walking surface of @weiss2020global. Each search ran over eight neighbours, with each step costing the mean of its two cells times its length.
 
 ```{r}
 #| label: travel-time
@@ -775,6 +806,14 @@ fmt_tbl(model_table)
 fmt_tbl(field_table, right = c("Range", "Median"))
 ```
 
+### Settlements
+
+Settlements for the market layers came from the High Resolution Settlement Layer at 1 km [@tiecke2017mapping]. Each settlement was a group of touching inhabited cells inside the Democratic Republic of the Congo. Near Blantyre, Malawi, the layer's recall of buildings in the rural south was 0.84, against 0.04 for the Global Human Settlement Layer [@tiecke2017mapping].
+
+### Market access
+
+Market access summed, over every settlement a cell reached within 12 hours, the settlement's population to the power 0.55 times its travel time in hours to the power −1.25. Both exponents were those @gazull2011modelisation fitted to the woodfuel flows from the villages around Bamako. The 12 hour limit followed the commercial woodsheds of @bailis2015carbon. A settlement's own cells counted as half an hour away, so that no settlement carried unbounded weight.
+
 ```{r}
 #| label: market-access
 #| echo: true
@@ -830,6 +869,10 @@ if (!file.exists("03.outputs/TIF/market_access.tif")) {
 }
 ```
 
+### Local supply
+
+Local wood supply was the population around each 1 km cell, weighted by a Gaussian kernel that fell to 1% of its peak at 8 km. Bailis et al. assumed that "subsistence users do not travel more than a few kilometres to access woodfuels" [@bailis2015carbon]. In the Eastern Arc Mountains of Tanzania, "The distance at which 95% of the total quantity of charcoal produced comes from beyond the EAM frontiers is 8 km" [@schaafsma2012towards].
+
 ```{r}
 #| label: hrsl-people
 #| echo: true
@@ -848,6 +891,14 @@ if (!file.exists("03.outputs/TIF/local_supply_1km.tif")) {
   save_rast(terra::focal(hrsl1k, terra::focalMat(hrsl1k, c(8000 / sqrt(2 * log(100)), 8000), "Gauss"), sum, na.rm = TRUE), "03.outputs/TIF/local_supply_1km.tif")
 }
 ```
+
+### Local markets
+
+No study read fixed the population at which a settlement began to hold a market. Chamberlin and Jayne found that "the defining criteria for a market (such as population size ...) was not made explicit" [@chamberlin2011unpacking]. Travel time was therefore measured to the nearest settlement of at least 500, 1,500, 2,500, 5,000 and 10,000 people.
+
+Each step came from a published definition. The smallest was the rural cluster of the Degree of Urbanisation, of "between 500 and 4 999" people [@eurostat2021applying]. The next was Equatorial Guinea's urban threshold of "1 500 inhabitants or more" [@un2005definition]. The third was the semi-dense urban cluster of "at least 2,500 people" [@ec2024ghsl].
+
+The fourth was the smallest town class of @nelson2019suite, who called the usual 50,000 limit "somewhat arbitrary". The largest followed Africapolis, which counts "a population of 10 000 people or more" as urban [@deafrica2024africapolis]. Around Bamako, villages above 10,000 people were also left out of the supply model because they followed "des logiques totalement différentes" [@gazull2009bassin]. Only the threshold with the highest cross-validated area under the curve entered the model.
 
 ```{r}
 #| label: market-ladder
@@ -913,6 +964,16 @@ if (!file.exists("03.outputs/SHP/town_flags.shp")) {
   sf::st_write(flags, "03.outputs/SHP/town_flags.shp", quiet = TRUE)
 }
 ```
+
+### Regional haulage
+
+Haulage cost was measured in kilometres of truck haulage, after the relative costs of each mode. A road counted 1 and water a third, after river freight of "US$0.05 per ton-kilometer versus US$0.15 per ton-kilometer for road or rail freight in Central Africa" [@megevand2013transport]. Carrying off the network counted 17. In Nyeri, Kenya, head loading cost 500 KSh per tonne-km against 30 KSh by truck [@hine2015overcoming].
+
+Each change between water and land added 1 hour at the boat speed, as @kibambelubamba2013modeling fixed "the waiting time for road-river interchanges" for the Kisangani hinterland. In Mai Ndombe, charcoal moved to Kinshasa by water cost producers 82 CDF/kg [@dubiez2021rapport]. Producers using roads from Kongo Central, Kinshasa and Kwango paid 124 to 185 CDF/kg [@dubiez2021rapport].
+
+Haulage was measured to three tiers of town. The district towns were Bolobo, Inongo, Kiri, Kutu, Mushie, Nioki and Oshwe, where structural timber was sawn and sold piece by piece. Around Inongo, planks sawn about 15 km from town were carried in "à l'aide de vélos ou par pirogues" [@ngabinzeke2021enjeux].
+
+The regional centres were Bandundu, Kikwit and Mbandaka. Mai Ndombe food supplied Kinshasa and also "les grands centres régionaux (Bandundu-Ville et Kikwit)" [@omasombo2019maindombe]. Kinshasa was the largest patch of urban centre cells in the settlement model of the Global Human Settlement Layer for 2020 [@ghsl2023smod].
 
 ```{r}
 #| label: haulage
@@ -1148,6 +1209,10 @@ coefs <- broom::tidy(pressure_model, conf.int = TRUE) |>
 readr::write_excel_csv(coefs, "03.outputs/TBL/tbl-model.csv")
 fmt_tbl(coefs, right = c("Estimate", "95% CI"))
 ```
+
+### Collinearity
+
+The access layers shared one route network, so collinearity was checked before the final fit. Each predictor's variance inflation factor was computed from its regression on the other predictors. The predictor with the highest factor was dropped, one at a time, until every factor fell below 5.
 
 ```{r}
 #| label: tbl-collinearity
