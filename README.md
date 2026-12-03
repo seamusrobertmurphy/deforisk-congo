@@ -1,10 +1,10 @@
-# Testing deforestation risk variables in rural demography, distance to local market, regional haulage constraints and travel time estimates, compared against forest edge effects across Mai Ndombe province, Democratic Republic of the Congo
+# Ranking the spatial and socioeconomic drivers of deforestation across the Democratic Republic of the Congo, and testing a risk map against the forest edge benchmark, with Mai Ndombe province as a case study
 
 
 
 ## Abstract
 
-The deforestation risk models of the Democratic Republic of the Congo measured access to markets as travel time to towns of 50,000 or more people. Little was known about whether those settings matched how far rural people travelled for wood, fields and trade. No study read had entered wood demand into a risk model. This study reviewed the distance and population settings of 89 published forest loss and pressure models, holding 376 variables, and 747 field measurements from 86 African studies. A second review screened 1,075 records on fuelwood, charcoal and timber supply and read 38 full texts. Of 44 models that measured access to markets, 11 stated the size of the town, 8 of them 50,000 or more people, and 9 capped travel time or distance. Only one study, of the villages supplying Bamako, fitted how wood flows to a town fell with travel time. In the field, households walked a median of 3 km to collect wood and farmed a median of 3 km from home. In the North Batéké chiefdom of Mai Ndombe, fields were normally absent beyond 8 km of a village. Of the charcoal producers surveyed in Mai Ndombe, 60% made charcoal from trees felled to open fields, and the province supplied 16.9% of Kinshasa's charcoal. A market access layer was therefore built at 1 km, treating every settlement of the High Resolution Settlement Layer as a market, whatever its size. Roads from four sources were merged, and each settlement was weighted by its population to the power 0.55 and its travel time to the power -1.25, as fitted for Bamako. The layer was built to predict the forest loss of 2016 to 2021 and to be tested against distance to the forest edge over 2021 to 2026. Risk models should therefore measure access to village markets as well as to large towns, because wood cutting and farming lay within a few kilometres of home.
+Deforestation risk maps now share carbon baselines among projects, and the benchmark map of the Verra registry ranks forest by its distance to the forest edge alone. Few studies have ranked the spatial and household drivers of clearing against that benchmark across a whole country. This study ranked 31 candidate drivers of forest clearing across the Democratic Republic of the Congo (119,600 sampled pixels of 10 m, 2016 to 2026, 26 provinces), with Mai Ndombe province as a case study. Clearing was labelled where at least two of three global land cover products agreed. Drivers were ranked by an elastic net with spatial block cross-validation and stability selection, and tested in a mixed logistic regression with a random intercept for each territory. Clearing fell with distance to the forest edge (p < 0.001) and with the cost of hauling to urban clusters and urban centres (p < 0.001). No survey measure of wealth, cooking fuel, schooling or poverty was kept. The tenth of forest the elastic net ranked riskiest held 53.5% of the clearing of 2021 to 2026, against 42.7% for the edge benchmark. In Mai Ndombe, the shares were 78.1% and 65.8%. Risk maps for the Congo should measure haulage cost to towns beside the forest edge, and household surveys should enter by cluster rather than by province.
 
 *Table 1 Pressures entered in the model, with the effect on forest clearing that the literature expected of a higher value of each.*
 
@@ -206,3 +206,148 @@ The deforestation risk models of the Democratic Republic of the Congo measured a
 ![Fig. 5](03.outputs/PNG/fig-risk.png)
 
 *Fig. 5 Forest clearing and deforestation risk, Mai Ndombe, 2021 to 2026. Left, share of each 1 km cell cleared where two of three products agreed; centre, risk tenths from VT0007’s benchmark, distance to the forest edge alone; right, risk tenths from the pressures model at 100 m, 10 the riskiest.*
+
+*Table 9 Drivers of forest clearing, Democratic Republic of the Congo, 2016 to 2021. EN min, elastic net coefficient at the penalty with the best cross-validated AUC, the area under the receiver operating characteristic curve; EN, coefficient at the chosen penalty, one standard error larger; Freq., share of 100 half-samples that kept the driver; GLMM, mixed logistic regression with a territory random intercept; β, change in log odds per standard deviation; CI, Wald confidence interval. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Driver</th>
+<th align="left">Block</th>
+<th align="left">EN min</th>
+<th align="left">EN</th>
+<th align="right">Freq. (%)</th>
+<th align="left">GLMM β</th>
+<th align="left">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Distance to the forest edge</td><td align="left">Forest edge</td><td align="left">−0.77</td><td align="left">−0.46</td><td align="right">100</td><td align="left">−0.83****</td><td align="left">[−0.89, −0.77]</td></tr>
+<tr><td align="left">Haulage cost to urban centres</td><td align="left">Access</td><td align="left">−0.17</td><td align="left">−0.11</td><td align="right">80</td><td align="left">−0.24****</td><td align="left">[−0.33, −0.15]</td></tr>
+<tr><td align="left">Haulage cost to urban clusters</td><td align="left">Access</td><td align="left">−0.09</td><td align="left">−0.08</td><td align="right">77</td><td align="left">−0.45****</td><td align="left">[−0.54, −0.36]</td></tr>
+<tr><td align="left">Hours to 10,000 people</td><td align="left">Access</td><td align="left">−0.80</td><td align="left">0.00</td><td align="right">12</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Distance to forest roads</td><td align="left">Access</td><td align="left">0.16</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Slope</td><td align="left">Terrain</td><td align="left">−0.12</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Mobile phone</td><td align="left">Socioeconomic</td><td align="left">0.11</td><td align="left">0.00</td><td align="right">2</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Electricity</td><td align="left">Socioeconomic</td><td align="left">0.03</td><td align="left">0.00</td><td align="right">2</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Women's years of schooling</td><td align="left">Socioeconomic</td><td align="left">0.02</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Relative wealth index</td><td align="left">Socioeconomic</td><td align="left">0.01</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Market access</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Hours to 500 people</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Hours to 1,500 people</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Hours to 2,500 people</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Hours to 5,000 people</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Haulage cost to Kinshasa</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Distance to settlements</td><td align="left">Access</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">People within 1 km</td><td align="left">Demography</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">People within 3 km</td><td align="left">Demography</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">People within 8 km</td><td align="left">Demography</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Local supply within 8 km</td><td align="left">Demography</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Night lights</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Protected area</td><td align="left">Protection</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Elevation</td><td align="left">Terrain</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Poorest wealth quintile</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Cooking with charcoal</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">5</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Cooking with wood</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">10</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Men working in agriculture</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Improved water</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Poverty below 3.00 dollars a day</td><td align="left">Socioeconomic</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+<tr><td align="left">Conflict events within 25 km</td><td align="left">Conflict</td><td align="left">0.00</td><td align="left">0.00</td><td align="right">0</td><td align="left"></td><td align="left"></td></tr>
+</tbody>
+</table>
+
+*Table 10 Likelihood ratio tests of each block of drivers in the mixed logistic regression, Democratic Republic of the Congo, 2016 to 2021. χ², likelihood ratio statistic; df, degrees of freedom.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Block</th>
+<th align="right">Drivers</th>
+<th align="right">χ²</th>
+<th align="right">df</th>
+<th align="left">p</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Forest edge</td><td align="right">1</td><td align="right">683.3</td><td align="right">1</td><td align="left">&lt; 0.001</td></tr>
+<tr><td align="left">Access</td><td align="right">2</td><td align="right">415.6</td><td align="right">2</td><td align="left">&lt; 0.001</td></tr>
+</tbody>
+</table>
+
+![Fig. 6](03.outputs/PNG/fig-national-paths.png)
+
+*Fig. 6 Elastic net coefficient paths, Democratic Republic of the Congo, 2016 to 2021. Dashed line, chosen penalty, one standard error from the best cross-validated AUC. AUC, area under the receiver operating characteristic curve.*
+
+![Fig. 7](03.outputs/PNG/fig-national-cv.png)
+
+*Fig. 7 Cross-validated AUC against the penalty for each mixing weight, Democratic Republic of the Congo, 2016 to 2021, with 10 spatial block folds. AUC, area under the receiver operating characteristic curve; α, mixing weight, 1 for the lasso.*
+
+![Fig. 8](03.outputs/PNG/fig-national-stability.png)
+
+*Fig. 8 Share of 100 half-samples of the spatial blocks in which the elastic net kept each driver, Democratic Republic of the Congo, 2016 to 2021. Dashed line, the 75% threshold.*
+
+*Table 11 Share of the forest cleared between 2021 and 2026 that each map ranked in its riskiest tenth, Democratic Republic of the Congo and Mai Ndombe. CI, confidence interval from 1,000 bootstrap resamples; AUC, area under the receiver operating characteristic curve.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Area</th>
+<th align="left">Map</th>
+<th align="right">Share (%)</th>
+<th align="left">95% CI</th>
+<th align="right">AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">National</td><td align="left">Forest edge</td><td align="right">42.7</td><td align="left">[39.7, 45.1]</td><td align="right">0.825</td></tr>
+<tr><td align="left">National</td><td align="left">Elastic net</td><td align="right">53.5</td><td align="left">[50.5, 56.4]</td><td align="right">0.843</td></tr>
+<tr><td align="left">Mai Ndombe</td><td align="left">Forest edge</td><td align="right">65.8</td><td align="left">[50.7, 79.5]</td><td align="right">0.908</td></tr>
+<tr><td align="left">Mai Ndombe</td><td align="left">Elastic net</td><td align="right">78.1</td><td align="left">[61.6, 89.0]</td><td align="right">0.920</td></tr>
+</tbody>
+</table>
+
+![Fig. 9](03.outputs/PNG/fig-national-risk.png)
+
+*Fig. 9 Deforestation risk tenths, Democratic Republic of the Congo, 2021, 1 km cells at least half forest. Left, VT0007’s benchmark, distance to the forest edge alone; right, the elastic net; 10, the riskiest tenth. Mai Ndombe outlined.*
+
+*Table 12 Forest and forest cleared by province, Democratic Republic of the Congo, 2016 to 2021 and 2021 to 2026, estimated from sampled points. Forest, area where two of three products showed trees at the start of the period; cleared, area where two of three lost them.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Province</th>
+<th align="right">Forest 2016 (km²)</th>
+<th align="right">Cleared 2016 to 2021 (km²)</th>
+<th align="right">Forest 2021 (km²)</th>
+<th align="right">Cleared 2021 to 2026 (km²)</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Haut-Katanga</td><td align="right">78,763</td><td align="right">2,900</td><td align="right">81,507</td><td align="right">2,377</td></tr>
+<tr><td align="left">Kasaï</td><td align="right">72,627</td><td align="right">1,242</td><td align="right">72,239</td><td align="right">565</td></tr>
+<tr><td align="left">Kongo-Central</td><td align="right">22,682</td><td align="right">1,194</td><td align="right">22,574</td><td align="right">379</td></tr>
+<tr><td align="left">Lomami</td><td align="right">15,935</td><td align="right">1,115</td><td align="right">15,899</td><td align="right">540</td></tr>
+<tr><td align="left">Lualaba</td><td align="right">66,921</td><td align="right">993</td><td align="right">71,241</td><td align="right">1,512</td></tr>
+<tr><td align="left">Tanganyika</td><td align="right">70,232</td><td align="right">928</td><td align="right">78,212</td><td align="right">1,962</td></tr>
+<tr><td align="left">Haut-Lomami</td><td align="right">41,404</td><td align="right">908</td><td align="right">48,269</td><td align="right">1,086</td></tr>
+<tr><td align="left">Kwilu</td><td align="right">38,175</td><td align="right">883</td><td align="right">38,865</td><td align="right">857</td></tr>
+<tr><td align="left">Bas-Uele</td><td align="right">130,253</td><td align="right">785</td><td align="right">130,054</td><td align="right">232</td></tr>
+<tr><td align="left">Kwango</td><td align="right">46,095</td><td align="right">735</td><td align="right">47,722</td><td align="right">547</td></tr>
+<tr><td align="left">Mai-Ndombe</td><td align="right">100,986</td><td align="right">687</td><td align="right">97,201</td><td align="right">406</td></tr>
+<tr><td align="left">Kasaï-Central</td><td align="right">34,967</td><td align="right">652</td><td align="right">33,591</td><td align="right">407</td></tr>
+<tr><td align="left">Haut-Uele</td><td align="right">70,957</td><td align="right">597</td><td align="right">71,263</td><td align="right">292</td></tr>
+<tr><td align="left">Sud-Ubangi</td><td align="right">39,167</td><td align="right">463</td><td align="right">40,282</td><td align="right">201</td></tr>
+<tr><td align="left">Nord-Ubangi</td><td align="right">40,125</td><td align="right">414</td><td align="right">39,182</td><td align="right">135</td></tr>
+<tr><td align="left">Sankuru</td><td align="right">92,341</td><td align="right">385</td><td align="right">94,660</td><td align="right">174</td></tr>
+<tr><td align="left">Ituri</td><td align="right">48,836</td><td align="right">330</td><td align="right">50,315</td><td align="right">349</td></tr>
+<tr><td align="left">Nord-Kivu</td><td align="right">50,432</td><td align="right">306</td><td align="right">50,471</td><td align="right">362</td></tr>
+<tr><td align="left">Sud-Kivu</td><td align="right">46,266</td><td align="right">305</td><td align="right">47,468</td><td align="right">815</td></tr>
+<tr><td align="left">Kasaï-Oriental</td><td align="right">2,670</td><td align="right">282</td><td align="right">2,315</td><td align="right">154</td></tr>
+<tr><td align="left">Tshopo</td><td align="right">198,833</td><td align="right">278</td><td align="right">198,967</td><td align="right">70</td></tr>
+<tr><td align="left">Mongala</td><td align="right">53,225</td><td align="right">259</td><td align="right">52,962</td><td align="right">130</td></tr>
+<tr><td align="left">Maniema</td><td align="right">102,448</td><td align="right">244</td><td align="right">102,619</td><td align="right">211</td></tr>
+<tr><td align="left">Kinshasa</td><td align="right">2,219</td><td align="right">217</td><td align="right">2,357</td><td align="right">242</td></tr>
+<tr><td align="left">Équateur</td><td align="right">95,226</td><td align="right">87</td><td align="right">96,250</td><td align="right">126</td></tr>
+<tr><td align="left">Tshuapa</td><td align="right">132,806</td><td align="right">0</td><td align="right">132,806</td><td align="right">3</td></tr>
+</tbody>
+</table>

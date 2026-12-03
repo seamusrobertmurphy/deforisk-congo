@@ -1,0 +1,32 @@
+﻿"term","label","block","log","coef","coef_min","frequency","Estimate","Std. Error","z value","Pr(>|z|)","2.5 %","97.5 %"
+"edge_m","Distance to the forest edge","Forest edge",TRUE,-0.4630588905604145,-0.7671227277252562,1,-0.8289279441672132,0.031361130727937135,-26.43169824960384,5.923849738151272e-154,-0.8903946309084223,-0.767461257426004
+"haul_regional","Haulage cost to urban centres","Access",TRUE,-0.10718099134141387,-0.17270268773345307,0.8,-0.23970417396925675,0.04453189112009398,-5.3827530774029,7.335513448767887e-8,-0.32698507672809995,-0.15242327121041352
+"haul_district","Haulage cost to urban clusters","Access",TRUE,-0.08312096597935058,-0.09178292173235408,0.77,-0.4512984800130775,0.04485105224880727,-10.062160359349852,8.119668915914905e-24,-0.5392049270894639,-0.3633920329366911
+"market_10000","Hours to 10,000 people","Access",TRUE,0,-0.8007025270477803,0.12,NA,NA,NA,NA,NA,NA
+"forest_road_m","Distance to forest roads","Access",TRUE,0,0.16481265872426487,0,NA,NA,NA,NA,NA,NA
+"slope_deg","Slope","Terrain",TRUE,0,-0.11904466540028508,0,NA,NA,NA,NA,NA,NA
+"mobile_phone","Mobile phone","Socioeconomic",FALSE,0,0.11406720411774389,0.02,NA,NA,NA,NA,NA,NA
+"electricity","Electricity","Socioeconomic",FALSE,0,0.028412307785199233,0.02,NA,NA,NA,NA,NA,NA
+"schooling_women","Women's years of schooling","Socioeconomic",FALSE,0,0.02132750288639605,0,NA,NA,NA,NA,NA,NA
+"rwi","Relative wealth index","Socioeconomic",FALSE,0,0.008019818760950535,0,NA,NA,NA,NA,NA,NA
+"market_access","Market access","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"market_500","Hours to 500 people","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"market_1500","Hours to 1,500 people","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"market_2500","Hours to 2,500 people","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"market_5000","Hours to 5,000 people","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"haul_kinshasa","Haulage cost to Kinshasa","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"settlement_m","Distance to settlements","Access",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"density_1km","People within 1 km","Demography",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"density_3km","People within 3 km","Demography",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"density_8km","People within 8 km","Demography",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"local_supply","Local supply within 8 km","Demography",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"lights","Night lights","Socioeconomic",TRUE,0,0,0,NA,NA,NA,NA,NA,NA
+"protected","Protected area","Protection",FALSE,0,0,0,NA,NA,NA,NA,NA,NA
+"elevation_m","Elevation","Terrain",FALSE,0,0,0,NA,NA,NA,NA,NA,NA
+"poorest_quintile","Poorest wealth quintile","Socioeconomic",FALSE,0,0,0,NA,NA,NA,NA,NA,NA
+"charcoal_cooking","Cooking with charcoal","Socioeconomic",FALSE,0,0,0.05,NA,NA,NA,NA,NA,NA
+"wood_cooking","Cooking with wood","Socioeconomic",FALSE,0,0,0.1,NA,NA,NA,NA,NA,NA
+"farm_work_men","Men working in agriculture","Socioeconomic",FALSE,0,0,0,NA,NA,NA,NA,NA,NA
+"improved_water","Improved water","Socioeconomic",FALSE,0,0,0,NA,NA,NA,NA,NA,NA
+"poverty_300","Poverty below 3.00 dollars a day","Socioeconomic",FALSE,0,0,0,NA,NA,NA,NA,NA,NA
+"conflict","Conflict events within 25 km","Conflict",TRUE,0,0,0,NA,NA,NA,NA,NA,NA

@@ -293,3 +293,111 @@ Each source takes one entry in this form.
 | Retrieved | 2026-11-29, read in Earth Engine |
 | Local path | none, read in Earth Engine |
 | Read by | `reference-change` |
+
+### WorldPop national population
+
+| Field | Entry |
+|---|---|
+| Dataset | Constrained estimates of 2015 to 2030 total number of people per grid square, R2025A version 1, 2016 and 2021 |
+| Publisher | WorldPop, University of Southampton, Bondarenko et al. (2025) |
+| Link | https://hub.worldpop.org/geodata/listing?id=135, https://doi.org/10.5258/SOTON/WP00839 |
+| Licence | Creative Commons Attribution 4.0 |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/worldpop/raw/cod_pop_2016_CN_100m_R2025A_v1.tif`, `cod_pop_2021_CN_100m_R2025A_v1.tif` |
+| Read by | `national-inputs` |
+
+### GRID3 national roads
+
+| Field | Entry |
+|---|---|
+| Dataset | GRID3 COD - Roads v1.0, the whole country as one GeoPackage |
+| Publisher | CIESIN and GRID3 |
+| Link | https://data.grid3.org/datasets/b489c28df02247e3b227dc1adee1dad4/about, https://doi.org/10.7916/00gb-e164 |
+| Licence | As stated on the GRID3 page |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/grid3/raw/roads_v1_0_cod.gpkg` |
+| Read by | `national-inputs`, `national-routes` |
+
+### GRID3 national names
+
+| Field | Entry |
+|---|---|
+| Dataset | GRID3 COD - Settlement Names v9.0, the whole country as one GeoPackage |
+| Publisher | CIESIN and GRID3 |
+| Link | https://data.grid3.org/datasets/f4a459a34e43476a9a9671c4095bddd9/about, https://doi.org/10.7916/77t0-h465 |
+| Licence | As stated on the GRID3 page |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/grid3/raw/settlement_names_v9_0_cod.gpkg` |
+| Read by | `national-inputs`, `national-routes` |
+
+### DHS subnational indicators
+
+| Field | Entry |
+|---|---|
+| Dataset | Demographic and Health Surveys of 2013 to 2014 and 2023 to 2024, subnational indicators from the DHS Program API |
+| Publisher | The DHS Program, ICF |
+| Link | https://api.dhsprogram.com/, https://dhsprogram.com/pubs/pdf/FR300/FR300.pdf, https://www.dhsprogram.com/pubs/pdf/FR393/FR393.pdf |
+| Licence | As stated in the DHS Program terms of use |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/socioeconomic/raw/dhs/dhs_cod_2013_2023.json` |
+| Read by | `national-socioeconomic` |
+
+### World Bank poverty
+
+| Field | Entry |
+|---|---|
+| Dataset | Subnational Poverty and Inequality Database (SPID), Fall 2026 vintage |
+| Publisher | World Bank |
+| Link | https://datacatalog.worldbank.org/search/dataset/0064796/subnational-poverty-and-inequality-database-spid |
+| Licence | Creative Commons Attribution 4.0 |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/socioeconomic/raw/wb/AM26_SPID_data.xlsx` |
+| Read by | `national-socioeconomic` |
+
+### Relative wealth
+
+| Field | Entry |
+|---|---|
+| Dataset | Relative Wealth Index, Democratic Republic of the Congo, tiles of 2.4 km |
+| Publisher | Meta Data for Good, from Chi et al. (2022), served by the Humanitarian Data Exchange |
+| Link | https://data.humdata.org/dataset/relative-wealth-index, https://doi.org/10.1073/pnas.2113658119 |
+| Licence | Creative Commons Attribution-NonCommercial 4.0 |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/socioeconomic/raw/rwi/cod_relative_wealth_index.csv` |
+| Read by | `national-socioeconomic` |
+
+### UCDP conflict events
+
+| Field | Entry |
+|---|---|
+| Dataset | UCDP Georeferenced Event Dataset, version 26.1 |
+| Publisher | Uppsala Conflict Data Program, from Sundberg and Melander (2013) |
+| Link | https://ucdp.uu.se/downloads/, https://doi.org/10.1177/0022343313484347 |
+| Licence | As stated on the UCDP download page, not verified in the files |
+| Retrieved | 2026-12-02 |
+| Local path | `02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip` |
+| Read by | `national-socioeconomic` |
+
+### VIIRS night lights
+
+| Field | Entry |
+|---|---|
+| Dataset | VIIRS Nighttime Day/Night Annual Band Composites V2.1, `NOAA/VIIRS/DNB/ANNUAL_V21` |
+| Publisher | Earth Observation Group, Payne Institute, from Elvidge et al. (2021), served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_ANNUAL_V21, https://doi.org/10.3390/rs13050922 |
+| Licence | As stated on the Earth Engine catalogue page |
+| Retrieved | 2026-12-02, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `national-points` |
+
+### Protected areas
+
+| Field | Entry |
+|---|---|
+| Dataset | World Database on Protected Areas, polygons, `WCMC/WDPA/current/polygons` |
+| Publisher | UNEP-WCMC and IUCN, served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/WCMC_WDPA_current_polygons, https://www.protectedplanet.net/ |
+| Licence | As stated on the Protected Planet terms |
+| Retrieved | 2026-12-02, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `national-points` |
