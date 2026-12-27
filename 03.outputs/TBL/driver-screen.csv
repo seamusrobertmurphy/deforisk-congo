@@ -1,0 +1,38 @@
+﻿"column","driver","standard","studies","rows","missing","spread","partner","r","kept"
+"road_m","distance to roads",FALSE,48,53,0,6614.13498835615,NA,NA,TRUE
+"people_km2","population density",FALSE,29,32,1,113.79274189330754,NA,NA,TRUE
+"river_m","distance to rivers",FALSE,29,29,0,851.4855086989692,NA,NA,TRUE
+"town_m","distance to towns and markets",FALSE,25,26,0,29296.02147774825,NA,NA,TRUE
+"settlement_m","distance to settlements",TRUE,23,25,0,6782.637224633576,"road_m",0.8948744837011405,FALSE
+"market_hours","travel time to cities",TRUE,19,22,0,4.957135414120759,"road_m",0.9175932352193334,FALSE
+"kinshasa_hours","travel time to cities",FALSE,19,22,0,9.84827576498046,"road_m",0.6680517922116814,FALSE
+"edge_m","distance to forest edge",TRUE,11,11,0,621.478675462164,NA,NA,TRUE
+"protected_share","protected area share",FALSE,11,11,0,0.4764227364989035,NA,NA,TRUE
+"crop_m","distance to cropland",FALSE,8,8,0,6994.3119802827605,"road_m",0.7603806360916345,FALSE
+"wealth","wealth, income or GDP",FALSE,6,7,0,0.2755884611112265,NA,NA,TRUE
+"edge_density","forest fragmentation or edge density",FALSE,4,4,0,47.83176710703035,NA,NA,TRUE
+"fire_km2","fire counts",FALSE,4,4,0,4.068466705223899,NA,NA,TRUE
+"protected_m","distance to protected areas",FALSE,4,4,0,27995.311142999413,"protected_share",0.6722838946106454,FALSE
+"road_km_km2","road length per cell",FALSE,4,4,0,0.4709676622654699,"people_km2",0.7431674992429456,FALSE
+"railway_m","distance to railways",FALSE,3,3,0,93752.28947508345,NA,NA,TRUE
+"settlements_km2","settlement density",FALSE,3,3,0,0.0831981602755965,"people_km2",0.6231842398098839,FALSE
+"charcoal_share","woodfuel supply or demand",FALSE,2,3,0,3.7595757923189304,NA,NA,TRUE
+"crop_share","cropland share",FALSE,2,2,0,0.0302772485392769,NA,NA,TRUE
+"forest_share","forest cover share",FALSE,2,2,0,0.2930362682626029,"fire_km2",0.743659456276086,FALSE
+"lights","night lights",FALSE,2,2,0,0.06965049478044458,NA,NA,TRUE
+"pasture_share","pasture share",FALSE,2,2,0,0.09012321066930427,"fire_km2",0.7861236485229329,FALSE
+"road_speed","road condition or speed",FALSE,2,2,0,12.534932117456883,NA,NA,TRUE
+"built_share","built-up area share",FALSE,1,1,0,0.0051062561704295585,"people_km2",0.9557217269927915,FALSE
+"cattle_km2","livestock density",FALSE,1,1,25,0.8683590916439767,NA,NA,TRUE
+"degraded_share","neighbouring degradation share",FALSE,1,1,0,0.04832293142647101,NA,NA,TRUE
+"fire_m","distance to fires",FALSE,1,1,0,6159.419679965717,"road_m",0.8244663193263029,FALSE
+"footprint","human footprint index",FALSE,1,1,0,3.375861020391017,NA,NA,TRUE
+"palm_share","plantation share",FALSE,1,1,1,0.008292978290681605,NA,NA,TRUE
+"pasture_m","distance to pasture",FALSE,1,1,0,20212.325311447694,"town_m",0.709861263159157,FALSE
+"people_change_km2","population change",FALSE,1,1,0,8.504562670957343,NA,NA,TRUE
+"reservoir_m","distance to reservoirs",FALSE,1,1,0,140317.06327159182,"fire_km2",0.6149170037850806,FALSE
+"secondary_m","distance to secondary forest",FALSE,1,1,0,3837.5666860347355,"road_m",0.7511931371492787,FALSE
+"slope","slope",TRUE,0,0,0,1.4692498092433164,NA,NA,TRUE
+"conflict_km2","conflict events",FALSE,5,5,0,0,NA,NA,NA
+"oil_gas_m","distance to oil and gas infrastructure",FALSE,1,1,5362,NA,NA,NA,NA
+"mined_share","mined area share",FALSE,1,1,0,0,NA,NA,NA

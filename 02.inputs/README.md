@@ -402,18 +402,6 @@ Each source takes one entry in this form.
 | Local path | none, read in Earth Engine |
 | Read by | `national-points`, `drivers-ee` |
 
-### Global Forest Change
-
-| Field | Entry |
-|---|---|
-| Dataset | Global Forest Change 2000 to 2025, version 1.13, `UMD/hansen/global_forest_change_2025_v1_13`, the loss year band |
-| Publisher | University of Maryland, from Hansen et al. (2013), served by Earth Engine |
-| Link | https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2025_v1_13, https://doi.org/10.1126/science.1244693 |
-| Licence | As stated on the Earth Engine catalogue page |
-| Retrieved | 2026-12-27, read in Earth Engine |
-| Local path | none, read in Earth Engine |
-| Read by | `drivers-ee` |
-
 ### GHSL built surface
 
 | Field | Entry |
