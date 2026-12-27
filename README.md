@@ -1,4 +1,4 @@
-# Testing Edge-Distance Benchmarks in Jurisdictional Carbon Accounting: Covariate Selection and Risk-Map Allocation in Mai Ndombe, DRC
+# Exploring deforestation variables against the VM0048 risk index using INLA in Mai Ndombe, Democratic Republic of the Congo
 
 
 
