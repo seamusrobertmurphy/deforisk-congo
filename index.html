@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="author" content="Seamus Murphy">
 <meta name="dcterms.date" content="2026-12-27">
-<title>Testing Edge-Distance Benchmarks in Jurisdictional Carbon Accounting: Covariate Selection and Risk-Map Allocation in Mai Ndombe, DRC</title>
+<title>Exploring deforestation variables against the VM0048 risk index using INLA in Mai Ndombe, Democratic Republic of the Congo</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -2291,7 +2291,7 @@ margin: 0 0 !important;
   </ul><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="Manuscript.docx"><i class="bi bi-file-word"></i>MS Word</a></li><li><a href="Manuscript.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
 </div>
 <main class="content column-page-left" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Testing Edge-Distance Benchmarks in Jurisdictional Carbon Accounting: Covariate Selection and Risk-Map Allocation in Mai Ndombe, DRC</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Exploring deforestation variables against the VM0048 risk index using INLA in Mai Ndombe, Democratic Republic of the Congo</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 </div>
 
 
@@ -2586,28 +2586,28 @@ Table 1 Forest area, Mai Ndombe, 2016, 2021 and 2026, from the 10 m maps.
 </figcaption><div aria-describedby="tbl-forest-change-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid">
-<style>.cl-bf43dac2{table-layout:auto;}.cl-bf4015fe{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-bf41b2b0{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-bf41b2ba{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-bf41c6ce{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf41c6cf{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf41c6d8{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
-<table data-quarto-disable-processing="true" class="cl-bf43dac2">
+<style>.cl-ef64936a{table-layout:auto;}.cl-ef60f08e{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-ef627bc0{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-ef627bca{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-ef628f02{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ef628f03{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ef628f0c{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="cl-ef64936a">
 <thead><tr style="overflow-wrap:break-word;">
-<th class="cl-bf41c6ce"><p class="cl-bf41b2b0"><span class="cl-bf4015fe">Year</span></p></th>
-<th class="cl-bf41c6ce"><p class="cl-bf41b2b0"><span class="cl-bf4015fe">Forest (km²)</span></p></th>
-<th class="cl-bf41c6ce"><p class="cl-bf41b2b0"><span class="cl-bf4015fe">Share of province (%)</span></p></th>
+<th class="cl-ef628f02"><p class="cl-ef627bc0"><span class="cl-ef60f08e">Year</span></p></th>
+<th class="cl-ef628f02"><p class="cl-ef627bc0"><span class="cl-ef60f08e">Forest (km²)</span></p></th>
+<th class="cl-ef628f02"><p class="cl-ef627bc0"><span class="cl-ef60f08e">Share of province (%)</span></p></th>
 </tr></thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf41c6cf"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">2016</span></p></td>
-<td class="cl-bf41c6cf"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">97,754</span></p></td>
-<td class="cl-bf41c6cf"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">76.1</span></p></td>
+<td class="cl-ef628f03"><p class="cl-ef627bca"><span class="cl-ef60f08e">2016</span></p></td>
+<td class="cl-ef628f03"><p class="cl-ef627bca"><span class="cl-ef60f08e">97,754</span></p></td>
+<td class="cl-ef628f03"><p class="cl-ef627bca"><span class="cl-ef60f08e">76.1</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf41c6cf"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">2021</span></p></td>
-<td class="cl-bf41c6cf"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">95,846</span></p></td>
-<td class="cl-bf41c6cf"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">74.6</span></p></td>
+<td class="cl-ef628f03"><p class="cl-ef627bca"><span class="cl-ef60f08e">2021</span></p></td>
+<td class="cl-ef628f03"><p class="cl-ef627bca"><span class="cl-ef60f08e">95,846</span></p></td>
+<td class="cl-ef628f03"><p class="cl-ef627bca"><span class="cl-ef60f08e">74.6</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf41c6d8"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">2026</span></p></td>
-<td class="cl-bf41c6d8"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">92,066</span></p></td>
-<td class="cl-bf41c6d8"><p class="cl-bf41b2ba"><span class="cl-bf4015fe">71.7</span></p></td>
+<td class="cl-ef628f0c"><p class="cl-ef627bca"><span class="cl-ef60f08e">2026</span></p></td>
+<td class="cl-ef628f0c"><p class="cl-ef627bca"><span class="cl-ef60f08e">92,066</span></p></td>
+<td class="cl-ef628f0c"><p class="cl-ef627bca"><span class="cl-ef60f08e">71.7</span></p></td>
 </tr>
 </tbody>
 </table>
@@ -2686,48 +2686,48 @@ Table 2 Forest loss inside the 10 m forest of Mai Ndombe by each product and by
 </figcaption><div aria-describedby="tbl-reference-change-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid">
-<style>.cl-bf9e584e{table-layout:auto;}.cl-bf9b333a{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-bf9c810e{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-bf9c8118{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-bf9c8119{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-bf9c9144{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf9c914e{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf9c914f{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf9c9158{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bf9c9159{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
-<table data-quarto-disable-processing="true" class="cl-bf9e584e">
+<style>.cl-efd133ee{table-layout:auto;}.cl-efcde428{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-efcf3f4e{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-efcf3f58{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-efcf3f62{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-efcf4fc0{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-efcf4fca{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-efcf4fcb{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-efcf4fcc{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-efcf4fcd{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="cl-efd133ee">
 <thead><tr style="overflow-wrap:break-word;">
-<th class="cl-bf9c9144"><p class="cl-bf9c810e"><span class="cl-bf9b333a">Source</span></p></th>
-<th class="cl-bf9c9144"><p class="cl-bf9c810e"><span class="cl-bf9b333a">First period</span></p></th>
-<th class="cl-bf9c9144"><p class="cl-bf9c810e"><span class="cl-bf9b333a">Second period</span></p></th>
+<th class="cl-efcf4fc0"><p class="cl-efcf3f4e"><span class="cl-efcde428">Source</span></p></th>
+<th class="cl-efcf4fc0"><p class="cl-efcf3f4e"><span class="cl-efcde428">First period</span></p></th>
+<th class="cl-efcf4fc0"><p class="cl-efcf3f4e"><span class="cl-efcde428">Second period</span></p></th>
 </tr></thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c914e"><p class="cl-bf9c8118"><span class="cl-bf9b333a">10 m maps of this study</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">2,105</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">4,962</span></p></td>
+<td class="cl-efcf4fca"><p class="cl-efcf3f58"><span class="cl-efcde428">10 m maps of this study</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">2,105</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">4,962</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c914e"><p class="cl-bf9c8118"><span class="cl-bf9b333a">DW, 2016 to 2021 and 2021 to 2026</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">322</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">305</span></p></td>
+<td class="cl-efcf4fca"><p class="cl-efcf3f58"><span class="cl-efcde428">DW, 2016 to 2021 and 2021 to 2026</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">322</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">305</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c914e"><p class="cl-bf9c8118"><span class="cl-bf9b333a">IO, 2017 to 2021 and 2021 to 2025</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">928</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">1,025</span></p></td>
+<td class="cl-efcf4fca"><p class="cl-efcf3f58"><span class="cl-efcde428">IO, 2017 to 2021 and 2021 to 2025</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">928</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">1,025</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c914e"><p class="cl-bf9c8118"><span class="cl-bf9b333a">TMF, 2016 to 2021 and 2021 to 2024</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">1,344</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">545</span></p></td>
+<td class="cl-efcf4fca"><p class="cl-efcf3f58"><span class="cl-efcde428">TMF, 2016 to 2021 and 2021 to 2024</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">1,344</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">545</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c914e"><p class="cl-bf9c8118"><span class="cl-bf9b333a">At least one product</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">2,250</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">1,714</span></p></td>
+<td class="cl-efcf4fca"><p class="cl-efcf3f58"><span class="cl-efcde428">At least one product</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">2,250</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">1,714</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c914e"><p class="cl-bf9c8118"><span class="cl-bf9b333a">At least two products</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">301</span></p></td>
-<td class="cl-bf9c914f"><p class="cl-bf9c8119"><span class="cl-bf9b333a">155</span></p></td>
+<td class="cl-efcf4fca"><p class="cl-efcf3f58"><span class="cl-efcde428">At least two products</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">301</span></p></td>
+<td class="cl-efcf4fcb"><p class="cl-efcf3f62"><span class="cl-efcde428">155</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bf9c9158"><p class="cl-bf9c8118"><span class="cl-bf9b333a">All three products</span></p></td>
-<td class="cl-bf9c9159"><p class="cl-bf9c8119"><span class="cl-bf9b333a">43</span></p></td>
-<td class="cl-bf9c9159"><p class="cl-bf9c8119"><span class="cl-bf9b333a">5</span></p></td>
+<td class="cl-efcf4fcc"><p class="cl-efcf3f58"><span class="cl-efcde428">All three products</span></p></td>
+<td class="cl-efcf4fcd"><p class="cl-efcf3f62"><span class="cl-efcde428">43</span></p></td>
+<td class="cl-efcf4fcd"><p class="cl-efcf3f62"><span class="cl-efcde428">5</span></p></td>
 </tr>
 </tbody>
 </table>
@@ -3595,350 +3595,350 @@ Table 3 Possible drivers of forest loss considered for the risk model of Mai Nd
 </figcaption><div aria-describedby="tbl-drivers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <div class="tabwid">
-<style>.cl-c57a077c{table-layout:auto;}.cl-c5754138{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c575414c{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-c57729c6{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-c57729d0{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-c57729d1{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-c5773de4{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c5773dee{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c5773def{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c5773df8{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c5773df9{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
-<table data-quarto-disable-processing="true" class="cl-c57a077c">
+<style>.cl-f6e67b80{table-layout:auto;}.cl-f6df8384{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f6df83a2{font-family:'Helvetica';font-size:9pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-f6e22eea{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-f6e22ef4{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-f6e22efe{margin:0;text-align:right;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:1pt;padding-top:1pt;padding-left:5pt;padding-right:5pt;line-height: 1;background-color:transparent;}.cl-f6e24c86{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 1.5pt solid rgba(102, 102, 102, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6e24c87{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6e24c90{background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6e24c91{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f6e24c9a{background-color:transparent;vertical-align: middle;border-bottom: 1.5pt solid rgba(102, 102, 102, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}</style>
+<table data-quarto-disable-processing="true" class="cl-f6e67b80">
 <thead><tr style="overflow-wrap:break-word;">
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Driver</span></p></th>
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Measure</span></p></th>
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Unit</span></p></th>
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Source</span></p></th>
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Pub.#</span></p></th>
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Verra</span></p></th>
-<th class="cl-c5773de4"><p class="cl-c57729c6"><span class="cl-c5754138">Kept</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Driver</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Measure</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Unit</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Source</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Pub.#</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Verra</span></p></th>
+<th class="cl-f6e24c86"><p class="cl-f6e22eea"><span class="cl-f6df8384">Kept</span></p></th>
 </tr></thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to roads</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest road, track, path or boat route, 2025 map</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">48</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest road, track, path or boat route, 2025 map</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">48</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Population density</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Mean over the cell, 2018 or 2024 map</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">people km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Boo</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2020)</span><span class="cl-c5754138">,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">WorldPop</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2025)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">29</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Population density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Mean over the cell, 2018 or 2024 map</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">people km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Boo</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2020)</span><span class="cl-f6df8384">,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">WorldPop</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2025)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">29</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to rivers</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest river reach</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Grill</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2019)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">29</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to rivers</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest river reach</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Grill</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2019)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">29</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to towns</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest urban area, 2015 or 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Schiavina,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Melchiorri,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2023)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">25</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to towns</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest urban area, 2015 or 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Schiavina,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Melchiorri,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2023)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">25</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to settlements</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest named settlement or camp</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">23</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.89</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to settlements</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest named settlement or camp</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">23</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.89</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">roads</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Travel time to markets</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Median within 2,500 m of the cell centre, to the nearest settlement of 5,000 people or more</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">h</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Facebook</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Connectivity</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Lab</span><span class="cl-c5754138"> </span><span class="cl-c5754138">and</span><span class="cl-c5754138"> </span><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2016)</span><span class="cl-c5754138">,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span><span class="cl-c5754138">,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Weiss</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2020)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">19</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.92</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Travel time to markets</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Median within 2,500 m of the cell centre, to the nearest settlement of 5,000 people or more</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">h</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Facebook</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Connectivity</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Lab</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">and</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2016)</span><span class="cl-f6df8384">,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span><span class="cl-f6df8384">,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Weiss</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2020)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">19</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.92</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">roads</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Travel time to Kinshasa</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Median within 2,500 m of the cell centre, to Kinshasa&#39;s urban centre</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">h</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Schiavina,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Melchiorri,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2023)</span><span class="cl-c5754138">,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span><span class="cl-c5754138">,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Weiss</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2020)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">19</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.67</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Travel time to Kinshasa</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Median within 2,500 m of the cell centre, to Kinshasa&#39;s urban centre</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">h</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Schiavina,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Melchiorri,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2023)</span><span class="cl-f6df8384">,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span><span class="cl-f6df8384">,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Weiss</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2020)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">19</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.67</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">roads</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to forest edge</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Mean distance of the cell&#39;s 10 m forest pixels from non-forest, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">This</span><span class="cl-c5754138"> </span><span class="cl-c5754138">study</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">11</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to forest edge</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Mean distance of the cell&#39;s 10 m forest pixels from non-forest, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">This</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">study</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">11</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Protected area share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell in protected areas designated by 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">UNEP-WCMC</span><span class="cl-c5754138"> </span><span class="cl-c5754138">&amp;</span><span class="cl-c5754138"> </span><span class="cl-c5754138">IUCN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">11</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Protected area share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell in protected areas designated by 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">UNEP-WCMC</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">&amp;</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">IUCN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">11</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to cropland</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest cropland pixel, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Brown</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2022)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">8</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.76</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to cropland</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest cropland pixel, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Brown</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2022)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">8</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.76</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">roads</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Wealth</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Relative Wealth Index of the 2.4 km tile nearest the cell centre</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">index</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Chi</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2022)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">6</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Wealth</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Relative Wealth Index of the 2.4 km tile nearest the cell centre</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">index</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Chi</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2022)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">6</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Forest edge density</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Forest edge length per hectare of the cell, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m ha⁻¹</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">This</span><span class="cl-c5754138"> </span><span class="cl-c5754138">study</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">4</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Forest edge density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Forest edge length per hectare of the cell, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m ha⁻¹</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">This</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">study</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">4</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Fire days</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Days with a fire detected, 2011 to 2015 or 2016 to 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">days km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Giglio</span><span class="cl-c5754138"> </span><span class="cl-c5754138">and</span><span class="cl-c5754138"> </span><span class="cl-c5754138">LANCE</span><span class="cl-c5754138"> </span><span class="cl-c5754138">FIRMS</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2016)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">4</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Fire days</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Days with a fire detected, 2011 to 2015 or 2016 to 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">days km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Giglio</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">and</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">LANCE</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">FIRMS</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2016)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">4</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to protected areas</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest protected area designated by 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">UNEP-WCMC</span><span class="cl-c5754138"> </span><span class="cl-c5754138">&amp;</span><span class="cl-c5754138"> </span><span class="cl-c5754138">IUCN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">4</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.67</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">protected</span><span class="cl-c5754138"> </span><span class="cl-c5754138">area</span><span class="cl-c5754138"> </span><span class="cl-c5754138">share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to protected areas</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest protected area designated by 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">UNEP-WCMC</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">&amp;</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">IUCN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">4</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.67</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">protected</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">area</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">share</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Road density</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Length of roads, tracks, paths and boat routes in the cell, 2025 map</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">km km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">4</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.74</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">population</span><span class="cl-c5754138"> </span><span class="cl-c5754138">density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Road density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Length of roads, tracks, paths and boat routes in the cell, 2025 map</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">km km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">4</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.74</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">population</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">density</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to railways</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest railway in use, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">OpenStreetMap</span><span class="cl-c5754138"> </span><span class="cl-c5754138">contributors</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2016,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">2021)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">3</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to railways</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest railway in use, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">OpenStreetMap</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">contributors</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2016,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">2021)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">3</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Settlement density</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Named settlements and camps in the cell</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">settlements km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">3</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.62</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">population</span><span class="cl-c5754138"> </span><span class="cl-c5754138">density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Settlement density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Named settlements and camps in the cell</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">settlements km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">3</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.62</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">population</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">density</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Charcoal supply</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Territory&#39;s share of Kinshasa&#39;s charcoal supply in a 2020 market survey</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">%</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Dubiez</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2021)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">2</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Charcoal supply</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Territory&#39;s share of Kinshasa&#39;s charcoal supply in a 2020 market survey</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">%</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Dubiez</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2021)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">2</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cropland share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell in cropland, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Brown</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2022)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">2</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cropland share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell in cropland, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Brown</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2022)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">2</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Forest share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell in forest, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">This</span><span class="cl-c5754138"> </span><span class="cl-c5754138">study</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">2</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.74</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">fire</span><span class="cl-c5754138"> </span><span class="cl-c5754138">days</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Forest share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell in forest, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">This</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">study</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">2</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.74</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">fire</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">days</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Night lights</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Radiance in 2016 or 2021, median within 2,500 m of the cell centre</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">nW cm⁻² sr⁻¹</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Elvidge</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2021)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">2</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Night lights</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Radiance in 2016 or 2021, median within 2,500 m of the cell centre</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">nW cm⁻² sr⁻¹</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Elvidge</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2021)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">2</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Pasture share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Mean probability of cultivated grassland over the cell, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Parente</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2024)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">2</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.79</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">fire</span><span class="cl-c5754138"> </span><span class="cl-c5754138">days</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Pasture share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Mean probability of cultivated grassland over the cell, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Parente</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2024)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">2</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.79</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">fire</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">days</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Road speed</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Estimated speed of the nearest road, track, path or boat route, 2025 map</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">km h⁻¹</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">CIESIN</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2026)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">2</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Road speed</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Estimated speed of the nearest road, track, path or boat route, 2025 map</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">km h⁻¹</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">CIESIN</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2026)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">2</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Built-up share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell built up, 2015 or 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Pesaresi</span><span class="cl-c5754138"> </span><span class="cl-c5754138">&amp;</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Politis</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2023)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.96</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">population</span><span class="cl-c5754138"> </span><span class="cl-c5754138">density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Built-up share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell built up, 2015 or 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Pesaresi</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">&amp;</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Politis</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2023)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.96</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">population</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">density</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cattle density</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Median within 2,500 m of the cell centre, 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">head km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">FAO</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2024)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cattle density</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Median within 2,500 m of the cell centre, 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">head km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">FAO</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2024)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Degraded forest share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell in degraded forest, December 2015 or 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Vancutsem</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2021)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Degraded forest share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell in degraded forest, December 2015 or 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Vancutsem</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2021)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to fires</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest 1 km pixel with a fire, 2011 to 2015 or 2016 to 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Giglio</span><span class="cl-c5754138"> </span><span class="cl-c5754138">and</span><span class="cl-c5754138"> </span><span class="cl-c5754138">LANCE</span><span class="cl-c5754138"> </span><span class="cl-c5754138">FIRMS</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2016)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.82</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to fires</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest 1 km pixel with a fire, 2011 to 2015 or 2016 to 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Giglio</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">and</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">LANCE</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">FIRMS</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2016)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.82</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">roads</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Human footprint</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Median within 2,500 m of the cell centre, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">index, 0–50</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Mu</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2025)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Human footprint</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Median within 2,500 m of the cell centre, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">index, 0–50</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Mu</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2025)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Oil palm share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell planted with oil palm before 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Descals</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2024)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Oil palm share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell planted with oil palm before 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Descals</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2024)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to pasture</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest cultivated grassland of probability 0.5 or more, 2016 or 2021</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Parente</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2024)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.71</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">towns</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to pasture</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest cultivated grassland of probability 0.5 or more, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Parente</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2024)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.71</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">towns</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Population change</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Change from 2010 to 2015 or 2015 to 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">people km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Schiavina,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Freire,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2023)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Population change</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Change from 2010 to 2015 or 2015 to 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">people km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Schiavina,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Freire,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2023)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to reservoirs</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest reservoir</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Wang</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2022)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.61</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">fire</span><span class="cl-c5754138"> </span><span class="cl-c5754138">days</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to reservoirs</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest reservoir</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Wang</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2022)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.61</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">fire</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">days</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to secondary forest</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest regrowing forest, December 2015 or 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Vancutsem</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2021)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c575414c">r</span><span class="cl-c5754138"> </span><span class="cl-c5754138">=</span><span class="cl-c5754138"> </span><span class="cl-c5754138">0.75</span><span class="cl-c5754138"> </span><span class="cl-c5754138">with</span><span class="cl-c5754138"> </span><span class="cl-c5754138">distance</span><span class="cl-c5754138"> </span><span class="cl-c5754138">to</span><span class="cl-c5754138"> </span><span class="cl-c5754138">roads</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to secondary forest</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest regrowing forest, December 2015 or 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Vancutsem</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2021)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df83a2">r</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">=</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">0.75</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">with</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">distance</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">to</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">roads</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Slope</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Median within 2,500 m of the cell centre</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">degrees</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Farr</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2007)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">0</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Slope</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Median within 2,500 m of the cell centre</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">degrees</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Farr</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2007)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">0</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Yes</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Conflict events</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Events from 2011 to 2015 or 2016 to 2020</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">events km⁻²</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Sundberg</span><span class="cl-c5754138"> </span><span class="cl-c5754138">&amp;</span><span class="cl-c5754138"> </span><span class="cl-c5754138">Melander</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2013)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">5</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">same</span><span class="cl-c5754138"> </span><span class="cl-c5754138">value</span><span class="cl-c5754138"> </span><span class="cl-c5754138">in</span><span class="cl-c5754138"> </span><span class="cl-c5754138">every</span><span class="cl-c5754138"> </span><span class="cl-c5754138">cell</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Conflict events</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Events from 2011 to 2015 or 2016 to 2020</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">events km⁻²</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Sundberg</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">&amp;</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">Melander</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2013)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">5</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">same</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">value</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">in</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">every</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">cell</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Mined area share</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Share of the cell in mapped mines</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">0–1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">Maus</span><span class="cl-c5754138"> </span><span class="cl-c5754138">et</span><span class="cl-c5754138"> </span><span class="cl-c5754138">al.</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2022)</span></p></td>
-<td class="cl-c5773def"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773dee"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">same</span><span class="cl-c5754138"> </span><span class="cl-c5754138">value</span><span class="cl-c5754138"> </span><span class="cl-c5754138">in</span><span class="cl-c5754138"> </span><span class="cl-c5754138">every</span><span class="cl-c5754138"> </span><span class="cl-c5754138">cell</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Mined area share</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Share of the cell in mapped mines</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">0–1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Maus</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">et</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">al.</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2022)</span></p></td>
+<td class="cl-f6e24c90"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c87"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">same</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">value</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">in</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">every</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">cell</span></p></td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-c5773df8"><p class="cl-c57729d0"><span class="cl-c5754138">Distance to oil and gas</span></p></td>
-<td class="cl-c5773df8"><p class="cl-c57729d0"><span class="cl-c5754138">Cell centre to nearest oil or gas pipeline or well, 2016 or 2021</span></p></td>
-<td class="cl-c5773df8"><p class="cl-c57729d0"><span class="cl-c5754138">m</span></p></td>
-<td class="cl-c5773df8"><p class="cl-c57729d0"><span class="cl-c5754138">OpenStreetMap</span><span class="cl-c5754138"> </span><span class="cl-c5754138">contributors</span><span class="cl-c5754138"> </span><span class="cl-c5754138">(2016,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">2021)</span></p></td>
-<td class="cl-c5773df9"><p class="cl-c57729d1"><span class="cl-c5754138">1</span></p></td>
-<td class="cl-c5773df8"><p class="cl-c57729d0"><span class="cl-c5754138"></span></p></td>
-<td class="cl-c5773df8"><p class="cl-c57729d0"><span class="cl-c5754138">No,</span><span class="cl-c5754138"> </span><span class="cl-c5754138">no</span><span class="cl-c5754138"> </span><span class="cl-c5754138">value</span><span class="cl-c5754138"> </span><span class="cl-c5754138">in</span><span class="cl-c5754138"> </span><span class="cl-c5754138">any</span><span class="cl-c5754138"> </span><span class="cl-c5754138">cell</span></p></td>
+<td class="cl-f6e24c91"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Distance to oil and gas</span></p></td>
+<td class="cl-f6e24c91"><p class="cl-f6e22ef4"><span class="cl-f6df8384">Cell centre to nearest oil or gas pipeline or well, 2016 or 2021</span></p></td>
+<td class="cl-f6e24c91"><p class="cl-f6e22ef4"><span class="cl-f6df8384">m</span></p></td>
+<td class="cl-f6e24c91"><p class="cl-f6e22ef4"><span class="cl-f6df8384">OpenStreetMap</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">contributors</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">(2016,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">2021)</span></p></td>
+<td class="cl-f6e24c9a"><p class="cl-f6e22efe"><span class="cl-f6df8384">1</span></p></td>
+<td class="cl-f6e24c91"><p class="cl-f6e22ef4"><span class="cl-f6df8384"></span></p></td>
+<td class="cl-f6e24c91"><p class="cl-f6e22ef4"><span class="cl-f6df8384">No,</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">no</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">value</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">in</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">any</span><span class="cl-f6df8384"> </span><span class="cl-f6df8384">cell</span></p></td>
 </tr>
 </tbody>
 </table>
@@ -4863,7 +4863,7 @@ Zhao, W., Zhong, X., Yu, B., Wang, X., Li, X., Lu, X., Du, Y., &amp; Zhang, Y. (
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class>
 <div class="sourceCode" id="cb35" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &quot;Testing Edge-Distance Benchmarks in Jurisdictional Carbon Accounting: Covariate Selection and Risk-Map Allocation in Mai Ndombe, DRC&quot; </span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &quot;Exploring deforestation variables against the VM0048 risk index using INLA in Mai Ndombe, Democratic Republic of the Congo&quot;</span></span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span></span>
 <span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="co">  - name: Seamus Murphy</span></span>
 <span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="co">    orcid: 0000-0002-1792-0351</span></span>
