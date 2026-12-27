@@ -74,9 +74,9 @@ Each source takes one entry in this form.
 | Publisher | NASA and USGS, served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003, https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1_NC.003 |
 | Licence | As stated under the catalog page's terms of use |
-| Retrieved | 2026-11-19, read in Earth Engine, and 2026-11-27 at 500 m for the map relief |
+| Retrieved | 2026-11-19, read in Earth Engine, and 2026-11-27 at 500 m for the map relief, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | none for `forest-maps`, and `02.inputs/srtm/raw/srtm_500m.tif` for the map relief |
-| Read by | `forest-maps`, `map-backdrop` |
+| Read by | `forest-maps`, `map-backdrop`, `drivers-ee` |
 
 ### GADM territories
 
@@ -122,9 +122,9 @@ Each source takes one entry in this form.
 | Publisher | GRID3 and the Center for International Earth Science Information Network, Columbia University |
 | Link | https://data.grid3.org/datasets/f4a459a34e43476a9a9671c4095bddd9/about, https://doi.org/10.7916/77t0-h465, read through https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/GRID3_COD_settlement_names_v9_0/FeatureServer |
 | Licence | CC BY 4.0 |
-| Retrieved | 2026-11-22 |
+| Retrieved | 2026-11-22, and 2026-12-27 for `drivers-local` |
 | Local path | `02.inputs/grid3/raw/settlement_names_v9_0.gpkg`, merged from the pages in `02.inputs/grid3/raw/settlement_names_v9_0/` |
-| Read by | `pressure-sources`, `pressure-layers` |
+| Read by | `pressure-sources`, `pressure-layers`, `drivers-local` |
 
 ### GRID3 roads
 
@@ -134,9 +134,9 @@ Each source takes one entry in this form.
 | Publisher | GRID3 and the Center for International Earth Science Information Network, Columbia University |
 | Link | https://data.grid3.org/datasets/b489c28df02247e3b227dc1adee1dad4/about, https://doi.org/10.7916/00gb-e164, read through https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/GRID3_COD_roads_v1_0/FeatureServer |
 | Licence | CC BY-SA 4.0 |
-| Retrieved | 2026-11-22 |
+| Retrieved | 2026-11-22, and 2026-12-27 for `drivers-local` |
 | Local path | `02.inputs/grid3/raw/roads_v1_0.gpkg`, merged from the pages in `02.inputs/grid3/raw/roads_v1_0/` |
-| Read by | `pressure-sources`, `travel-time` |
+| Read by | `pressure-sources`, `travel-time`, `drivers-local` |
 
 ### Forest roads
 
@@ -182,9 +182,9 @@ Each source takes one entry in this form.
 | Publisher | European Commission Joint Research Centre, served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_SMOD_V2-0, https://doi.org/10.2905/A0DF7A6F-49DE-46EA-9BDE-563437A6E2BA |
 | Licence | Open and free data, reuse authorised provided the source is acknowledged |
-| Retrieved | 2026-11-22 |
+| Retrieved | 2026-11-22, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | `02.inputs/ghsl/raw/smod_2020.tif` |
-| Read by | `travel-time` |
+| Read by | `travel-time`, `drivers-ee` |
 
 ### GRIP4 roads
 
@@ -226,13 +226,13 @@ Each source takes one entry in this form.
 
 | Field | Entry |
 |---|---|
-| Dataset | Free Flowing Rivers, HydroSHEDS, `WWF/HydroSHEDS/v1/FreeFlowingRivers`, reaches with a mean discharge of 100 m³/s or more |
+| Dataset | Free Flowing Rivers, HydroSHEDS, `WWF/HydroSHEDS/v1/FreeFlowingRivers`, reaches with a mean discharge of 100 m³/s or more for `map-backdrop`, and every reach for `drivers-ee` |
 | Publisher | World Wildlife Fund, served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers |
 | Licence | As stated under the catalog page's terms of use |
-| Retrieved | 2026-11-27 |
+| Retrieved | 2026-11-27, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | `02.inputs/hydrosheds/raw/rivers.geojson` |
-| Read by | `map-backdrop` |
+| Read by | `map-backdrop`, `drivers-ee` |
 
 ### HydroLAKES lakes
 
@@ -266,9 +266,9 @@ Each source takes one entry in this form.
 | Publisher | Google and World Resources Institute, from Brown et al. (2022), served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1, https://doi.org/10.1038/s41597-022-01307-4 |
 | Licence | Creative Commons Attribution 4.0, as listed on the catalog page |
-| Retrieved | 2026-11-29, read in Earth Engine |
+| Retrieved | 2026-11-29, read in Earth Engine, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | none, read in Earth Engine |
-| Read by | `reference-change` |
+| Read by | `reference-change`, `drivers-ee` |
 
 ### Esri land cover
 
@@ -290,9 +290,9 @@ Each source takes one entry in this form.
 | Publisher | European Commission Joint Research Centre, from Vancutsem et al. (2021), served by Earth Engine |
 | Link | https://forobs.jrc.ec.europa.eu/TMF, https://doi.org/10.1126/sciadv.abe1603 |
 | Licence | As stated on the JRC page |
-| Retrieved | 2026-11-29, read in Earth Engine |
+| Retrieved | 2026-11-29, read in Earth Engine, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | none, read in Earth Engine |
-| Read by | `reference-change` |
+| Read by | `reference-change`, `drivers-ee` |
 
 ### WorldPop national population
 
@@ -362,9 +362,9 @@ Each source takes one entry in this form.
 | Publisher | Meta Data for Good, from Chi et al. (2022), served by the Humanitarian Data Exchange |
 | Link | https://data.humdata.org/dataset/relative-wealth-index, https://doi.org/10.1073/pnas.2113658119 |
 | Licence | Creative Commons Attribution-NonCommercial 4.0 |
-| Retrieved | 2026-12-02 |
+| Retrieved | 2026-12-02, and 2026-12-27 for `drivers-local` |
 | Local path | `02.inputs/socioeconomic/raw/rwi/cod_relative_wealth_index.csv` |
-| Read by | `national-socioeconomic` |
+| Read by | `national-socioeconomic`, `drivers-local` |
 
 ### UCDP conflict events
 
@@ -374,9 +374,9 @@ Each source takes one entry in this form.
 | Publisher | Uppsala Conflict Data Program, from Sundberg and Melander (2013) |
 | Link | https://ucdp.uu.se/downloads/, https://doi.org/10.1177/0022343313484347 |
 | Licence | As stated on the UCDP download page, not verified in the files |
-| Retrieved | 2026-12-02 |
+| Retrieved | 2026-12-02, and 2026-12-27 for `drivers-local` |
 | Local path | `02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip` |
-| Read by | `national-socioeconomic` |
+| Read by | `national-socioeconomic`, `drivers-local` |
 
 ### VIIRS night lights
 
@@ -386,9 +386,9 @@ Each source takes one entry in this form.
 | Publisher | Earth Observation Group, Payne Institute, from Elvidge et al. (2021), served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_ANNUAL_V21, https://doi.org/10.3390/rs13050922 |
 | Licence | As stated on the Earth Engine catalogue page |
-| Retrieved | 2026-12-02, read in Earth Engine |
+| Retrieved | 2026-12-02, read in Earth Engine, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | none, read in Earth Engine |
-| Read by | `national-points` |
+| Read by | `national-points`, `drivers-ee` |
 
 ### Protected areas
 
@@ -398,6 +398,138 @@ Each source takes one entry in this form.
 | Publisher | UNEP-WCMC and IUCN, served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/WCMC_WDPA_current_polygons, https://www.protectedplanet.net/ |
 | Licence | As stated on the Protected Planet terms |
-| Retrieved | 2026-12-02, read in Earth Engine |
+| Retrieved | 2026-12-02, read in Earth Engine, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | none, read in Earth Engine |
-| Read by | `national-points` |
+| Read by | `national-points`, `drivers-ee` |
+
+### Global Forest Change
+
+| Field | Entry |
+|---|---|
+| Dataset | Global Forest Change 2000 to 2025, version 1.13, `UMD/hansen/global_forest_change_2025_v1_13`, the loss year band |
+| Publisher | University of Maryland, from Hansen et al. (2013), served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2025_v1_13, https://doi.org/10.1126/science.1244693 |
+| Licence | As stated on the Earth Engine catalogue page |
+| Retrieved | 2026-12-27, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `drivers-ee` |
+
+### GHSL built surface
+
+| Field | Entry |
+|---|---|
+| Dataset | GHS-BUILT-S R2023A, built-up surface, epochs 2015 and 2020, `JRC/GHSL/P2023A/GHS_BUILT_S` |
+| Publisher | European Commission Joint Research Centre, served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_S |
+| Licence | As stated on the Earth Engine catalogue page |
+| Retrieved | 2026-12-27, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `drivers-ee` |
+
+### GHSL population
+
+| Field | Entry |
+|---|---|
+| Dataset | GHS-POP R2023A, population count, epochs 2010, 2015 and 2020, `JRC/GHSL/P2023A/GHS_POP` |
+| Publisher | European Commission Joint Research Centre, served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_POP, https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE |
+| Licence | As stated on the Earth Engine catalogue page |
+| Retrieved | 2026-12-27, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `drivers-ee` |
+
+### Pasture Watch
+
+| Field | Entry |
+|---|---|
+| Dataset | Global Pasture Watch, cultivated grassland probability, 30 m, version 1, `projects/global-pasture-watch/assets/ggc-30m/v1/cultiv-grassland_p` |
+| Publisher | Land and Carbon Lab, from Parente et al. (2024), served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/projects_global-pasture-watch_assets_ggc-30m_v1_cultiv-grassland_p, https://doi.org/10.5281/zenodo.13890401 |
+| Licence | Creative Commons Attribution 4.0, as listed on the Zenodo record |
+| Retrieved | 2026-12-27, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `drivers-ee` |
+
+### FIRMS active fires
+
+| Field | Entry |
+|---|---|
+| Dataset | FIRMS, Fire Information for Resource Management System, MODIS active fires, `FIRMS`, the T21 band |
+| Publisher | NASA, served by Earth Engine |
+| Link | https://developers.google.com/earth-engine/datasets/catalog/FIRMS |
+| Licence | As stated on the Earth Engine catalogue page |
+| Retrieved | 2026-12-27, read in Earth Engine |
+| Local path | none, read in Earth Engine |
+| Read by | `drivers-ee` |
+
+### OpenStreetMap extracts
+
+| Field | Entry |
+|---|---|
+| Dataset | OpenStreetMap, extracts for the Democratic Republic of the Congo of 1 January 2016 and 1 January 2021 |
+| Publisher | OpenStreetMap contributors, extracts by Geofabrik |
+| Link | https://download.geofabrik.de/africa/congo-democratic-republic.html |
+| Licence | Open Data Commons Open Database License, as stated at https://www.openstreetmap.org/copyright |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/osm/raw/congo-democratic-republic-160101.osm.pbf`, `02.inputs/osm/raw/congo-democratic-republic-210101.osm.pbf` |
+| Read by | `drivers-sources` |
+
+### GeoDAR reservoirs
+
+| Field | Entry |
+|---|---|
+| Dataset | GeoDAR, Georeferenced global Dams And Reservoirs, version 1.1, the reservoirs |
+| Publisher | Wang et al. (2022), on Zenodo |
+| Link | https://doi.org/10.5281/zenodo.6163413 |
+| Licence | Creative Commons Attribution 4.0, as listed on the Zenodo record |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/geodar/raw/GeoDAR_v10_v11.zip` |
+| Read by | `drivers-sources` |
+
+### Human footprint
+
+| Field | Entry |
+|---|---|
+| Dataset | An annual global terrestrial Human Footprint dataset, version 8 of the record, the maps of 2016 and 2021 |
+| Publisher | Mu et al. (2022), on figshare |
+| Link | https://doi.org/10.6084/m9.figshare.16571064 |
+| Licence | None stated in the figshare record on 2026-12-27 |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/hfp/raw/hfp2016.zip`, `02.inputs/hfp/raw/hfp2021.zip` |
+| Read by | `drivers-sources` |
+
+### Gridded livestock
+
+| Field | Entry |
+|---|---|
+| Dataset | Gridded Livestock of the World 4, cattle per km² in 2020, GLW4-2020.D-DA.CTL |
+| Publisher | Food and Agriculture Organization of the United Nations |
+| Link | https://data.apps.fao.org/catalog/iso/9d1e149b-d63f-4213-978b-317a8eb42d02 |
+| Licence | Creative Commons Attribution 4.0, as listed in the FAO catalogue |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/glw4/raw/GLW4-2020.D-DA.CTL.tif` |
+| Read by | `drivers-sources` |
+
+### Mining polygons
+
+| Field | Entry |
+|---|---|
+| Dataset | Global-scale mining polygons, version 2 |
+| Publisher | Maus et al. (2022), on PANGAEA |
+| Link | https://doi.org/10.1594/PANGAEA.942325 |
+| Licence | Creative Commons Attribution-ShareAlike 4.0, as listed on the PANGAEA record |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/mining/raw/global_mining_polygons_v2.gpkg` |
+| Read by | `drivers-sources` |
+
+### Oil palm
+
+| Field | Entry |
+|---|---|
+| Dataset | Global oil palm extent and planting year from 1990 to 2021, version 1.2, the tiles of planting year and their grid |
+| Publisher | Descals et al. (2024), on Zenodo |
+| Link | https://doi.org/10.5281/zenodo.13379129 |
+| Licence | Creative Commons Attribution 4.0, as listed on the Zenodo record |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip`, `02.inputs/oilpalm/raw/GlobalOilPalm_OP-YoP.zip` |
+| Read by | `drivers-sources` |

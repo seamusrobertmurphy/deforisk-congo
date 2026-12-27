@@ -323,9 +323,14 @@ if (!file.exists("02.inputs/grip4/raw/grip4_africa.geojson")) fetch(ee$FeatureCo
 fetch("https://usaminedroads.z19.web.core.windows.net/drops/2025.04.28/Middle_Africa.zip", "02.inputs/msroads/raw/Middle_Africa.zip")
 if (!file.exists("02.inputs/msroads/raw/msroads_cod.gpkg")) {
   # Each line holds a country code and one road as GeoJSON, and the roads of the Democratic Republic of the Congo are kept
-  lines <- readr::read_tsv(unz("02.inputs/msroads/raw/Middle_Africa.zip", "Middle_Africa.tsv"), col_names = c("iso3", "feature"), col_types = "cc", quote = "") |> dplyr::filter(iso3 == "COD")
-  writeLines(lines$feature, "02.inputs/msroads/raw/msroads_cod.geojsonl")
-  sf::st_write(sf::st_read("02.inputs/msroads/raw/msroads_cod.geojsonl", quiet = TRUE), "02.inputs/msroads/raw/msroads_cod.gpkg", quiet = TRUE)
+  if (!file.exists("02.inputs/msroads/raw/msroads_cod.geojsonl")) {
+    lines <- readr::read_tsv(unz("02.inputs/msroads/raw/Middle_Africa.zip", "Middle_Africa.tsv"), col_names = c("iso3", "feature"), col_types = "cc", quote = "") |> dplyr::filter(iso3 == "COD")
+    writeLines(lines$feature, "02.inputs/msroads/raw/msroads_cod-part.geojsonl")
+    file.rename("02.inputs/msroads/raw/msroads_cod-part.geojsonl", "02.inputs/msroads/raw/msroads_cod.geojsonl")
+  }
+  # GDAL copies the roads into a GeoPackage without holding them in memory, which a read into R did not manage on a machine with 8 GB
+  sf::gdal_utils("vectortranslate", "02.inputs/msroads/raw/msroads_cod.geojsonl", "02.inputs/msroads/raw/msroads_cod-part.gpkg", options = c("-f", "GPKG"))
+  file.rename("02.inputs/msroads/raw/msroads_cod-part.gpkg", "02.inputs/msroads/raw/msroads_cod.gpkg")
 }
 # Share of Kinshasa's charcoal volume, sold by the wholesalers surveyed, that came from each territory of Mai Ndombe, Figure 9 on page 23 of Dubiez et al. (2021)
 # http://agritrop.cirad.fr/600203/1/20220106_Rapport_Filie%CC%80re_bois_e%CC%81nergie_Kinshasa_CIRAD_Vf.pdf
@@ -501,6 +506,292 @@ for (k in names(sample_assets)) {
     points <- sf::st_transform(sf::st_read(sub("csv$", "geojson", file), quiet = TRUE), lc_grid$crsCode)
     readr::write_excel_csv(dplyr::bind_cols(tibble::as_tibble(sf::st_coordinates(points)), sf::st_drop_geometry(points)[, c("cleared", "edge_m")]), file)
     file.remove(sub("csv$", "geojson", file))
+  }
+}
+```
+
+```{r}
+#| label: cell-counts
+#| echo: true
+#| output: false
+# Cleared and total 10 m pixels in each 5 km cell, as Jaffé et al. (2021) counted cleared and total 30 m pixels in the 5 km cells of their Altamira region.
+# Cells are 5 km squares of the land cover map's projection, so every 10 m pixel falls inside one cell, and total counts every pixel inside the province.
+# A pixel counts as cleared where at least two of the three products agree, inside the forest at the start of the period, as in forest-samples.
+# The 2016 to 2021 agreement is saved as a 10 m image first, as the 2021 to 2026 agreement was in forest-samples
+agreement_assets <- c(p1 = "projects/manuscripts-december/assets/deforisk-congo/agreement_2016_2021", p2 = agreement_asset)
+if (!agreement_assets[["p1"]] %in% listed_here) ee$batch$Export$image$toAsset(image = agreement$p1$toByte(), description = "agreement_2016_2021",
+  assetId = agreement_assets[["p1"]], region = region$bounds(), crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e11)$start()
+# Each cell also carries two measures of the forest edge at the start of each period. edge_m sums the distance of every forest pixel from non-forest,
+# the distance VT0007 uses, and sides counts the sides a forest pixel shares with a non-forest pixel, the edge length behind Jaffé's edge density
+sides_kernel <- ee$Kernel$fixed(3L, 3L, list(list(0L, 1L, 0L), list(1L, 0L, 1L), list(0L, 1L, 0L)))
+edge_sides <- purrr::map(start_forest, \(f) f$Not()$unmask(0L)$convolve(sides_kernel)$multiply(f))
+cells_asset <- "projects/manuscripts-december/assets/deforisk-congo/cells_5km"
+saved <- purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")
+if (!cells_asset %in% listed_here && all(agreement_assets %in% saved)) {
+  stack <- ee$Image$cat(list(ee$Image(1L)$rename("total"),
+    start_forest$p1$rename("forest_p1"), start_forest$p2$rename("forest_p2"),
+    ee$Image(agreement_assets[["p1"]])$gte(2L)$rename("cleared_p1"), ee$Image(agreement_assets[["p2"]])$gte(2L)$rename("cleared_p2"),
+    edge[["2016"]]$multiply(start_forest$p1)$rename("edge_m_p1"), edge[["2021"]]$multiply(start_forest$p2)$rename("edge_m_p2"),
+    edge_sides$p1$rename("sides_p1"), edge_sides$p2$rename("sides_p2")))$unmask(0L)$updateMask(landcover[["2016"]]$mask())
+  cells <- region$coveringGrid(ee$Projection(lc_grid$crsCode), 5000L)
+  counts <- stack$reduceRegions(collection = cells, reducer = ee$Reducer$sum()$unweighted(), crs = lc_grid$crsCode, crsTransform = grid_10m, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = counts, description = "cells_5km", assetId = cells_asset)$start()
+}
+# The finished table is read once into a CSV, one row per cell with at least one pixel inside the province, located by its centre in the map projection
+# and in longitude and latitude, the coordinates Jaffé's k-means blocks and mesh used
+if (!file.exists("03.outputs/TBL/cells-5km.csv") && cells_asset %in% saved) {
+  fetch(ee$FeatureCollection(cells_asset)$getDownloadURL("geojson"), "03.outputs/TBL/cells-5km.geojson")
+  cells_sf <- sf::st_read("03.outputs/TBL/cells-5km.geojson", quiet = TRUE) |> dplyr::filter(total > 0)
+  centre <- sf::st_centroid(sf::st_geometry(sf::st_transform(cells_sf, lc_grid$crsCode)))
+  readr::write_excel_csv(dplyr::bind_cols(
+    tibble::as_tibble(sf::st_coordinates(centre)) |> dplyr::rename(x = X, y = Y),
+    tibble::as_tibble(sf::st_coordinates(sf::st_transform(centre, 4326))) |> dplyr::rename(lon = X, lat = Y),
+    sf::st_drop_geometry(cells_sf)[, c("total", "forest_p1", "forest_p2", "cleared_p1", "cleared_p2", "edge_m_p1", "edge_m_p2", "sides_p1", "sides_p2")]),
+    "03.outputs/TBL/cells-5km.csv")
+  file.remove("03.outputs/TBL/cells-5km.geojson")
+}
+```
+
+```{r}
+#| label: coarse-grid
+#| echo: true
+#| output: false
+# VT0007 section 5.5 tests each risk map on a coarse grid of Thiessen polygons the size of the median REDD project, or 100,000 ha where that is unknown,
+# and 100,000 ha was set by Seamus on 27 December 2026. The grid follows create_thiessen_polygon in model_evaluation.py of UDef-ARP, the implementation
+# of VT0007 by Clark Labs, https://github.com/ClarkCGA/UDef-ARP. Points sit 3,162 pixels of 10 m apart, counted from the corner of the land cover map
+# and running one step past each side, and a polygon is kept only if more than 99.9 per cent of the largest polygon's area lies inside the province,
+# which removes the irregular polygons at the border as VT0007 directs
+step_m <- (floor(sqrt(1e5 * 1e4)) %/% 10) * 10
+offsets <- \(n_pixels) seq(-step_m, n_pixels * 10 + step_m - 1, by = step_m)
+lattice <- expand.grid(x = lc_grid$affineTransform$translateX + offsets(lc_grid$dimensions$width), y = lc_grid$affineTransform$translateY - offsets(lc_grid$dimensions$height))
+lattice <- sf::st_as_sf(lattice, coords = c("x", "y"), crs = lc_grid$crsCode)
+thiessen <- sf::st_sf(geometry = sf::st_collection_extract(sf::st_voronoi(sf::st_union(lattice), envelope = sf::st_as_sfc(sf::st_bbox(lattice)))))
+thiessen <- suppressWarnings(sf::st_intersection(thiessen, sf::st_geometry(sf::st_transform(mai_ndombe, lc_grid$crsCode))))
+coarse <- thiessen[as.numeric(sf::st_area(thiessen)) > 0.999 * max(as.numeric(sf::st_area(thiessen))), ] |> dplyr::mutate(coarse_id = dplyr::row_number())
+json <- reticulate::import("json")
+# Each coarse cell and each division goes to Earth Engine with its number, the coarse cells in the map projection so their edges stay straight in it
+coarse_ee <- ee$FeatureCollection(purrr::map(seq_len(nrow(coarse)), \(i) ee$Feature(ee$Geometry(json$loads(as.character(geojsonsf::sfc_geojson(sf::st_geometry(coarse)[i]))), lc_grid$crsCode, FALSE), list(coarse_id = i))))
+divisions <- dplyr::filter(level2, NAME_1 == "Mai-Ndombe") |> dplyr::mutate(division = dplyr::row_number())
+division_ee <- ee$FeatureCollection(purrr::map(seq_len(nrow(divisions)), \(i) ee$Feature(ee$Geometry(json$loads(as.character(geojsonsf::sfc_geojson(sf::st_geometry(divisions)[i]))), NULL, FALSE), list(division = i))))
+```
+
+```{r}
+#| label: benchmark-nrt
+#| echo: true
+#| output: false
+# VT0007 section 5.3.1.1. The negligible risk threshold (NRT) is the distance from non-forest in 2016 within which 99.5 per cent of the clearing of 2016 to 2026
+# fell. As VT0007 directs, and as nrt_calculation in vulnerability_map.py of UDef-ARP does, the histogram takes only pixels cleared over 2016 to 2026,
+# with bins as wide as the 10 m pixels starting at 10 m, the smallest distance of a forest pixel
+cleared <- purrr::map(agreement_assets, \(a) ee$Image(a)$gte(2L)$unmask(0L))
+cleared_hrp <- cleared$p1$Or(cleared$p2)$And(start_forest$p1)
+nrt_asset <- "projects/manuscripts-december/assets/deforisk-congo/nrt_histogram"
+if (!nrt_asset %in% listed_here) {
+  bins <- ee$Array(edge[["2016"]]$updateMask(cleared_hrp)$rename("distance")$reduceRegion(reducer = ee$Reducer$fixedHistogram(10, 65540, 6553L), geometry = region,
+    crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e13, tileScale = 4L)$get("distance"))$toList()
+  # A table asset cannot hold an array, so each bin is saved as its own row with the bin's lower edge and its count of cleared pixels
+  rows <- ee$FeatureCollection(bins$map(reticulate::py_func(\(b) ee$Feature(region$centroid(1), list(lower = ee$List(b)$get(0L), n = ee$List(b)$get(1L))))))
+  ee$batch$Export$table$toAsset(collection = rows, description = "nrt_histogram", assetId = nrt_asset)$start()
+}
+if (!file.exists("03.outputs/TBL/vt0007-nrt-histogram.csv") && nrt_asset %in% saved) {
+  fetch(ee$FeatureCollection(nrt_asset)$getDownloadURL("csv", list("lower", "n")), tmp <- tempfile(fileext = ".csv"))
+  readr::write_excel_csv(dplyr::arrange(readr::read_csv(tmp, show_col_types = FALSE), lower), "03.outputs/TBL/vt0007-nrt-histogram.csv")
+}
+# The NRT is the midpoint of the first bin at which the cumulative share reaches 99.5 per cent, rounded down to a whole metre as UDef-ARP rounds it
+if (file.exists("03.outputs/TBL/vt0007-nrt-histogram.csv")) {
+  nrt_bins <- readr::read_csv("03.outputs/TBL/vt0007-nrt-histogram.csv", show_col_types = FALSE)
+  nrt <- floor(nrt_bins$lower[which(cumsum(nrt_bins$n) / sum(nrt_bins$n) >= 0.995)[1]] + 5)
+}
+```
+
+```{r}
+#| label: vt0007-counts
+#| echo: true
+#| output: false
+# Forest and cleared 10 m pixels at the start of each period, counted in every 5 km cell by benchmark class, division and coarse cell, so that every step
+# of VT0007 for the benchmark and the alternative maps runs in R from these counts. The benchmark classes follow VT0007 equations (1) and (2), 29 classes
+# in a geometric series between 10 m and the NRT, numbered 2 to 30 towards the edge, and class 1 beyond the NRT. Both periods use the same limits,
+# the 2021 to 2026 classes measured from non-forest in 2021, as VT0007 section 5.3.2.1 directs. A division is one of the 11 territories and towns of GADM
+# level 2, the administrative divisions one level below the province that VT0007 asks for, and coarse cell 0 is forest outside the coarse grid
+count_assets <- c(p1 = "projects/manuscripts-december/assets/deforisk-congo/vt0007_counts_p1", p2 = "projects/manuscripts-december/assets/deforisk-congo/vt0007_counts_p2")
+if (exists("nrt")) {
+  class_limits <- nrt * ((10 / nrt)^(1 / 29))^(0:28)
+  division_image <- division_ee$reduceToImage(list("division"), ee$Reducer$first())$unmask(0L)
+  coarse_image <- coarse_ee$reduceToImage(list("coarse_id"), ee$Reducer$first())$unmask(0L)
+  cells_fc <- region$coveringGrid(ee$Projection(lc_grid$crsCode), 5000L)
+  for (k in names(count_assets)) {
+    distance <- edge[[if (k == "p1") "2016" else "2021"]]
+    benchmark_class <- purrr::reduce(class_limits, \(img, l) img$add(distance$lt(l)), .init = ee$Image(1L))
+    key <- benchmark_class$multiply(100000L)$add(division_image$multiply(1000L))$add(coarse_image)
+    stack <- ee$Image$cat(list(ee$Image(1L)$rename("forest"), cleared[[k]]$rename("cleared"), key$toInt()$rename("key")))$updateMask(start_forest[[k]])
+    counted <- stack$reduceRegions(collection = cells_fc, reducer = ee$Reducer$sum()$`repeat`(2L)$group(groupField = 2L, groupName = "key"),
+      crs = lc_grid$crsCode, crsTransform = grid_10m, tileScale = 4L)
+    # A table asset cannot hold a cell's list of groups, so each group becomes its own row, located at the cell's centre in the map projection
+    rows <- counted$map(\(f) {
+      centre <- f$geometry()$centroid(1, ee$Projection(lc_grid$crsCode))
+      xy <- ee$List(centre$coordinates())
+      ee$FeatureCollection(ee$List(f$get("groups"))$map(reticulate::py_func(\(g) {
+        sums <- ee$List(ee$Dictionary(g)$get("sum"))
+        ee$Feature(centre, list(x = xy$get(0L), y = xy$get(1L), key = ee$Dictionary(g)$get("key"), forest = sums$get(0L), cleared = sums$get(1L)))
+      })))
+    })$flatten()
+    if (!count_assets[[k]] %in% listed_here) ee$batch$Export$table$toAsset(collection = rows, description = basename(count_assets[[k]]), assetId = count_assets[[k]])$start()
+  }
+}
+# Each finished table is read once into a CSV, one row per 5 km cell and key, with the cell located by its centre in the map projection
+for (k in names(count_assets)) {
+  file <- sprintf("03.outputs/TBL/vt0007-counts-%s.csv", k)
+  if (!file.exists(file) && count_assets[[k]] %in% saved) {
+    fetch(ee$FeatureCollection(count_assets[[k]])$getDownloadURL("csv", list("x", "y", "key", "forest", "cleared")), tmp <- tempfile(fileext = ".csv"))
+    readr::write_excel_csv(dplyr::mutate(readr::read_csv(tmp, show_col_types = FALSE), class = key %/% 100000, division = (key %% 100000) %/% 1000,
+      coarse = key %% 1000, .keep = "unused"), file)
+  }
+}
+```
+
+```{r}
+#| label: vt0007-benchmark
+#| echo: true
+#| output: false
+# VT0007 sections 5.3 and 5.5 as one function, run here on the benchmark and later on each alternative map. The relative frequency of a modelling region,
+# a class within a division, is the share of its 2016 forest cleared over 2016 to 2021 (section 5.3.1). Fitted clearing in a coarse cell sums each region's
+# forest times its relative frequency times 0.01 ha, the area of a 10 m pixel (section 5.5.1). The prediction gives the regions of 2021 the frequencies of
+# 2016 to 2021 and scales them to the clearing of 2021 to 2026, capping each pixel at 0.01 ha and scaling again until the adjustment ratio is at most
+# 1.00001 (section 5.3.2.3). Each test is the median absolute error over the coarse cells, in hectares (sections 5.5.1 and 5.5.2)
+vt0007_test <- function(fit, pred, pixel_ha = 0.01) {
+  rf <- dplyr::summarise(fit, rf = sum(cleared) / sum(forest), .by = c(class, division))
+  fitted <- dplyr::left_join(fit, rf, by = c("class", "division")) |> dplyr::filter(coarse > 0) |>
+    dplyr::summarise(actual = sum(cleared) * pixel_ha, model = sum(forest * rf) * pixel_ha, .by = coarse)
+  # A region of 2021 that held no forest in 2016 takes the frequency of its class across all divisions, and the forest this affects is reported
+  pred <- dplyr::left_join(pred, rf, by = c("class", "division")) |>
+    dplyr::left_join(dplyr::summarise(fit, rf_class = sum(cleared) / sum(forest), .by = class), by = "class") |>
+    dplyr::mutate(filled = is.na(rf), rf = dplyr::coalesce(rf, rf_class, 0))
+  expected <- sum(pred$cleared) * pixel_ha
+  density <- pred$rf * pixel_ha
+  ratios <- expected / sum(pred$forest * density)
+  repeat {
+    density <- pmin(density * dplyr::last(ratios), pixel_ha)
+    ratios <- c(ratios, expected / sum(pred$forest * density))
+    if (dplyr::last(ratios) <= 1.00001) break
+  }
+  predicted <- dplyr::mutate(pred, model = forest * density) |> dplyr::filter(coarse > 0) |>
+    dplyr::summarise(actual = sum(cleared) * pixel_ha, model = sum(model), .by = coarse)
+  list(fit = fitted, prediction = predicted, medae_fit = median(abs(fitted$actual - fitted$model)),
+    medae_prediction = median(abs(predicted$actual - predicted$model)), ratio = ratios[1], rounds = length(ratios) - 1,
+    filled_ha = sum(pred$forest[pred$filled]) * pixel_ha)
+}
+# Classes 1 to 30 of VT0007 section 5.4.1 for a map scaled from 0 to 1. Each map is rescaled to 1 to 2 by its own maximum, as UDef-ARP rescales it,
+# and the 29 limits between classes are 3 minus 2 to the power i/30, so class 1 is the lowest and widest and class 30 the highest and narrowest
+geometric_class <- \(p) 1L + rowSums(outer(1 + p / max(p), 3 - 2^((1:29) / 30), ">"))
+# The 5 km cell of each row, as an index on the 5 km grid, because centres carried through longitude and latitude can differ by a fraction of a metre
+grid_index <- \(d) dplyr::mutate(d, ix = round((x - 2500) / 5000), iy = round((y - 2500) / 5000))
+if (all(file.exists(sprintf("03.outputs/TBL/vt0007-counts-%s.csv", c("p1", "p2"))))) {
+  counts <- purrr::map(c(p1 = "p1", p2 = "p2"), \(k) grid_index(readr::read_csv(sprintf("03.outputs/TBL/vt0007-counts-%s.csv", k), show_col_types = FALSE)))
+  benchmark <- vt0007_test(counts$p1, counts$p2)
+}
+```
+
+```{r}
+#| label: drivers-ee
+#| echo: true
+#| output: false
+# Drivers from datasets that Earth Engine hosts, for every 5 km cell at the start of each period, each measured the way Jaffé et al. (2021) measured that kind
+# of driver in LandscapeMetrics.R of https://github.com/rojaff/AmazonDeforestation. A share is the mean over the cell's pixels inside the province, a count is
+# the sum over them, a distance runs from the cell's centre to the nearest feature, and a surface is the median within 2,500 m of the centre. A dynamic
+# driver is read for the start year of each period, 2016 or 2021, or for the five years before it.
+cells_tbl <- readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE) |> dplyr::mutate(cell = dplyr::row_number())
+centre <- \(i) ee$Geometry$Point(list(cells_tbl$x[i], cells_tbl$y[i]), lc_grid$crsCode)
+squares_ee <- ee$FeatureCollection(purrr::map(cells_tbl$cell, \(i) ee$Feature(ee$Geometry$Rectangle(list(cells_tbl$x[i] - 2500, cells_tbl$y[i] - 2500,
+  cells_tbl$x[i] + 2500, cells_tbl$y[i] + 2500), lc_grid$crsCode, FALSE), list(cell = i))))
+centres_ee <- ee$FeatureCollection(purrr::map(cells_tbl$cell, \(i) ee$Feature(centre(i), list(cell = i))))
+buffers_ee <- ee$FeatureCollection(purrr::map(cells_tbl$cell, \(i) ee$Feature(centre(i)$buffer(2500), list(cell = i))))
+inside <- landcover[["2016"]]$mask()
+# A finer feature pixel marks the coarser pixel that holds it, so that distances can be measured on a coarser grid. Earth Engine reads at most about
+# 8,000 fine pixels across for each block of 256 coarse ones, so the 30 m pasture map is marked at 300 m rather than at 1 km
+mark <- \(feature) feature$unmask(0L)$reduceResolution(ee$Reducer$max(), FALSE, 65535L)
+# Global Forest Change v1.13, Hansen et al. (2013), loss year coded 1 for 2001 to 25 for 2025
+# https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2025_v1_13, https://doi.org/10.1126/science.1244693
+lossyear <- ee$Image("UMD/hansen/global_forest_change_2025_v1_13")$select("lossyear")
+# Tropical Moist Forest annual change, version 2024, Joint Research Centre, coded 2 for degraded forest and 4 for regrowth
+# https://forobs.jrc.ec.europa.eu/TMF, https://doi.org/10.1126/sciadv.abe1603
+tmf_year <- \(y) ee$ImageCollection("projects/JRC/TMF/v1_2024/AnnualChanges")$mosaic()$select(sprintf("Dec%d", y))$setDefaultProjection(lc_grid$crsCode, NULL, 30)
+# Dynamic World V1, the most common class over the year, crops coded 4
+# https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1, https://doi.org/10.1038/s41597-022-01307-4
+dw_crops <- \(y) ee$ImageCollection("GOOGLE/DYNAMICWORLD/V1")$filterBounds(region)$filterDate(sprintf("%d-01-01", y), sprintf("%d-01-01", y + 1L))$select("label")$mode()$eq(4L)$setDefaultProjection(lc_grid$crsCode, NULL, 10)
+# GHS-BUILT-S R2023A and GHS-SMOD R2023A, European Commission Joint Research Centre, epochs 2015 and 2020, towns coded 21 and above in GHS-SMOD
+# https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_S, https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_SMOD_V2-0
+ghs <- \(name, y) ee$Image(sprintf("JRC/GHSL/P2023A/%s/%d", name, if (y == 2016L) 2015L else 2020L))
+# World Database on Protected Areas, UNEP-WCMC and IUCN, polygons designated by the start year
+# https://developers.google.com/earth-engine/datasets/catalog/WCMC_WDPA_current_polygons
+wdpa <- ee$FeatureCollection("WCMC/WDPA/current/polygons")$filterBounds(region$buffer(3e5))
+# Global Pasture Watch cultivated grassland probability, 30 m, Parente et al. (2024)
+# https://developers.google.com/earth-engine/datasets/catalog/projects_global-pasture-watch_assets_ggc-30m_v1_cultiv-grassland_p, https://doi.org/10.5281/zenodo.13890401
+pasture <- \(y) ee$ImageCollection("projects/global-pasture-watch/assets/ggc-30m/v1/cultiv-grassland_p")$filterDate(sprintf("%d-01-01", y), sprintf("%d-01-01", y + 1L))$first()$select("probability")$divide(100)
+# FIRMS active fires from MODIS, NASA, days with a detection in the five years before the start year
+# https://developers.google.com/earth-engine/datasets/catalog/FIRMS
+fire_days <- \(y) ee$ImageCollection("FIRMS")$filterBounds(region)$filterDate(sprintf("%d-01-01", y - 5L), sprintf("%d-01-01", y))$select("T21")$count()
+# GHS-POP R2023A, European Commission Joint Research Centre, people per 100 m cell at the epochs 2010, 2015 and 2020, for the change over the five years before each start
+# https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_POP, https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE
+ghs_pop <- \(epoch) ee$Image(sprintf("JRC/GHSL/P2023A/GHS_POP/%d", epoch))$select("population_count")
+# VIIRS nighttime day/night band annual composites V2.1, Earth Observation Group, average radiance
+# https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_ANNUAL_V21
+lights <- \(y) ee$ImageCollection("NOAA/VIIRS/DNB/ANNUAL_V21")$filterDate(sprintf("%d-01-01", y), sprintf("%d-01-01", y + 1L))$first()$select("average")
+# NASA SRTM Digital Elevation 30m, slope in degrees
+# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003
+slope_deg <- ee$Terrain$slope(ee$Image("USGS/SRTMGL1_003"))
+# Free-flowing rivers of HydroSHEDS, WWF, every river reach
+# https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers, https://doi.org/10.1038/s41586-019-1111-9
+rivers <- ee$FeatureCollection("WWF/HydroSHEDS/v1/FreeFlowingRivers")$filterBounds(region$buffer(1e5))
+driver_assets <- purrr::map(c(p1 = "p1", p2 = "p2"), \(k) sprintf("projects/manuscripts-december/assets/deforisk-congo/drivers_ee_%s_%s", c("shares", "fires", "people", "medians", "near_100m", "near_300m", "near_1km"), k) |>
+  rlang::set_names(c("shares", "fires", "people", "medians", "near_100m", "near_300m", "near_1km")))
+for (k in c("p1", "p2")) {
+  y <- if (k == "p1") 2016L else 2021L
+  loss_before <- lossyear$gt(0L)$And(lossyear$lt(y - 2000L))
+  protected <- ee$Image(0L)$paint(wdpa$filter(ee$Filter$lte("STATUS_YR", y)), 1L)
+  shares <- ee$Image$cat(list(dw_crops(y)$rename("crop_share"), ghs("GHS_BUILT_S", y)$select("built_surface")$divide(1e4)$rename("built_share"),
+    protected$rename("protected_share"), tmf_year(y - 1L)$eq(2L)$rename("degraded_share"), loss_before$rename("past_loss_share"),
+    pasture(y)$rename("pasture_share"), lossyear$updateMask(loss_before)$rename("last_loss")))$updateMask(inside)
+  medians <- ee$Image$cat(list(lights(y)$rename("lights"), slope_deg$rename("slope")))
+  # The features each distance is measured to are first saved as a one-byte image, at 100 m over the province and 50 km around it for features found
+  # throughout it, and at 300 m or 1 km over 300 km around it for sparse ones, so that the distance at each cell centre sees every feature within reach
+  marks <- list(
+    near_100m = list(scale = 100, margin = 5e4, image = ee$Image$cat(list(mark(dw_crops(y))$rename("crop"), mark(loss_before)$rename("past_loss"),
+      mark(tmf_year(y - 1L)$eq(4L))$rename("secondary"), ee$Image(0L)$paint(rivers, 1L, 1L)$rename("river")))),
+    near_1km = list(scale = 1000, margin = 3e5, image = ee$Image$cat(list(ghs("GHS_SMOD_V2-0", y)$gte(21L)$rename("town"), protected$rename("protected"),
+      fire_days(y)$unmask(0L)$gt(0L)$rename("fire")))),
+    near_300m = list(scale = 300, margin = 3e5, image = mark(pasture(y)$gte(0.5))$rename("pasture")))
+  marks_asset <- \(s) sprintf("projects/manuscripts-december/assets/deforisk-congo/drivers_ee_marks_%s_%s", s, k)
+  for (s in names(marks)) if (!marks_asset(s) %in% listed_here) ee$batch$Export$image$toAsset(image = marks[[s]]$image$unmask(0L)$toByte(),
+    description = basename(marks_asset(s)), assetId = marks_asset(s), region = region$bounds()$buffer(marks[[s]]$margin)$bounds(), crs = lc_grid$crsCode,
+    scale = marks[[s]]$scale, maxPixels = 1e10)$start()
+  # Distance in metres from each centre to the nearest marked pixel, band by band, on the saved image's own grid
+  near <- \(s) {
+    saved_marks <- ee$Image(marks_asset(s))
+    ee$Image$cat(purrr::map(saved_marks$bandNames()$getInfo(), \(b) saved_marks$select(b)$fastDistanceTransform(1024L, "pixels", "squared_euclidean")$sqrt()$
+      multiply(marks[[s]]$scale)$rename(paste0(b, "_m"))))$reduceRegions(collection = centres_ee, reducer = ee$Reducer$first(), crs = lc_grid$crsCode, scale = marks[[s]]$scale)
+  }
+  runs <- list(
+    shares = \() shares$reduceRegions(collection = squares_ee, reducer = ee$Reducer$mean()$combine(ee$Reducer$max(), NULL, TRUE), crs = lc_grid$crsCode, scale = 30, tileScale = 4L),
+    fires = \() fire_days(y)$unmask(0L)$updateMask(inside)$reduceRegions(collection = squares_ee, reducer = ee$Reducer$sum()$setOutputs(list("fire_days")), crs = lc_grid$crsCode, scale = 1000),
+    people = \() ee$Image$cat(list(ghs_pop(if (y == 2016L) 2010L else 2015L)$rename("people_before"), ghs_pop(if (y == 2016L) 2015L else 2020L)$rename("people_start")))$updateMask(inside)$reduceRegions(collection = squares_ee, reducer = ee$Reducer$sum(), crs = lc_grid$crsCode, scale = 100),
+    medians = \() medians$reduceRegions(collection = buffers_ee, reducer = ee$Reducer$median(), crs = lc_grid$crsCode, scale = 30, tileScale = 4L),
+    near_100m = \() near("near_100m"), near_300m = \() near("near_300m"), near_1km = \() near("near_1km"))
+  runs <- runs[!names(runs) %in% names(marks)[!purrr::map_lgl(names(marks), \(s) marks_asset(s) %in% saved)]]
+  for (r in names(runs)) if (!driver_assets[[k]][[r]] %in% listed_here) ee$batch$Export$table$toAsset(collection = runs[[r]](),
+    description = basename(driver_assets[[k]][[r]]), assetId = driver_assets[[k]][[r]])$start()
+}
+# Each period's seven finished tables are joined by cell into one CSV, and years since the last loss counts from the latest loss year before the start
+for (k in c("p1", "p2")) {
+  file <- sprintf("03.outputs/TBL/drivers-ee-%s.csv", k)
+  if (!file.exists(file) && all(driver_assets[[k]] %in% saved)) {
+    parts <- purrr::map(driver_assets[[k]], \(a) {
+      fetch(ee$FeatureCollection(a)$getDownloadURL("csv"), tmp <- tempfile(fileext = ".csv"))
+      dplyr::select(readr::read_csv(tmp, show_col_types = FALSE), -dplyr::any_of(c("system:index", ".geo")))
+    })
+    joined <- purrr::reduce(parts, dplyr::full_join, by = "cell") |>
+      dplyr::rename_with(\(n) sub("_mean$", "", n)) |>
+      dplyr::mutate(years_since_loss = (if (k == "p1") 2016 else 2021) - 2000 - last_loss_max) |>
+      dplyr::select(-dplyr::ends_with("_max"), -last_loss)
+    readr::write_excel_csv(joined, file)
   }
 }
 ```
@@ -950,6 +1241,356 @@ for (i in seq_along(ladder)) if (!file.exists(ladder_files[i])) {
   net <- settlement_net()
   minutes <- reticulate::py_to_r(reticulate::py$nearest_cost(net$network, net$shape, unlist(net$towns$starts[net$towns$people >= ladder[i]], recursive = FALSE)))
   save_rast(terra::rast(minutes / 60, extent = terra::ext(grid1k), crs = lc_grid$crsCode), ladder_files[i])
+}
+```
+
+```{r}
+#| label: drivers-local
+#| echo: true
+#| output: false
+# Drivers from files on disk, measured for every 5 km cell by the rules of drivers-ee. A distance runs from the cell's centre to the nearest feature in
+# metres, a density or a share counts only the part of the cell inside the province, and a surface is the median within 2,500 m of the centre.
+# A feature with a date counts from that date, and a feature without one counts in both periods
+cells_sf <- sf::st_as_sf(cells_tbl, coords = c("x", "y"), crs = lc_grid$crsCode, remove = FALSE)
+squares_sf <- sf::st_buffer(cells_sf, 2500, endCapStyle = "SQUARE")
+buffers_sf <- sf::st_buffer(cells_sf, 2500, nQuadSegs = 30)
+province_utm <- sf::st_transform(mai_ndombe, lc_grid$crsCode)
+inside_km2 <- cells_tbl$total / 1e4
+province_100 <- terra::rasterize(terra::vect(province_utm), grid100)
+parts_sf <- suppressWarnings(sf::st_intersection(squares_sf, sf::st_geometry(province_utm)))
+nearest_m <- \(features) {
+  if (nrow(features) == 0) return(rep(NA_real_, nrow(cells_sf)))
+  features <- sf::st_geometry(sf::st_transform(features, lc_grid$crsCode))
+  as.numeric(sf::st_distance(cells_sf, features[sf::st_nearest_feature(cells_sf, features)], by_element = TRUE))
+}
+per_km2 <- \(points) lengths(sf::st_intersects(parts_sf, sf::st_transform(points, lc_grid$crsCode)))[match(cells_tbl$cell, parts_sf$cell)] / inside_km2
+share_of <- \(polygons) {
+  covered <- suppressWarnings(sf::st_intersection(parts_sf, sf::st_union(sf::st_make_valid(sf::st_geometry(sf::st_transform(polygons, lc_grid$crsCode))))))
+  area <- numeric(nrow(cells_tbl))
+  area[match(covered$cell, cells_tbl$cell)] <- as.numeric(sf::st_area(covered))
+  area / (inside_km2 * 1e6)
+}
+surface_median <- \(r) exactextractr::exact_extract(r, sf::st_transform(buffers_sf, terra::crs(r)), "median", progress = FALSE)
+local_file <- "03.outputs/TBL/drivers-local.csv"
+if (!file.exists(local_file) && file.exists("02.inputs/grid3/raw/roads_v1_0.gpkg")) {
+  roads <- sf::st_transform(sf::st_read("02.inputs/grid3/raw/roads_v1_0.gpkg", quiet = TRUE), lc_grid$crsCode)
+  nearest_road <- sf::st_nearest_feature(cells_sf, roads)
+  # The roads are read into terra from the file, because converting every road from sf took longer than the rest of the chunk
+  road_length <- terra::mask(terra::rasterizeGeom(terra::project(terra::vect("02.inputs/grid3/raw/roads_v1_0.gpkg"), lc_grid$crsCode), grid100, "length"), province_100)
+  settlements <- sf::st_read("02.inputs/grid3/raw/settlement_names_v9_0.gpkg", quiet = TRUE)
+  # Relative Wealth Index, Meta Data for Good, tiles of 2.4 km, Chi et al. (2022)
+  # https://data.humdata.org/dataset/relative-wealth-index, https://doi.org/10.1073/pnas.2113658119
+  fetch("https://data.humdata.org/dataset/76f2a2ea-ba50-40f5-b79c-db95d668b843/resource/b5585f1a-9ef9-465e-a565-dbe53e9a69a0/download/cod_relative_wealth_index.csv",
+    "02.inputs/socioeconomic/raw/rwi/cod_relative_wealth_index.csv")
+  rwi <- sf::st_as_sf(readr::read_csv("02.inputs/socioeconomic/raw/rwi/cod_relative_wealth_index.csv", show_col_types = FALSE), coords = c("longitude", "latitude"), crs = 4326)
+  # UCDP Georeferenced Event Dataset, version 26.1, Uppsala Conflict Data Program, events in the country with their coordinates and dates
+  # https://ucdp.uu.se/downloads/, https://doi.org/10.1177/0022343313484347
+  fetch("https://ucdp.uu.se/downloads/ged/ged261-csv.zip", "02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip")
+  ged <- readr::read_csv(unz("02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip", grep("\\.csv$", unzip("02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip", list = TRUE)$Name, value = TRUE)[1]),
+    show_col_types = FALSE, col_select = c("country", "year", "latitude", "longitude")) |> dplyr::filter(country == "DR Congo (Zaire)")
+  conflict <- \(y) per_km2(sf::st_as_sf(dplyr::filter(ged, year >= y - 5, year < y), coords = c("longitude", "latitude"), crs = 4326))
+  population <- \(f) exactextractr::exact_extract(terra::mask(terra::subst(terra::rast(f), NA, 0), province_100), squares_sf, "mean", progress = FALSE)
+  local <- dplyr::bind_rows(
+    p1 = tibble::tibble(cell = cells_tbl$cell, people_km2 = population("03.outputs/TIF/population_2018.tif"), conflict_km2 = conflict(2016)),
+    p2 = tibble::tibble(cell = cells_tbl$cell, people_km2 = population("03.outputs/TIF/population_2024.tif"), conflict_km2 = conflict(2021)), .id = "period") |>
+    dplyr::left_join(tibble::tibble(cell = cells_tbl$cell,
+      road_m = as.numeric(sf::st_distance(cells_sf, roads[nearest_road, ], by_element = TRUE)),
+      road_speed = as.numeric(roads$speed_estimate[nearest_road]),
+      road_km_km2 = exactextractr::exact_extract(road_length, squares_sf, "sum", progress = FALSE) / 1000 / inside_km2,
+      settlement_m = nearest_m(settlements), settlements_km2 = per_km2(settlements),
+      kinshasa_hours = surface_median(terra::rast("03.outputs/TIF/travel_time_kinshasa.tif")),
+      market_hours = surface_median(terra::rast("03.outputs/TIF/market_hours_5000_1km.tif")),
+      charcoal_share = territories$share[sf::st_nearest_feature(cells_sf, sf::st_transform(territories, lc_grid$crsCode))],
+      wealth = rwi$rwi[sf::st_nearest_feature(cells_sf, sf::st_transform(rwi, lc_grid$crsCode))]), by = "cell")
+  readr::write_excel_csv(local, local_file)
+}
+```
+
+```{r}
+#| label: drivers-sources
+#| echo: true
+#| output: false
+# Drivers from sources that were not yet on disk, measured by the rules of drivers-local
+# OpenStreetMap, the extracts for the Democratic Republic of the Congo of 1 January 2016 and 1 January 2021, Geofabrik
+# https://download.geofabrik.de/africa/congo-democratic-republic.html
+osm_files <- c(p1 = "02.inputs/osm/raw/congo-democratic-republic-160101.osm.pbf", p2 = "02.inputs/osm/raw/congo-democratic-republic-210101.osm.pbf")
+purrr::walk(osm_files, \(f) fetch(paste0("https://download.geofabrik.de/africa/congo-democratic-republic/", basename(f)), f))
+# GeoDAR, Georeferenced global Dams And Reservoirs, version 1.1, Wang et al. (2022)
+# https://doi.org/10.5281/zenodo.6163413
+fetch("https://zenodo.org/api/records/6163413/files/GeoDAR_v10_v11.zip/content", "02.inputs/geodar/raw/GeoDAR_v10_v11.zip")
+# An annual global terrestrial Human Footprint dataset, version 8, the maps of 2016 and 2021, Mu et al. (2022)
+# https://doi.org/10.6084/m9.figshare.16571064
+hfp_files <- c(p1 = "02.inputs/hfp/raw/hfp2016.zip", p2 = "02.inputs/hfp/raw/hfp2021.zip")
+fetch("https://ndownloader.figshare.com/files/30716555", hfp_files[["p1"]])
+fetch("https://ndownloader.figshare.com/files/47517026", hfp_files[["p2"]])
+# Gridded Livestock of the World 4, cattle per km² in 2020, Food and Agriculture Organization of the United Nations
+# https://data.apps.fao.org/catalog/iso/9d1e149b-d63f-4213-978b-317a8eb42d02
+fetch("https://storage.googleapis.com/fao-gismgr-glw4-2020-data/DATA/GLW4-2020/MAPSET/D-DA/GLW4-2020.D-DA.CTL.tif", "02.inputs/glw4/raw/GLW4-2020.D-DA.CTL.tif")
+# Global-scale mining polygons, version 2, Maus et al. (2022)
+# https://doi.org/10.1594/PANGAEA.942325
+fetch("https://download.pangaea.de/dataset/942325/files/global_mining_polygons_v2.gpkg", "02.inputs/mining/raw/global_mining_polygons_v2.gpkg")
+# Global oil palm extent and planting year from 1990 to 2021, version 1.2, Descals et al. (2024), the tiles of year of planting and their grid
+# https://doi.org/10.5281/zenodo.13379129
+fetch("https://zenodo.org/api/records/13379129/files/Grid_OilPalm2016-2021.zip/content", "02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip")
+fetch("https://zenodo.org/api/records/13379129/files/GlobalOilPalm_OP-YoP.zip/content", "02.inputs/oilpalm/raw/GlobalOilPalm_OP-YoP.zip")
+sources_file <- "03.outputs/TBL/drivers-sources.csv"
+if (!file.exists(sources_file)) {
+  # Railways in use, and the oil and gas pipelines and wells, from the OpenStreetMap extract at the start of each period
+  railways <- \(f) sf::st_read(f, query = "SELECT * FROM lines WHERE railway IN ('rail', 'narrow_gauge')", quiet = TRUE)
+  pipelines <- \(f) sf::st_read(f, query = "SELECT * FROM lines WHERE man_made = 'pipeline' AND (other_tags LIKE '%\"substance\"=>\"oil%' OR other_tags LIKE '%\"substance\"=>\"gas%' OR other_tags LIKE '%\"substance\"=>\"fuel%')", quiet = TRUE)
+  wells <- \(f) sf::st_read(f, query = "SELECT * FROM points WHERE man_made = 'petroleum_well'", quiet = TRUE)
+  # A global layer is first cut to Africa between 20° south and 15° north, so that every feature it keeps lies near enough for the UTM grid
+  africa <- \(x) sf::st_filter(sf::st_make_valid(x), sf::st_as_sfc(sf::st_bbox(c(xmin = 0, ymin = -20, xmax = 40, ymax = 15), crs = 4326)))
+  reservoirs <- africa(sf::st_read(paste0("/vsizip/02.inputs/geodar/raw/GeoDAR_v10_v11.zip/", grep("v11.*reservoirs.*\\.shp$", unzip("02.inputs/geodar/raw/GeoDAR_v10_v11.zip", list = TRUE)$Name, value = TRUE)[1]), quiet = TRUE))
+  footprint <- \(z) surface_median(terra::rast(paste0("/vsizip/", z, "/", grep("\\.tif$", unzip(z, list = TRUE)$Name, value = TRUE)[1])))
+  mined <- sf::st_filter(sf::st_read("02.inputs/mining/raw/global_mining_polygons_v2.gpkg", quiet = TRUE), sf::st_transform(sf::st_as_sfc(sf::st_bbox(squares_sf)), 4326))
+  # Oil palm planted before the start of each period, as a share of the part of the cell inside the province, from the tiles whose grid squares meet the province.
+  # Each 10 m tile is marked 1 where planted and 0 elsewhere in one byte per pixel, averaged ten by ten in its own grid and then averaged onto the 100 m grid
+  palm_grid <- sf::st_read(paste0("/vsizip/02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip/", grep("\\.shp$", unzip("02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip", list = TRUE)$Name, value = TRUE)[1]), quiet = TRUE)
+  palm_tiles <- sprintf("/vsizip/02.inputs/oilpalm/raw/GlobalOilPalm_OP-YoP.zip/GlobalOilPalm_OP-YoP_%s.tif", palm_grid$ID[lengths(sf::st_intersects(sf::st_transform(palm_grid, lc_grid$crsCode), province_utm)) > 0])
+  palm_share <- \(y) {
+    planted <- purrr::map(palm_tiles, \(t) terra::project(terra::aggregate(terra::app(terra::rast(t), \(v) as.integer(!is.na(v) & v > 0 & v < y), wopt = list(datatype = "INT1U")), 10, mean), grid100, method = "average"))
+    share <- terra::subst(if (length(planted) == 1) planted[[1]] else do.call(terra::mosaic, c(unname(planted), fun = "max")), NA, 0)
+    exactextractr::exact_extract(terra::mask(share, province_100), squares_sf, "mean", progress = FALSE)
+  }
+  sources <- purrr::imap(c(p1 = 2016L, p2 = 2021L), \(y, k) tibble::tibble(cell = cells_tbl$cell,
+    railway_m = nearest_m(railways(osm_files[[k]])), oil_gas_m = pmin(nearest_m(pipelines(osm_files[[k]])), nearest_m(wells(osm_files[[k]])), na.rm = TRUE),
+    footprint = footprint(hfp_files[[k]]), palm_share = if (length(palm_tiles) > 0) palm_share(y) else 0)) |>
+    dplyr::bind_rows(.id = "period") |>
+    dplyr::left_join(tibble::tibble(cell = cells_tbl$cell,
+      reservoir_m = nearest_m(reservoirs), cattle_km2 = surface_median(terra::rast("02.inputs/glw4/raw/GLW4-2020.D-DA.CTL.tif")),
+      mined_share = if (nrow(mined) > 0) share_of(mined) else 0), by = "cell")
+  readr::write_excel_csv(sources, sources_file)
+}
+```
+
+```{r}
+#| label: driver-table
+#| echo: true
+#| output: false
+# One row for every 5 km cell with forest at the start of each period, with its forest pixels, its cleared pixels and every driver. Each driver column is
+# named by the driver of the review it measures, and the review's count of studies for that driver decides which of two correlated drivers is kept
+review_drivers <- readr::read_csv("02.inputs/derived/review-model-drivers.csv", show_col_types = FALSE) |>
+  dplyr::summarise(studies = dplyr::n_distinct(key), rows = dplyr::n(), .by = driver)
+# The standard covariates of VMD0055 section 5.2.2 are the forest edge, settlements, slope and proximity to markets. Access to forests has no layer
+driver_columns <- tibble::tribble(
+  ~column, ~driver, ~standard,
+  "edge_m", "distance to forest edge", TRUE,
+  "settlement_m", "distance to settlements", TRUE,
+  "slope", "slope", TRUE,
+  "market_hours", "travel time to cities", TRUE,
+  "road_m", "distance to roads", FALSE,
+  "people_km2", "population density", FALSE,
+  "river_m", "distance to rivers", FALSE,
+  "town_m", "distance to towns and markets", FALSE,
+  "kinshasa_hours", "travel time to cities", FALSE,
+  "protected_share", "protected area share", FALSE,
+  "past_loss_share", "past clearing share nearby", FALSE,
+  "past_loss_m", "distance to past clearing", FALSE,
+  "crop_m", "distance to cropland", FALSE,
+  "wealth", "wealth, income or GDP", FALSE,
+  "conflict_km2", "conflict events", FALSE,
+  "protected_m", "distance to protected areas", FALSE,
+  "fire_km2", "fire counts", FALSE,
+  "edge_density", "forest fragmentation or edge density", FALSE,
+  "road_km_km2", "road length per cell", FALSE,
+  "railway_m", "distance to railways", FALSE,
+  "settlements_km2", "settlement density", FALSE,
+  "charcoal_share", "woodfuel supply or demand", FALSE,
+  "crop_share", "cropland share", FALSE,
+  "forest_share", "forest cover share", FALSE,
+  "lights", "night lights", FALSE,
+  "pasture_share", "pasture share", FALSE,
+  "road_speed", "road condition or speed", FALSE,
+  "built_share", "built-up area share", FALSE,
+  "fire_m", "distance to fires", FALSE,
+  "oil_gas_m", "distance to oil and gas infrastructure", FALSE,
+  "pasture_m", "distance to pasture", FALSE,
+  "reservoir_m", "distance to reservoirs", FALSE,
+  "secondary_m", "distance to secondary forest", FALSE,
+  "footprint", "human footprint index", FALSE,
+  "cattle_km2", "livestock density", FALSE,
+  "mined_share", "mined area share", FALSE,
+  "degraded_share", "neighbouring degradation share", FALSE,
+  "palm_share", "plantation share", FALSE,
+  "people_change_km2", "population change", FALSE,
+  "years_since_loss", "years since past clearing", FALSE) |>
+  dplyr::left_join(review_drivers, by = "driver") |>
+  dplyr::mutate(dplyr::across(c(studies, rows), \(n) dplyr::coalesce(n, 0L)))
+model_file <- "03.outputs/TBL/model-cells.csv"
+driver_files <- c(sprintf("03.outputs/TBL/drivers-ee-%s.csv", c("p1", "p2")), "03.outputs/TBL/drivers-local.csv", "03.outputs/TBL/drivers-sources.csv")
+if (!file.exists(model_file) && all(file.exists(driver_files))) {
+  periods <- c(p1 = 2016L, p2 = 2021L)
+  cells_period <- purrr::map(rlang::set_names(names(periods)), \(k) dplyr::transmute(cells_tbl, cell, x, y, lon, lat, total,
+    forest = .data[[paste0("forest_", k)]], cleared = .data[[paste0("cleared_", k)]], edge_sum = .data[[paste0("edge_m_", k)]], sides = .data[[paste0("sides_", k)]])) |>
+    dplyr::bind_rows(.id = "period")
+  ee_tbl <- purrr::map(rlang::set_names(names(periods)), \(k) readr::read_csv(sprintf("03.outputs/TBL/drivers-ee-%s.csv", k), show_col_types = FALSE)) |>
+    dplyr::bind_rows(.id = "period")
+  model_cells <- cells_period |>
+    dplyr::left_join(ee_tbl, by = c("period", "cell")) |>
+    dplyr::left_join(readr::read_csv("03.outputs/TBL/drivers-local.csv", show_col_types = FALSE), by = c("period", "cell")) |>
+    dplyr::left_join(readr::read_csv("03.outputs/TBL/drivers-sources.csv", show_col_types = FALSE), by = c("period", "cell")) |>
+    dplyr::mutate(
+      # The mean distance of the cell's forest pixels from non-forest, the edge density of landscapemetrics in metres of forest edge per hectare, and the forest share
+      edge_m = edge_sum / forest, edge_density = 1000 * sides / total, forest_share = forest / total,
+      # Counts per km² of the cell inside the province, which holds total pixels of 100 m²
+      fire_km2 = fire_days / (total / 1e4), people_change_km2 = (people_start - people_before) / (total / 1e4),
+      # A cell with no loss since 2001 is given the whole length of the record before the start
+      years_since_loss = dplyr::coalesce(years_since_loss, unname(periods[period]) - 2000)) |>
+    dplyr::filter(forest > 0)
+  readr::write_excel_csv(model_cells, model_file)
+}
+```
+
+```{r}
+#| label: driver-screen
+#| echo: true
+#| output: false
+# Jaffé et al. (2021) kept predictors correlated at r < 0.6. Of every pair of drivers correlated at |r| of 0.6 or more across the 2016 cells, the driver that more
+# studies of the review used was kept, as Seamus chose on 27 December 2026. A tie went to the driver with more charted variables, then to a standard covariate.
+# A driver with no spread across the cells, or with a missing value in any cell, could not be scaled and was left out
+if (file.exists(model_file)) {
+  model_cells <- readr::read_csv(model_file, show_col_types = FALSE)
+  fit_cells <- dplyr::filter(model_cells, period == "p1")
+  candidates <- dplyr::filter(driver_columns, column %in% names(fit_cells)) |>
+    dplyr::mutate(missing = purrr::map_int(column, \(v) sum(is.na(fit_cells[[v]]))), spread = purrr::map_dbl(column, \(v) stats::sd(fit_cells[[v]], na.rm = TRUE)))
+  usable <- dplyr::filter(candidates, missing == 0, spread > 0) |> dplyr::arrange(dplyr::desc(studies), dplyr::desc(rows), dplyr::desc(standard), column)
+  standard_set <- usable$column[usable$standard]
+  r <- abs(stats::cor(fit_cells[usable$column]))
+  kept <- character(0)
+  for (v in usable$column) if (all(r[v, kept] < 0.6)) kept <- c(kept, v)
+  screen <- dplyr::mutate(usable, kept = column %in% kept,
+    partner = purrr::map_chr(column, \(v) if (v %in% kept) NA_character_ else kept[which.max(r[v, kept])]),
+    r = purrr::map_dbl(column, \(v) if (v %in% kept) NA_real_ else max(r[v, kept])))
+  readr::write_excel_csv(dplyr::bind_rows(screen, dplyr::filter(candidates, missing > 0 | spread == 0)), "03.outputs/TBL/driver-screen.csv")
+}
+```
+
+```{r}
+#| label: inla-cv
+#| echo: true
+#| output: false
+# Binomial INLA model with a spatial random effect and an effect for each cell, as section 2.2 of Jaffé et al. (2021) and Spatial_CV_FullModel_v2.R and
+# Utilities_Deforestation_modutil_v4.R of https://github.com/rojaff/AmazonDeforestation. The response is the cleared pixels out of the forest pixels at the start
+# of the period. Drivers are centred and scaled by their 2016 mean and standard deviation, and the 2021 drivers by the same, as Seamus chose on 27 December 2026
+if (exists("kept")) {
+  scale_2016 <- \(d) dplyr::mutate(d, dplyr::across(dplyr::all_of(union(kept, standard_set)),
+    \(v) (v - mean(fit_cells[[dplyr::cur_column()]])) / stats::sd(fit_cells[[dplyr::cur_column()]])))
+  fit_data <- scale_2016(fit_cells)
+  pred_data <- scale_2016(dplyr::filter(model_cells, period == "p2"))
+  cell_levels <- sort(union(fit_data$cell, pred_data$cell))
+  fit_data$grid.ID <- factor(fit_data$cell, levels = cell_levels)
+  pred_data$grid.ID <- factor(pred_data$cell, levels = cell_levels)
+  # The mesh of Jaffé's 5 km cells for Altamira, in Subset_CV_Subset_CV.R, on longitude and latitude
+  mesh <- INLA::inla.mesh.2d(loc = as.matrix(fit_data[, c("lon", "lat")]), max.edge = c(0.05, 1), cutoff = 0.05, offset = c(-0.2, -0.2))
+  spde <- INLA::inla.spde2.matern(mesh, alpha = 2)
+  field <- INLA::inla.spde.make.index("field", n.spde = mesh$n)
+  A_fit <- INLA::inla.spde.make.A(mesh, loc = as.matrix(fit_data[, c("lon", "lat")]))
+  A_pred <- INLA::inla.spde.make.A(mesh, loc = as.matrix(pred_data[, c("lon", "lat")]))
+  hyper_prec <- list(theta = list(prior = "pc.prec", param = c(1, 0.05)))
+  # Edge density entered as a second-order random walk, the one curved effect Jaffé et al. (2021) found, and every other driver as a straight line
+  term_of <- \(v) if (v == "edge_density") "f(inla.group(edge_density), model = 'rw2', hyper = hyper_prec, scale.model = TRUE)" else v
+  formula_of <- \(vars) stats::as.formula(paste("y ~ -1 + Intercept +", paste(c(purrr::map_chr(vars, term_of), "f(field, model = spde)", "f(grid.ID, model = 'iid')"), collapse = " + ")))
+  # Five spatial blocks by k-means on longitude and latitude, with the seed of inla.spatial.cv
+  set.seed(123456)
+  fold <- stats::kmeans(as.matrix(fit_data[, c("lon", "lat")]), centers = 5)$cluster
+  share <- fit_data$cleared / fit_data$forest
+  # inla.spatial.cv sets each block's response to missing in turn, fits the rest with the fast settings and compares the block's fitted share with its
+  # observed share. The RMSE ratio divides that test error by the error on the other four blocks, and Theil's U bias is the share of the test error due to bias
+  cv_inla <- function(vars) {
+    test <- numeric(nrow(fit_data))
+    train <- numeric(0)
+    for (i in 1:5) {
+      y <- fit_data$cleared
+      y[fold == i] <- NA
+      stk <- INLA::inla.stack(tag = "estimation", data = list(y = y, Ntrials = fit_data$forest), A = list(A_fit, 1),
+        effects = list(field = field, data.frame(Intercept = 1, fit_data[c(vars, "grid.ID")])))
+      m <- INLA::inla(formula_of(vars), family = "binomial", data = INLA::inla.stack.data(stk, spde = spde), Ntrials = INLA::inla.stack.data(stk)$Ntrials,
+        control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)), control.inla = list(int.strategy = "eb", strategy = "gaussian"))
+      fitted <- m$summary.fitted.values[seq_len(nrow(fit_data)), "mean"]
+      test[fold == i] <- fitted[fold == i]
+      train <- c(train, (fitted - share)[fold != i])
+    }
+    tibble::tibble(rmse = sqrt(mean((test - share)^2)), rmse_train = sqrt(mean(train^2)), ratio = rmse / rmse_train,
+      theil_bias = (mean(test) - mean(share))^2 / mean((test - share)^2))
+  }
+  # Each cross-validation is written to a CSV as it finishes, so a stopped render resumes where it stopped
+  cv_file <- "03.outputs/TBL/inla-cv.csv"
+  cv_done <- if (file.exists(cv_file)) readr::read_csv(cv_file, show_col_types = FALSE) else NULL
+  cv_row <- function(round, dropped, vars) {
+    key <- paste(sort(vars), collapse = " ")
+    if (!is.null(cv_done) && key %in% cv_done$drivers) return(dplyr::filter(cv_done, drivers == key)[1, ])
+    row <- dplyr::bind_cols(tibble::tibble(round = round, dropped = dropped, drivers = key), cv_inla(vars))
+    cv_done <<- dplyr::bind_rows(cv_done, row)
+    readr::write_excel_csv(cv_done, cv_file)
+    row
+  }
+  # Backward elimination as inla.spatial.step. Each round compares the model of every driver left with the models that each drop one, drops the driver whose
+  # removal gives the lowest RMSE if that beats the model of every driver left, and stops when no removal lowers it
+  selected <- kept
+  round <- 1L
+  repeat {
+    full <- cv_row(round, "none", selected)
+    drops <- purrr::map(selected, \(v) cv_row(round, v, setdiff(selected, v))) |> dplyr::bind_rows()
+    if (min(drops$rmse) >= full$rmse) break
+    selected <- setdiff(selected, selected[which.min(drops$rmse)])
+    round <- round + 1L
+  }
+  # The last round's change in RMSE when each kept driver was left out, the right panel of Jaffé's Figure 1
+  importance <- tibble::tibble(column = selected, rmse_change = drops$rmse - full$rmse)
+  standard_cv <- cv_row(0L, "standard set", standard_set)
+}
+```
+
+```{r}
+#| label: inla-maps
+#| echo: true
+#| output: false
+# Each alternative is fitted once with the default settings to the 2016 to 2021 cells and predicted for the 2021 cells, in one model with an estimation stack and a
+# prediction stack whose response is missing, as Predictions_v6.R. Each cell's own effect carries into its forecast, because both stacks share the cell's index
+fit_map <- function(vars) {
+  stk <- INLA::inla.stack(
+    INLA::inla.stack(tag = "estimation", data = list(y = fit_data$cleared, Ntrials = fit_data$forest), A = list(A_fit, 1),
+      effects = list(field = field, data.frame(Intercept = 1, fit_data[c(vars, "grid.ID")]))),
+    INLA::inla.stack(tag = "prediction", data = list(y = NA, Ntrials = pred_data$forest), A = list(A_pred, 1),
+      effects = list(field = field, data.frame(Intercept = 1, pred_data[c(vars, "grid.ID")]))))
+  m <- INLA::inla(formula_of(vars), family = "binomial", data = INLA::inla.stack.data(stk, spde = spde), Ntrials = INLA::inla.stack.data(stk)$Ntrials,
+    control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)))
+  list(fixed = tibble::rownames_to_column(m$summary.fixed[, c("mean", "0.025quant", "0.975quant")], "column"),
+    fit = m$summary.fitted.values[INLA::inla.stack.index(stk, "estimation")$data, "mean"],
+    prediction = m$summary.fitted.values[INLA::inla.stack.index(stk, "prediction")$data, "mean"])
+}
+maps_file <- "03.outputs/TBL/risk-cells.csv"
+effects_file <- "03.outputs/TBL/inla-effects.csv"
+if (exists("selected") && !file.exists(maps_file)) {
+  alternatives <- list(standard = standard_set, full = selected)
+  maps <- purrr::map(alternatives, fit_map)
+  readr::write_excel_csv(purrr::map(maps, "fixed") |> dplyr::bind_rows(.id = "model"), effects_file)
+  readr::write_excel_csv(dplyr::bind_rows(
+    purrr::map(maps, \(m) dplyr::mutate(fit_data[c("cell", "x", "y")], period = "p1", risk = m$fit)) |> dplyr::bind_rows(.id = "model"),
+    purrr::map(maps, \(m) dplyr::mutate(pred_data[c("cell", "x", "y")], period = "p2", risk = m$prediction)) |> dplyr::bind_rows(.id = "model")), maps_file)
+}
+```
+
+```{r}
+#| label: vt0007-alternatives
+#| echo: true
+#| output: false
+# VT0007 section 5.4. Each map is rescaled to 1 to 2 and cut into 30 classes, and the classes run through the fit test and the prediction test of section 5.5
+# exactly as the benchmark's did. An alternative qualifies if its median absolute error is below the benchmark's in both tests
+if (file.exists(maps_file) && exists("counts")) {
+  risk_cells <- grid_index(readr::read_csv(maps_file, show_col_types = FALSE))
+  by_cell <- purrr::map(counts, \(d) dplyr::summarise(d, forest = sum(forest), cleared = sum(cleared), .by = c(ix, iy, division, coarse)))
+  classed <- function(m, k) {
+    classes <- dplyr::filter(risk_cells, model == m, period == k) |> dplyr::mutate(class = geometric_class(risk))
+    dplyr::inner_join(by_cell[[k]], dplyr::select(classes, ix, iy, class), by = c("ix", "iy"))
+  }
+  alternative_tests <- purrr::map(c(standard = "standard", full = "full"), \(m) vt0007_test(classed(m, "p1"), classed(m, "p2")))
+  vt0007_results <- tibble::tibble(model = c("benchmark", names(alternative_tests)),
+    medae_fit = c(benchmark$medae_fit, purrr::map_dbl(alternative_tests, "medae_fit")),
+    medae_prediction = c(benchmark$medae_prediction, purrr::map_dbl(alternative_tests, "medae_prediction"))) |>
+    dplyr::mutate(qualifies = model != "benchmark" & medae_fit < medae_fit[1] & medae_prediction < medae_prediction[1])
+  readr::write_excel_csv(vt0007_results, "03.outputs/TBL/vt0007-tests.csv")
 }
 ```
 
@@ -1816,7 +2457,7 @@ To quantify parameter uncertainty and selection stability without post-selection
 #| label: national-fit
 #| echo: true
 #| output: false
-# The candidate drivers, each with its block for the likelihood ratio tests and whether it enters as log(1 + x)
+# The candidate drivers, each with its group and whether it enters as log(1 + x)
 drivers_n <- tibble::tribble(
   ~term, ~label, ~block, ~log,
   "edge_m", "Distance to the forest edge", "Forest edge", TRUE,
@@ -1840,6 +2481,9 @@ drivers_n <- tibble::tribble(
   "elevation_m", "Elevation", "Terrain", FALSE,
   "slope_deg", "Slope", "Terrain", TRUE) |>
   dplyr::bind_rows(socio_drivers)
+# The standard covariates are distance to the forest edge, the one variable of VT0007's benchmark, and three location drivers of VMD0055 section 5.2.2,
+# settlements, slope and proximity to markets
+standard_n <- c("edge_m", "settlement_m", "slope_deg", "market_5000")
 fit_n <- tidyr::drop_na(national_data$p1, dplyr::all_of(drivers_n$term))
 centre_n <- purrr::map(purrr::set_names(drivers_n$term), \(v) { x <- if (drivers_n$log[drivers_n$term == v]) log1p(pmax(fit_n[[v]], 0)) else fit_n[[v]]; c(mean(x), stats::sd(x)) })
 prep_n <- function(d) {
@@ -1848,84 +2492,145 @@ prep_n <- function(d) {
 }
 fit_n <- prep_n(fit_n)
 x_n <- as.matrix(fit_n[, drivers_n$term])
-# Blocks of 1 degree dealt at random into 10 folds with the seed 2026
-set.seed(2026)
-fit_n$block_id <- paste(floor(fit_n$lon), floor(fit_n$lat))
-fold_of <- purrr::set_names(sample(rep_len(1:10, dplyr::n_distinct(fit_n$block_id))), sample(unique(fit_n$block_id)))
-fit_n$fold <- fold_of[fit_n$block_id]
+# A weighted logistic regression. The area weights are not whole numbers, so the quasibinomial family gives the binomial estimates without warnings
+logit_n <- \(terms, d) stats::glm(stats::reformulate(terms, "cleared"), stats::quasibinomial(), d, weights = weight)
+# Block size. The deviance residuals of a preliminary logistic regression on every driver gave an empirical variogram in bins of 20 km out to 600 km,
+# and the range of a spherical model fitted to it, with a nugget, set the side of the square blocks
+pts_n <- sf::st_transform(sf::st_as_sf(fit_n, coords = c("lon", "lat"), crs = 4326, remove = FALSE), albers)
+pts_n$residual <- stats::residuals(logit_n(drivers_n$term, fit_n), type = "deviance")
+vario_n <- gstat::variogram(residual ~ 1, pts_n, cutoff = 600000, width = 20000)
+vario_fit_n <- gstat::fit.variogram(vario_n, gstat::vgm("Sph"))
+block_m <- vario_fit_n$range[vario_fit_n$model == "Sph"]
+# Square blocks of that side, dealt systematically into 10 folds
+blocks_n <- blockCV::cv_spatial(x = pts_n, column = "cleared", size = block_m, k = 10, hexagon = FALSE, selection = "systematic",
+  seed = 2026, progress = FALSE, report = FALSE, plot = FALSE)
+fit_n$fold <- blocks_n$folds_ids
+fit_n$block_id <- as.integer(sf::st_intersects(pts_n, blocks_n$blocks, sparse = TRUE) |> purrr::map_int(\(i) i[1]))
+# Weighted area under the precision-recall curve, as average precision. Tied predictions form one threshold, so a model that predicts one value for
+# every point scores the weighted share of clearing
+pr_auc <- function(y, p, w) {
+  o <- order(p, decreasing = TRUE)
+  p <- p[o]; y <- y[o]; w <- w[o]
+  last <- c(p[-1] != p[-length(p)], TRUE)
+  tp <- cumsum(w * y)[last]
+  sum(tp / cumsum(w)[last] * diff(c(0, tp))) / sum(w * y)
+}
+# Tuning. For each mixing weight, the penalty path of the full sample is refitted without each fold and scored on that fold
 alphas <- c(0.1, 0.25, 0.5, 0.75, 1)
-cv_n <- purrr::map(purrr::set_names(alphas), \(a) glmnet::cv.glmnet(x_n, fit_n$cleared, weights = fit_n$weight, family = "binomial", alpha = a, foldid = fit_n$fold, type.measure = "auc"))
-alpha_best <- alphas[which.max(purrr::map_dbl(cv_n, \(cv) max(cv$cvm)))]
-cv_best <- cv_n[[as.character(alpha_best)]]
-coef_n <- as.matrix(stats::coef(cv_best, s = "lambda.1se"))[-1, 1]
-coef_min <- as.matrix(stats::coef(cv_best, s = "lambda.min"))[-1, 1]
-# Stability selection over 100 random halves of the blocks, at the chosen alpha and lambda
-blocks <- unique(fit_n$block_id)
-stability <- purrr::map(1:100, \(i) {
-  half <- fit_n$block_id %in% sample(blocks, length(blocks) %/% 2)
-  b <- glmnet::glmnet(x_n[half, ], fit_n$cleared[half], weights = fit_n$weight[half], family = "binomial", alpha = alpha_best, lambda = cv_best$lambda)
-  as.matrix(stats::coef(b, s = cv_best$lambda.1se))[-1, 1] != 0
-}) |> purrr::reduce(`+`) / 100
-selection_n <- drivers_n |>
-  dplyr::mutate(coef = coef_n[term], coef_min = coef_min[term], frequency = stability[term]) |>
-  dplyr::arrange(dplyr::desc(abs(coef)), dplyr::desc(abs(coef_min)))
-# Collinearity among the kept drivers is checked as for Mai Ndombe, dropping the highest variance inflation factor until every factor is below 5
-kept_n <- selection_n$term[selection_n$frequency >= 0.75]
-vif_n <- function(p) purrr::map_dbl(purrr::set_names(p), \(v) 1 / (1 - summary(stats::lm(stats::reformulate(setdiff(p, v), v), fit_n))$r.squared))
-glmm_terms <- kept_n
-while (length(glmm_terms) > 1 && max(vif_n(glmm_terms)) >= 5) glmm_terms <- setdiff(glmm_terms, names(which.max(vif_n(glmm_terms))))
-glmm_formula <- \(terms) stats::reformulate(c(terms, "(1 | territory)"), "cleared")
-glmm_n <- lme4::glmer(glmm_formula(glmm_terms), data = fit_n, family = stats::binomial, control = lme4::glmerControl(optimizer = "bobyqa"))
-# One likelihood ratio test per block, against the mixed model without that block's drivers
-lrt_n <- purrr::map(purrr::set_names(unique(drivers_n$block[drivers_n$term %in% glmm_terms])), \(b) {
-  drop <- intersect(glmm_terms, drivers_n$term[drivers_n$block == b])
-  reduced <- if (length(drop) == length(glmm_terms)) lme4::glmer(cleared ~ 1 + (1 | territory), data = fit_n, family = stats::binomial, control = lme4::glmerControl(optimizer = "bobyqa")) else
-    stats::update(glmm_n, glmm_formula(setdiff(glmm_terms, drop)))
-  a <- stats::anova(reduced, glmm_n)
-  tibble::tibble(Block = b, Drivers = length(drop), chisq = a$Chisq[2], df = a$Df[2], p = a$`Pr(>Chisq)`[2])
-}) |> purrr::list_rbind() |> dplyr::arrange(dplyr::desc(chisq))
-glmm_coef <- tibble::as_tibble(summary(glmm_n)$coefficients, rownames = "term") |>
-  dplyr::left_join(tibble::as_tibble(stats::confint(glmm_n, method = "Wald"), rownames = "term"), by = "term") |>
-  dplyr::filter(term != "(Intercept)")
-readr::write_excel_csv(dplyr::left_join(selection_n, glmm_coef, by = "term"), "03.outputs/TBL/national-selection.csv")
-readr::write_excel_csv(lrt_n, "03.outputs/TBL/national-lrt.csv")
+tune_n <- purrr::map(purrr::set_names(alphas), \(a) {
+  lambda <- glmnet::glmnet(x_n, fit_n$cleared, weights = fit_n$weight, family = "binomial", alpha = a)$lambda
+  score <- vapply(1:10, \(f) {
+    out <- fit_n$fold == f
+    m <- glmnet::glmnet(x_n[!out, ], fit_n$cleared[!out], weights = fit_n$weight[!out], family = "binomial", alpha = a, lambda = lambda)
+    p <- stats::predict(m, x_n[out, ], type = "response")
+    apply(p, 2, \(q) pr_auc(fit_n$cleared[out], q, fit_n$weight[out]))
+  }, numeric(length(lambda)))
+  tibble::tibble(alpha = a, lambda = lambda, pr_auc = rowMeans(score), se = apply(score, 1, stats::sd) / sqrt(10))
+})
+alpha_best <- alphas[which.max(purrr::map_dbl(tune_n, \(t) max(t$pr_auc)))]
+tune_best <- tune_n[[as.character(alpha_best)]]
+lambda_min <- tune_best$lambda[which.max(tune_best$pr_auc)]
+# The largest penalty whose PR-AUC lies within one standard error of the best
+lambda_1se <- max(tune_best$lambda[tune_best$pr_auc >= max(tune_best$pr_auc) - tune_best$se[which.max(tune_best$pr_auc)]])
+standard_fit_n <- logit_n(standard_n, fit_n)
+en_fit <- glmnet::glmnet(x_n, fit_n$cleared, weights = fit_n$weight, family = "binomial", alpha = alpha_best, lambda = tune_best$lambda)
+coef_n <- as.matrix(stats::coef(en_fit, s = lambda_1se))[, 1]
+coef_min <- as.matrix(stats::coef(en_fit, s = lambda_min))[-1, 1]
+# Prior correction of King and Zeng (2001). The intercept is moved by the log of the sample's odds of clearing over the country's, so that predictions
+# are probabilities of clearing over 2016 to 2021. The country's rate is the area cleared over the forest area, from the province estimates
+tau_n <- sum(national_areas$p1$cleared_km2) / sum(national_areas$p1$forest_km2)
+ybar_n <- stats::weighted.mean(fit_n$cleared, fit_n$weight)
+intercept_n <- coef_n[["(Intercept)"]] - log(((1 - tau_n) / tau_n) * (ybar_n / (1 - ybar_n)))
+coef_n <- coef_n[-1]
+# Skill of three models over the same spatial folds, VT0007's edge alone, the standard covariates and the elastic net with every driver. The RMSE ratio is
+# the mean test RMSE of the folds over their mean training RMSE, and Theil's U bias is the share of the out-of-fold mean squared error due to the difference
+# between the mean prediction and the mean outcome. Both are weighted and on the scale of the sample, before the prior correction
+skill_n <- purrr::map(list(`Forest edge` = "edge_m", Standard = standard_n, `Elastic net` = "all"), \(terms) {
+  pred <- numeric(nrow(fit_n)); rmse <- matrix(NA, 10, 2)
+  for (f in 1:10) {
+    out <- fit_n$fold == f
+    if (identical(terms, "all")) {
+      m <- glmnet::glmnet(x_n[!out, ], fit_n$cleared[!out], weights = fit_n$weight[!out], family = "binomial", alpha = alpha_best, lambda = tune_best$lambda)
+      train <- stats::predict(m, x_n[!out, ], s = lambda_1se, type = "response")[, 1]
+      pred[out] <- stats::predict(m, x_n[out, ], s = lambda_1se, type = "response")[, 1]
+    } else {
+      m <- logit_n(terms, fit_n[!out, ])
+      train <- stats::fitted(m)
+      pred[out] <- stats::predict(m, fit_n[out, ], type = "response")
+    }
+    w_in <- fit_n$weight[!out]; w_out <- fit_n$weight[out]
+    rmse[f, ] <- c(sqrt(stats::weighted.mean((train - fit_n$cleared[!out])^2, w_in)), sqrt(stats::weighted.mean((pred[out] - fit_n$cleared[out])^2, w_out)))
+  }
+  mse <- stats::weighted.mean((pred - fit_n$cleared)^2, fit_n$weight)
+  tibble::tibble(pr_auc = pr_auc(fit_n$cleared, pred, fit_n$weight), rmse_ratio = mean(rmse[, 2]) / mean(rmse[, 1]),
+    theil_bias = (stats::weighted.mean(pred, fit_n$weight) - ybar_n)^2 / mse)
+}) |> purrr::list_rbind(names_to = "Model")
+readr::write_excel_csv(skill_n, "03.outputs/TBL/national-skill.csv")
+# Spatial block bootstrap of Lahiri and Zhu (2006). Each of 500 replicates, seed 2026, draws the blocks with replacement and keeps every point of each
+# block drawn. The elastic net is refitted at the chosen mixing weight and penalty for each driver's conditional effect and selection, and a logistic
+# regression of the standard covariates, with the driver added when it is not one of them, gives its marginal effect
+if (!file.exists("03.outputs/TBL/national-bootstrap.csv")) {
+  set.seed(2026)
+  rows_of <- split(seq_len(nrow(fit_n)), fit_n$block_id)
+  extra_n <- setdiff(drivers_n$term, standard_n)
+  bootstrap_n <- purrr::map(1:500, \(b) {
+    i <- unlist(rows_of[sample(length(rows_of), replace = TRUE)], use.names = FALSE)
+    d <- fit_n[i, ]
+    m <- glmnet::glmnet(x_n[i, ], d$cleared, weights = d$weight, family = "binomial", alpha = alpha_best, lambda = tune_best$lambda)
+    conditional <- as.matrix(stats::coef(m, s = lambda_1se))[-1, 1]
+    marginal <- c(stats::coef(logit_n(standard_n, d))[standard_n],
+      purrr::map_dbl(purrr::set_names(extra_n), \(v) stats::coef(logit_n(c(standard_n, v), d))[[v]]))
+    tibble::tibble(replicate = b, term = drivers_n$term, conditional = conditional[drivers_n$term], marginal = marginal[drivers_n$term])
+  }) |> purrr::list_rbind()
+  readr::write_excel_csv(bootstrap_n, "03.outputs/TBL/national-bootstrap.csv")
+}
+bootstrap_n <- readr::read_csv("03.outputs/TBL/national-bootstrap.csv", show_col_types = FALSE)
+# Median odds ratio per standard deviation, its 95% percentile interval, and the share of replicates in which the elastic net kept the driver
+selection_n <- bootstrap_n |>
+  dplyr::group_by(term) |>
+  dplyr::summarise(or_marginal = stats::median(exp(marginal)), low_marginal = stats::quantile(exp(marginal), 0.025), high_marginal = stats::quantile(exp(marginal), 0.975),
+    or_conditional = stats::median(exp(conditional)), low_conditional = stats::quantile(exp(conditional), 0.025), high_conditional = stats::quantile(exp(conditional), 0.975),
+    frequency = mean(conditional != 0), .groups = "drop") |>
+  dplyr::right_join(dplyr::mutate(drivers_n, standard = term %in% standard_n, coef = coef_n[term], coef_min = coef_min[term]), by = "term") |>
+  dplyr::arrange(dplyr::desc(frequency), dplyr::desc(abs(log(or_conditional))))
+readr::write_excel_csv(selection_n, "03.outputs/TBL/national-selection.csv")
 ```
 
 ```{r}
 #| label: tbl-national-selection
-#| tbl-cap: "Drivers of forest clearing, Democratic Republic of the Congo, 2016 to 2021. EN min, elastic net coefficient at the penalty with the best cross-validated AUC, the area under the receiver operating characteristic curve; EN, coefficient at the chosen penalty, one standard error larger; Freq., share of 100 half-samples that kept the driver; GLMM, mixed logistic regression with a territory random intercept; β, change in log odds per standard deviation; CI, Wald confidence interval. * p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001, **** p ≤ 0.0001."
+#| tbl-cap: "Drivers of forest clearing, Democratic Republic of the Congo, 2016 to 2021, from 500 spatial block bootstrap replicates. Standard, one of the standard covariates; marginal OR, median odds ratio per standard deviation in a logistic regression of the standard covariates with the driver added; conditional OR, median odds ratio in the elastic net with every driver; CI, 95% percentile interval; kept, share of replicates in which the elastic net kept the driver."
 #| echo: true
-stars <- \(p) dplyr::case_when(is.na(p) ~ "", p <= 1e-4 ~ "****", p <= 0.001 ~ "***", p <= 0.01 ~ "**", p <= 0.05 ~ "*", .default = "")
+or_ci <- \(or, low, high) sprintf("%.2f [%.2f, %.2f]", or, low, high)
 selection_table <- readr::read_csv("03.outputs/TBL/national-selection.csv", show_col_types = FALSE) |>
-  dplyr::transmute(Driver = label, Block = block, `EN min` = num(coef_min, 2), EN = num(coef, 2), `Freq. (%)` = sprintf("%.0f", 100 * frequency),
-    `GLMM β` = ifelse(is.na(Estimate), "", paste0(num(Estimate, 2), stars(`Pr(>|z|)`))),
-    `95% CI` = ifelse(is.na(Estimate), "", sprintf(" [%s, %s]", num(`2.5 %`, 2), num(`97.5 %`, 2))))
-fmt_tbl(selection_table, right = c("EN min", "EN", "Freq. (%)", "GLMM β", "95% CI"))
+  dplyr::transmute(Driver = label, Block = block, Standard = ifelse(standard, "Yes", ""), `Marginal OR [95% CI]` = or_ci(or_marginal, low_marginal, high_marginal),
+    `Conditional OR [95% CI]` = or_ci(or_conditional, low_conditional, high_conditional), `Kept (%)` = sprintf("%.0f", 100 * frequency))
+fmt_tbl(selection_table, right = c("Marginal OR [95% CI]", "Conditional OR [95% CI]", "Kept (%)"))
 ```
 
 ```{r}
-#| label: tbl-national-lrt
-#| tbl-cap: "Likelihood ratio tests of each block of drivers in the mixed logistic regression, Democratic Republic of the Congo, 2016 to 2021. χ², likelihood ratio statistic; df, degrees of freedom."
+#| label: tbl-national-skill
+#| tbl-cap: "Skill of three models of forest clearing over 10 spatial block folds, Democratic Republic of the Congo, 2016 to 2021. PR-AUC, area under the precision-recall curve of the out-of-fold predictions; RMSE ratio, mean test RMSE of the folds over their mean training RMSE, above 1.1 a sign of overfitting; Theil's U bias, share of the out-of-fold mean squared error due to the difference between mean prediction and mean outcome."
 #| echo: true
-lrt_table <- readr::read_csv("03.outputs/TBL/national-lrt.csv", show_col_types = FALSE)
-fmt_tbl(dplyr::transmute(lrt_table, Block, Drivers, `χ²` = sprintf("%.1f", chisq), df, p = ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p))), right = c("χ²", "p"))
+skill_table <- readr::read_csv("03.outputs/TBL/national-skill.csv", show_col_types = FALSE)
+fmt_tbl(dplyr::transmute(skill_table, Model, `PR-AUC` = sprintf("%.3f", pr_auc), `RMSE ratio` = sprintf("%.3f", rmse_ratio), `Theil's U bias` = formatC(theil_bias, format = "e", digits = 1)),
+  right = c("PR-AUC", "RMSE ratio", "Theil's U bias"))
 ```
 
 ```{r}
 #| label: fig-national-paths
-#| fig-cap: "Elastic net coefficient paths, Democratic Republic of the Congo, 2016 to 2021. Dashed line, chosen penalty, one standard error from the best cross-validated AUC. AUC, area under the receiver operating characteristic curve."
+#| fig-cap: "Elastic net coefficient paths, Democratic Republic of the Congo, 2016 to 2021. Dashed line, chosen penalty, the largest within one standard error of the best cross-validated PR-AUC, the area under the precision-recall curve."
 #| echo: true
 #| fig-width: 6.5
 #| fig-height: 4
-path <- cv_best$glmnet.fit
+path <- en_fit
 path_long <- tibble::as_tibble(t(as.matrix(path$beta)), .name_repair = "minimal") |>
   dplyr::mutate(log_lambda = log(path$lambda)) |>
   tidyr::pivot_longer(-log_lambda, names_to = "term", values_to = "coef") |>
   dplyr::left_join(drivers_n, by = "term")
-ends <- dplyr::filter(path_long, log_lambda == min(log_lambda), term %in% head(selection_n$term[selection_n$coef != 0], 8))
+ends <- dplyr::filter(path_long, log_lambda == min(log_lambda), term %in% head(selection_n$term[order(-abs(selection_n$coef_min))], 8))
 ggplot2::ggplot(path_long, ggplot2::aes(log_lambda, coef, group = term, colour = block)) +
   ggplot2::geom_line(linewidth = 0.4) +
-  ggplot2::geom_vline(xintercept = log(cv_best$lambda.1se), linetype = "dashed", linewidth = 0.3) +
+  ggplot2::geom_vline(xintercept = log(lambda_1se), linetype = "dashed", linewidth = 0.3) +
   ggrepel::geom_text_repel(data = ends, ggplot2::aes(label = label), size = 2.2, direction = "y", hjust = 1, nudge_x = -0.3, segment.size = 0.2, show.legend = FALSE) +
   ggplot2::scale_x_reverse() +
   ggplot2::labs(x = "log(λ)", y = "Coefficient (log odds per SD)", colour = NULL) +
@@ -1934,29 +2639,28 @@ ggplot2::ggplot(path_long, ggplot2::aes(log_lambda, coef, group = term, colour =
 
 ```{r}
 #| label: fig-national-cv
-#| fig-cap: "Cross-validated AUC against the penalty for each mixing weight, Democratic Republic of the Congo, 2016 to 2021, with 10 spatial block folds. AUC, area under the receiver operating characteristic curve; α, mixing weight, 1 for the lasso."
+#| fig-cap: "Cross-validated PR-AUC against the penalty for each mixing weight, Democratic Republic of the Congo, 2016 to 2021, over 10 spatial block folds, with one standard error either side. PR-AUC, area under the precision-recall curve; α, mixing weight, 1 for the lasso."
 #| echo: true
 #| fig-width: 6.5
 #| fig-height: 3
-cv_long <- purrr::imap(cv_n, \(cv, a) tibble::tibble(alpha = a, log_lambda = log(cv$lambda), auc = cv$cvm, low = cv$cvlo, high = cv$cvup)) |> purrr::list_rbind()
-ggplot2::ggplot(cv_long, ggplot2::aes(log_lambda, auc, colour = alpha)) +
-  ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high, fill = alpha), alpha = 0.15, colour = NA) +
+cv_long <- purrr::list_rbind(tune_n) |> dplyr::mutate(alpha = factor(alpha), log_lambda = log(lambda))
+ggplot2::ggplot(cv_long, ggplot2::aes(log_lambda, pr_auc, colour = alpha)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pr_auc - se, ymax = pr_auc + se, fill = alpha), alpha = 0.15, colour = NA) +
   ggplot2::geom_line(linewidth = 0.4) +
   ggplot2::scale_x_reverse() +
-  ggplot2::labs(x = "log(λ)", y = "Cross-validated AUC", colour = "α", fill = "α") +
+  ggplot2::labs(x = "log(λ)", y = "Cross-validated PR-AUC", colour = "α", fill = "α") +
   th
 ```
 
 ```{r}
 #| label: fig-national-stability
-#| fig-cap: "Share of 100 half-samples of the spatial blocks in which the elastic net kept each driver, Democratic Republic of the Congo, 2016 to 2021. Dashed line, the 75% threshold."
+#| fig-cap: "Share of 500 spatial block bootstrap replicates in which the elastic net kept each driver, Democratic Republic of the Congo, 2016 to 2021."
 #| echo: true
 #| fig-width: 6.5
 #| fig-height: 4
 ggplot2::ggplot(selection_n, ggplot2::aes(100 * frequency, stats::reorder(label, frequency), fill = block)) +
   ggplot2::geom_col(width = 0.7) +
-  ggplot2::geom_vline(xintercept = 75, linetype = "dashed", linewidth = 0.3) +
-  ggplot2::labs(x = "Half-samples keeping the driver (%)", y = NULL, fill = NULL) +
+  ggplot2::labs(x = "Replicates keeping the driver (%)", y = NULL, fill = NULL) +
   th
 ```
 
@@ -1970,7 +2674,8 @@ The elastic net fitted to 2016 to 2021 ranked the forest of 2021 with the driver
 #| output: false
 # The riskiest tenth of each map, with weights for the forest and clearing each point stands for, and a 95% interval from 1,000 bootstrap resamples within each class
 test_n <- prep_n(tidyr::drop_na(national_data$p2, dplyr::all_of(drivers_n$term)))
-scores_n <- list(`Forest edge` = -test_n$edge_m, `Elastic net` = as.numeric(stats::predict(cv_best, as.matrix(test_n[, drivers_n$term]), s = "lambda.1se", type = "link")))
+scores_n <- list(`Forest edge` = -test_n$edge_m, Standard = as.numeric(stats::predict(standard_fit_n, test_n, type = "link")),
+  `Elastic net` = as.numeric(stats::predict(en_fit, as.matrix(test_n[, drivers_n$term]), s = lambda_1se, type = "link")))
 weighted_top <- function(score, cleared, w) {
   kept <- cleared == 0
   o <- order(score[kept], decreasing = TRUE)
@@ -2044,7 +2749,7 @@ if (!file.exists("03.outputs/TIF/national_risk_2021_1km.tif") && file.exists("03
   cell_data <- prep_n(cell_data[ok, ])
   tenth <- \(x) ceiling(10 * rank(x, ties.method = "first") / length(x))
   values <- matrix(NA_real_, terra::ncell(grid_n), 2, dimnames = list(NULL, c("edge", "net")))
-  values[keep[ok], ] <- cbind(tenth(-cell_data$edge_m), tenth(as.numeric(stats::predict(cv_best, as.matrix(cell_data[, drivers_n$term]), s = "lambda.1se", type = "link"))))
+  values[keep[ok], ] <- cbind(tenth(-cell_data$edge_m), tenth(as.numeric(stats::predict(en_fit, as.matrix(cell_data[, drivers_n$term]), s = lambda_1se, type = "link"))))
   save_rast(terra::rast(grid_n, nlyrs = 2, names = c("edge", "net"), vals = values), "03.outputs/TIF/national_risk_2021_1km.tif")
 }
 ```
@@ -2078,23 +2783,16 @@ Placeholder. The comparison with Verra's deforestation risk maps for Mai Ndombe 
 #| label: results-national-numbers
 #| echo: true
 #| output: false
-# Statistics the national Results read, from the province areas, the driver ranking, the mixed model, the likelihood ratio tests and the test
+# Statistics the national Results read, from the province areas, the driver ranking, the bootstrap, the model skill and the test
 km <- \(x) prettyNum(round(x), big.mark = ",")
 areas_all <- dplyr::bind_rows(national_areas)
 area_sum <- areas_all |> dplyr::group_by(period) |> dplyr::summarise(forest = sum(forest_km2), cleared = sum(cleared_km2), land = sum(area_km2), .groups = "drop") |> tibble::column_to_rownames("period")
 top_cleared <- \(k) dplyr::arrange(national_areas[[k]], dplyr::desc(cleared_km2))
 rate <- \(d) 100 * d$cleared_km2 / d$forest_km2
 by_rate <- \(k) dplyr::mutate(national_areas[[k]], rate = rate(national_areas[[k]])) |> dplyr::filter(forest_km2 > 1000) |> dplyr::arrange(dplyr::desc(rate))
-selected <- dplyr::filter(selection_n, frequency >= 0.75)
-glmm_row <- \(term) glmm_coef[glmm_coef$term == term, ]
-glmm_text <- \(term) { r <- glmm_row(term); sprintf("*β* = %s, 95%% CI [%s, %s], *z* = %s, *p* %s", num(r$Estimate, 2), num(r$`2.5 %`, 2), num(r$`97.5 %`, 2), num(r$`z value`, 2), fmt_p(r$`Pr(>|z|)`)) }
-glmm_label <- \(term) tolower(drivers_n$label[drivers_n$term == term])
-glmm_rank <- glmm_coef |> dplyr::arrange(dplyr::desc(abs(Estimate)))
-lrt_text <- \(b) { r <- lrt_n[lrt_n$Block == b, ]; sprintf("*χ*^2^(%d) = %s, *p* %s", r$df, sprintf("%.1f", r$chisq), fmt_p(r$p)) }
 test_of <- \(area, map) dplyr::filter(test_result_n, Area == area, Map == map)
 share_text <- \(area, map) { r <- test_of(area, map); sprintf("%.1f%%, 95%% CI [%.1f, %.1f]", 100 * r$share, 100 * r$low, 100 * r$high) }
-territory_sd <- sqrt(as.numeric(lme4::VarCorr(glmm_n)$territory))
-best_auc <- purrr::map_dbl(cv_n, \(cv) max(cv$cvm))
+best_pr <- purrr::map_dbl(tune_n, \(x) max(x$pr_auc))
 by_min <- dplyr::arrange(selection_n, dplyr::desc(abs(coef_min)))
 first_up <- \(x) paste0(toupper(substr(x, 1, 1)), substring(x, 2))
 words <- \(n) c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[n]

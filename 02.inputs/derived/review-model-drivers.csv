@@ -1,0 +1,377 @@
+row,key,variable,driver
+1,kibambelubamba2013modeling,travel time to the nearest major town or big village (TTM),travel time to cities
+2,kibambelubamba2013modeling,travel time to Kisangani (Chapter 3 calibration and test of the travel time model),travel time to cities
+3,kibambelubamba2013modeling,human population distribution (HPD),population density
+4,kibambelubamba2013modeling,rural population growth times cleared land per person (business as usual amount of change),not mappable
+5,kibambelubamba2013modeling,proximity to existing secondary forest in 2000 (PSF),distance to secondary forest
+6,kibambelubamba2013modeling,proximity to protected areas (PAs),distance to protected areas
+7,gazull2011modelisation,time distance from village to Bamako (D_BKO),travel time to cities
+8,gazull2011modelisation,village population (Pop),population density
+9,gazull2011modelisation,distance to the nearest usable road (D_Route),distance to roads
+10,gazull2011modelisation,type of selling point (FACT_VENTE) and rural woodfuel market (MARCH_RUR),not mappable
+11,gazull2011modelisation,number of forest control posts on the route to Bamako (Nb_Ctrl),not mappable
+12,gazull2011modelisation,number of alternative villages on the route (Nb_Opport),not mappable
+13,galford2015will,distance to roads,distance to roads
+14,galford2015will,distance to major rivers,distance to rivers
+15,galford2015will,distance to towns,distance to towns and markets
+16,galford2015will,distance to villages,distance to settlements
+17,galford2015will,distance to railways,distance to railways
+18,galford2015will,distance to cropland,distance to cropland
+19,galford2015will,distance to previous deforestation,distance to past clearing
+20,galford2015will,population density,population density
+21,galford2015will,"small secondary, tertiary and logging roads; mining and logging concessions",distance to forest roads
+22,wheeler2015road,distance from road segment,distance to roads
+23,wheeler2015road,travel time to the nearest urban centre,travel time to cities
+24,wheeler2015road,transport cost to the nearest urban centre (DRC model),transport cost to markets
+25,wheeler2015road,road condition,road condition or speed
+26,wheeler2015road,conflict incidence 1997 to 2007,conflict events
+27,wheeler2015road,agricultural opportunity value,agricultural suitability
+28,wheeler2015road,"legal protection status, interacted with distance from road",protected area share
+29,li2012impacts,travel time to major cities,travel time to cities
+30,li2012impacts,population density,population density
+31,li2012impacts,spatially explicit crop price,not mappable
+32,shapiro2021proximate,travel time,travel time to cities
+33,shapiro2021proximate,built-up area,built-up area share
+34,shapiro2021proximate,number of fires,fire counts
+35,shapiro2021proximate,number of armed conflicts,conflict events
+36,shapiro2021proximate,mining concession area,mining concession share
+37,shapiro2021proximate,forest concession area,logging concession share
+38,shapiro2023small,distance to nearest road or settlement,distance to roads
+39,shapiro2023small,direct drivers present in a 2 km plot around each disturbance,not mappable
+40,shapiro2023small,"forest fragmentation class (core, edge, corridor, patch)",forest fragmentation or edge density
+41,molinario2015forest,edge distance from clearing (forest fragmentation),distance to forest edge
+42,molinario2017quantification,distance to the edge of the established rural complex,distance to cropland
+43,molinario2020contextualizing,"commercial land uses (mining, logging, plantations) near new clearing",not mappable
+44,mosnier2014redd,"domestic and international demand for agricultural products, fuel wood and minerals",not mappable
+45,megevand2013deforestation,Internal transportation cost (travel time to closest city),travel time to cities
+46,megevand2013deforestation,Population density and growth,population density
+47,megevand2013deforestation,Travel time to market for land availability,travel time to cities
+48,megevand2013deforestation,Distance to roads (cited study),distance to roads
+49,barra2016roads,Distance from road,distance to roads
+50,barra2016roads,Road condition (and its interaction with protected areas),road condition or speed
+51,barra2016roads,Transport cost to nearest urban center,transport cost to markets
+52,barra2016roads,Euclidean distance to nearest urban center,distance to towns and markets
+53,barra2016roads,Conflict intensity (1997-2007),conflict events
+54,barra2016roads,Speed on upgraded roads,not mappable
+55,mangaza2026dynamics,Travel time to cities,travel time to cities
+56,mangaza2026dynamics,Distance band from Kisangani city,distance to towns and markets
+57,mangaza2026dynamics,Proximity to settlements,distance to settlements
+58,ngouhouopoufoun2024cocoa,Distance to market,distance to towns and markets
+59,ngouhouopoufoun2024cocoa,Distance to the nearest protected area,distance to protected areas
+60,ngouhouopoufoun2024cocoa,Neighbouring households' deforestation (spatial lag),past clearing share nearby
+61,opelele2022understanding,Distance to roads,distance to roads
+62,opelele2022understanding,Population density,population density
+63,cirezi2025spatial,Proximity to roads,distance to roads
+64,cirezi2025spatial,Distance to built-up areas,distance to settlements
+65,cirezi2025spatial,Proximity to artisanal mining sites,distance to mining sites
+66,cirezi2025spatial,Proximity to fire occurrence points,distance to fires
+67,nteranya2024modelling,Distance to road,distance to roads
+68,nteranya2024modelling,Distance to locality,distance to settlements
+69,nteranya2024modelling,Distance to the administrative center,distance to towns and markets
+70,nteranya2024modelling,Distance to river,distance to rivers
+71,nteranya2024modelling,Distance to artisanal mining,distance to mining sites
+72,nteranya2024modelling,Mining concession,mining concession share
+73,nteranya2024modelling,Population density,population density
+74,christensen2020stimulating,Distance from roads (D_roads),distance to roads
+75,christensen2020stimulating,Distance from cities (D_cities),distance to towns and markets
+76,christensen2020stimulating,Distance from disturbance (D_disturb),distance to past clearing
+77,christensen2020stimulating,Distance from forests (D_forests),distance to forest edge
+78,christensen2020stimulating,Distance from artisanal mines (D_am),distance to mining sites
+79,christensen2020stimulating,Distance from mining concessions (D_mining),distance to mining concessions
+80,christensen2020stimulating,Distance from waterways (D_water),distance to rivers
+81,ladewig2024deforestation,Distance from artisanal mine (1 km rings and 5 km buffer),distance to mining sites
+82,ladewig2024deforestation,Travel time to city,travel time to cities
+83,ladewig2024deforestation,Distance to logging road,distance to forest roads
+84,ladewig2024deforestation,Distance to river,distance to rivers
+85,ladewig2024deforestation,Conflicts since mining start,conflict events
+86,ladewig2026increasing,Distance to nearest forest road,distance to forest roads
+87,ladewig2026increasing,Accessibility (travel time) as alternative covariate,travel time to cities
+88,ladewig2026increasing,Conflict events within 10 km of boundary,conflict events
+89,ladewig2026increasing,Mining and logging concessions overlapping boundaries,mining concession share
+90,tyukavina2018congo,National population growth,not mappable
+91,bernard2023impact,Village population size,population density
+92,bernard2023impact,Village remoteness,travel time to cities
+93,ickowitz2015agriculture,Towns and cities by population size,distance to towns and markets
+94,behrendt2013deforestation,Radius of Kinshasa woodfuel supply,distance to towns and markets
+95,corderosancho2017closer,"Distance to roads, all and by type, construction period and maintenance (DARO)",distance to roads
+96,corderosancho2017closer,Road density (RDEN),road length per cell
+97,corderosancho2017closer,Distance to settlements (DSET),distance to settlements
+98,corderosancho2017closer,Population density from roof counts (POPD),population density
+99,corderosancho2017closer,Distance to navigable rivers (DRIV),distance to rivers
+100,corderosancho2017closer,Interaction between clearings,past clearing share nearby
+101,corderosancho2017closer,Distance to nearest transportation by type,distance to roads
+102,corderosancho2017closer,"Forest-use zone, non-permanent and permanent forest estate and Congo permanent forest domain",forest land-use zone
+103,yuh2024monitoring,Human population density,population density
+104,yuh2024monitoring,Distance to built-up areas,distance to settlements
+105,yuh2024monitoring,Logging and forest clearing,not mappable
+106,yuh2024monitoring,Wildland fires,fire counts
+107,aleman2017tree,Population density,population density
+108,aleman2017tree,Cropland density per pixel,cropland share
+109,aleman2017tree,Pasture density per pixel,pasture share
+110,aleman2017tree,Fire frequency,fire counts
+111,ordway2017deforestation,Population growth rate,not mappable
+112,ordway2017deforestation,Per capita GDP growth rate,not mappable
+113,ordway2017deforestation,Foreign investment in cropland,not mappable
+114,ordway2017deforestation,Proximity to roads,distance to roads
+115,ordway2017deforestation,Proximity to villages,distance to settlements
+116,ordway2017deforestation,Proximity to agro-industrial plantations,distance to plantations
+117,trew2024predicting,Road density,road length per cell
+118,trew2024predicting,Cost of motor access,travel time to cities
+119,trew2024predicting,Neighbouring deforestation,past clearing share nearby
+120,trew2024predicting,Neighbouring degradation,neighbouring degradation share
+121,trew2024predicting,Deforestation anomaly,past clearing share nearby
+122,trew2024predicting,Protected area designation,protected area share
+123,tsoala2026modelisation,Distance aux routes,distance to roads
+124,tsoala2026modelisation,Distance à la limite du Parc National de Campo Ma'an,distance to protected areas
+125,tsoala2026modelisation,Distance aux cours d'eau,distance to rivers
+126,tsoala2026modelisation,Densité de voisinage par classe,forest cover share
+127,sagang2026managed,Intact forest landscape buffer around roads and settlements,not mappable
+128,sagang2026managed,"Land use category, certified and uncertified concessions, protected and unprotected forest",logging concession share
+129,adzandeh2020application,Distance from urban area,distance to towns and markets
+130,adzandeh2020application,Distance from road,distance to roads
+131,adzandeh2020application,Distance from agriculture,distance to cropland
+132,adzandeh2020application,Distance from river,distance to rivers
+133,moskolai2022comparative,Road map,distance to roads
+134,muteya2023mapping,Charcoal supply basin,woodfuel supply or demand
+135,depicker2021historical,Distance to roads,distance to roads
+136,depicker2021historical,Distance to built-up land,distance to settlements
+137,depicker2021historical,Forest edge,distance to forest edge
+138,depicker2021historical,Deforestation contagion,past clearing share nearby
+139,depicker2021historical,Distance to rivers,distance to rivers
+140,depicker2021historical,Protection status,protected area share
+141,depicker2021historical,Population density,population density
+142,telford2023predictive,Log human population count in donut buffers,population density
+143,telford2023predictive,Log population count times forest cover,population density
+144,telford2023predictive,Annual forest loss in donut buffers,past clearing share nearby
+145,telford2023predictive,Forest fragmentation,forest fragmentation or edge density
+146,mcnicol2023protected,Distance from the nearest city,distance to towns and markets
+147,mcnicol2023protected,Distance from other settlements,distance to settlements
+148,mcnicol2023protected,Distance from the nearest road,distance to roads
+149,mcnicol2023protected,Population density in 2005,population density
+150,mcnicol2023protected,Protected area status,protected area share
+151,mcnicol2023protected,Suitability for cash crops,agricultural suitability
+152,vale2025mining,Distance ring from mining cluster,distance to mining sites
+153,vale2025mining,Travel time to the nearest settlement,travel time to cities
+154,vale2025mining,Population density,population density
+155,vale2025mining,Distance to the nearest road,distance to roads
+156,vale2025mining,Distance to the nearest river,distance to rivers
+157,morley2022quasi,New mining lease and buffer,mining concession share
+158,morley2022quasi,Distance to the nearest road,distance to roads
+159,morley2022quasi,Population density,population density
+160,morley2022quasi,Recent burning,fire counts
+161,morley2022quasi,Protected area,protected area share
+162,morley2022quasi,Deforestation in the previous two years,past clearing share nearby
+163,brandt2014foreign,Distance to a non-forest edge,distance to forest edge
+164,brandt2014foreign,Distance to the Congo/Oubangui River,distance to rivers
+165,brandt2014foreign,Distance to nearest settlement,distance to settlements
+166,brandt2014foreign,Travel time to major cities,travel time to cities
+167,brandt2014foreign,"Core forest, beyond 1 km of a road, navigable river, settlement or non-forest pixel",forest fragmentation or edge density
+168,brandt2014foreign,Concession investment source,logging concession share
+169,ayele2019land,distance from road,distance to roads
+170,ayele2019land,distance from settlement,distance to settlements
+171,ayele2019land,distance from river,distance to rivers
+172,ouma2024land,distance to roads,distance to roads
+173,ouma2024land,distance to urban areas,distance to towns and markets
+174,sedano2016impact,distance of annual kiln centroid from paved roads and Tete city,distance to towns and markets
+175,sedano2020monitoring,distance of the degradation frontier from Mabalane town,distance to towns and markets
+176,sedano2022influence,distance of charcoal production from Lusaka,distance to towns and markets
+177,jagger2016land,market access,distance to towns and markets
+178,jagger2016land,population density,population density
+179,ghilardi2018potential,geographic accessibility of harvest sites,travel time to cities
+180,ghilardi2018potential,gridded woodfuel demand from population,woodfuel supply or demand
+181,ghilardi2018potential,known charcoal producing areas,woodfuel supply or demand
+182,andrianambinina2025complex,"forest area within 5, 10 and 20 km of the nearest road",distance to roads
+183,andrianambinina2025complex,regional rural and urban population density,population density
+184,andrianambinina2025complex,local human population inside protected areas,population density
+185,andrianambinina2025complex,ratio of immigrating to emigrating men,not mappable
+186,zinner2013analysis,settlement present in assessment area,settlement density
+187,zinner2013analysis,proximity to existing clearings,distance to past clearing
+188,verra2024vt0007,distance to forest edge,distance to forest edge
+189,weiss2018global,travel time to cities,travel time to cities
+190,weiss2018global,search distance limit of the travel time calculation,not mappable
+191,weiss2018global,off road walking speed by land cover,not mappable
+192,weiss2018global,water travel speed,not mappable
+193,nelson2019suite,"travel time to towns, classes 7 to 9",travel time to cities
+194,nelson2019suite,"travel time to cities, classes 1 to 6",travel time to cities
+195,vieilledent2022spatial,distance to the nearest road,distance to roads
+196,vieilledent2022spatial,distance to the nearest town,distance to towns and markets
+197,vieilledent2022spatial,distance to the nearest river,distance to rivers
+198,vieilledent2022spatial,distance to forest edge,distance to forest edge
+199,vieilledent2022spatial,distance to past deforestation,distance to past clearing
+200,vieilledent2022spatial,presence of a protected area,protected area share
+201,engert2025road,distance to river (road presence model),distance to rivers
+202,engert2025road,population density in a focal window (road presence model),population density
+203,engert2025road,population density (human impact model),population density
+204,engert2025road,road expansion risk index (human impact model),not mappable
+205,engert2025road,GDP (human impact model),"wealth, income or GDP"
+206,engert2025explosive,"travel time to the nearest source (settlements, roads, rivers)",travel time to cities
+207,engert2025explosive,road travel speeds in the friction surface,not mappable
+208,engert2025explosive,human settlements as sources,not mappable
+209,engert2025explosive,Euclidean distance to the first-cut road,distance to forest roads
+210,engert2025explosive,travel time from first-cut roads for secondary roads,distance to forest roads
+211,rosa2025predicting,closeness to roads,distance to roads
+212,rosa2025predicting,closeness to waterways,distance to rivers
+213,rosa2025predicting,current population,population density
+214,rosa2025predicting,population increase,population change
+215,rosa2025predicting,nightlights,night lights
+216,rosa2025predicting,agricultural conversion capacity (cropland),agricultural suitability
+217,rosa2025predicting,recent deforestation alerts (smoothed total and other alert features),past clearing share nearby
+218,rosa2025predicting,protected areas,protected area share
+219,overlan2025forestcast,distance to the nearest road,distance to roads
+220,overlan2025forestcast,population density,population density
+221,overlan2025forestcast,change history (time since past deforestation),years since past clearing
+222,overlan2025forestcast,protected areas,protected area share
+223,overlan2025forestcast,oil palm plantation probability,plantation share
+224,freund2024novel,buffer around historical deforestation patches,distance to past clearing
+225,freund2024novel,distance to roads,distance to roads
+226,freund2024novel,distance to rivers,distance to rivers
+227,tabor2018tropical,distance to railroads,distance to railways
+228,tabor2018tropical,distance to roads,distance to roads
+229,tabor2018tropical,distance to trails,distance to roads
+230,tabor2018tropical,distance to urban areas,distance to towns and markets
+231,tabor2018tropical,Human Influence Index,human footprint index
+232,tabor2018tropical,global opportunity cost,agricultural suitability
+233,tabor2018tropical,crop suitability,agricultural suitability
+234,tabor2018tropical,irrigation area,irrigated area share
+235,tabor2018tropical,protected areas,protected area share
+236,spracklen2015global,national rural population density,not mappable
+237,spracklen2015global,national road density,road length per cell
+238,spracklen2015global,rural population growth,not mappable
+239,spracklen2015global,GDP per capita,not mappable
+240,spracklen2015global,distance from protected area boundary,distance to protected areas
+241,guizarcoutino2022global,distance to the nearest urban centre in 2015,distance to towns and markets
+242,guizarcoutino2022global,mean distance to recently deforested pixels,distance to past clearing
+243,guizarcoutino2022global,Human Development Index,"wealth, income or GDP"
+244,tritsch2020do,distance to the road network,distance to roads
+245,tritsch2020do,distance to the nearest settlement,distance to settlements
+246,tritsch2020do,distance to the capital and main ports,distance to towns and markets
+247,tritsch2020do,travel distance to a market,distance to towns and markets
+248,tritsch2020do,settlement density,settlement density
+249,tritsch2020do,distance to a deforested area 1990 to 2000,distance to past clearing
+250,teo2023uncertainties,population density,population density
+251,teo2023uncertainties,average nightlight intensity,night lights
+252,teo2023uncertainties,GDP per capita,"wealth, income or GDP"
+253,teo2023uncertainties,Human Development Index,"wealth, income or GDP"
+254,teo2023uncertainties,percentage agricultural area,cropland share
+255,teo2023uncertainties,percentage land area mined,mined area share
+256,ehara2021allocating,distance from deforestation in 2010 to 2014,distance to past clearing
+257,ehara2021allocating,area of economic land concessions,"oil palm, timber and farm concession share"
+258,ehara2021allocating,semi-evergreen forest area as population proxy,forest cover share
+259,sloan2012how,distance to asphalt roads,distance to roads
+260,sloan2012how,distance to Earth roads,distance to roads
+261,sloan2012how,distance to highway,distance to roads
+262,sloan2012how,distance to all roads,distance to roads
+263,sloan2012how,settlement density,settlement density
+264,sloan2012how,rural population per agricultural area,population density
+265,sloan2012how,cattle density,livestock density
+266,sloan2012how,protected area,protected area share
+267,sloan2012how,rural male unemployment,not mappable
+268,sloan2012how,farm forest and farm title,not mappable
+269,sloan2012how,pasture predominance,pasture share
+270,sloan2012how,agricultural employment and sales,not mappable
+271,sloan2012how,female employment and farm machines,not mappable
+272,sloan2012how,off-farm income,not mappable
+273,sloan2012how,rural income and rural income per agricultural area,"wealth, income or GDP"
+274,tompkins2015generalized,distance weighted population density,population density
+275,tompkins2015generalized,distance to the nearest road,distance to roads
+276,tompkins2015generalized,distance to the nearest river,distance to rivers
+277,tompkins2015generalized,forest fragmentation,forest fragmentation or edge density
+278,tompkins2015generalized,logging concessions,logging concession share
+279,tompkins2015generalized,protected areas,protected area share
+280,farfan2019spatial,distance from roads,distance to roads
+281,farfan2019spatial,distance from towns,distance to towns and markets
+282,farfan2019spatial,distance from navigable streams,distance to rivers
+283,farfan2019spatial,distance from agriculture,distance to cropland
+284,farfan2019spatial,past forest loss 2001 to 2005 and 2013 to 2014,past clearing share nearby
+285,nelson1997roads,"RDCost, cost of access to nearest road",distance to roads
+286,nelson1997roads,cost of access to nearest large population center,transport cost to markets
+287,nelson1997roads,"PNTCost, cost of access to nearest village",transport cost to markets
+288,velasco2020scale,"PPFA, population pressure on remaining forest area",population density
+289,velasco2020scale,"RD, road density",road length per cell
+290,mller2011proximate,transportation costs to local markets,transport cost to markets
+291,mller2011proximate,transportation costs to exportation markets (sea ports),transport cost to markets
+292,mller2011proximate,forest concessions,logging concession share
+293,arima2016spatial,"Droad, distance to nearest road",distance to roads
+294,arima2016spatial,"Driver, distance to nearest navigable river",distance to rivers
+295,arima2016spatial,"Dcity, distance to nearest city",distance to towns and markets
+296,arima2016spatial,"Wdist, accumulated transportation cost to nearest market",transport cost to markets
+297,arima2016spatial,"Ddft, distance to pre-2000 deforestation",distance to past clearing
+298,arima2016spatial,"Dpipes and Dwells, distance to oil pipelines and oil wells",distance to oil and gas infrastructure
+299,rosa2013predictive,distance to roads,distance to roads
+300,rosa2013predictive,distance to rivers,distance to rivers
+301,rosa2013predictive,distance to settlements,distance to settlements
+302,rosa2013predictive,"neighbourhood deforestation, proportion of deforested neighbour cells",past clearing share nearby
+303,rosa2013predictive,"live cattle herd, GDP, agricultural GDP and agriculture area per municipality","wealth, income or GDP"
+304,rojas2021deforestation,distance from agricultural land,distance to cropland
+305,rojas2021deforestation,distance from roads,distance to roads
+306,rojas2021deforestation,distance from pastureland,distance to pasture
+307,rojas2021deforestation,distance from non-forest land,distance to forest edge
+308,rojas2021deforestation,distance from mining,distance to mining sites
+309,rojas2021deforestation,distance from rivers,distance to rivers
+310,vijay2018deforestation,distance to roads,distance to roads
+311,vijay2018deforestation,distance to large urban areas,distance to towns and markets
+312,vijay2018deforestation,villages,distance to settlements
+313,vijay2018deforestation,distance to navigable rivers,distance to rivers
+314,vijay2018deforestation,share of area deforested within 300 m,past clearing share nearby
+315,aguilaramuchastegui2014identifying,accessibility index,travel time to cities
+316,aguilaramuchastegui2014identifying,distance to previous deforestation 1999 to 2000,distance to past clearing
+317,aguilaramuchastegui2014identifying,distance to roads,distance to roads
+318,aguilaramuchastegui2014identifying,distance to towns,distance to towns and markets
+319,aguilaramuchastegui2014identifying,distance to rivers,distance to rivers
+320,aguilaramuchastegui2014identifying,"land use designation, including forestry, Brazil nut and other concessions",forest land-use zone
+321,shevade2019oil,accessibility to large cities,travel time to cities
+322,shevade2019oil,distance to major ports,transport cost to markets
+323,shevade2019oil,distance to palm oil mills,distance to plantations
+324,shevade2019oil,distance to old oil palm plantations,distance to plantations
+325,shevade2019oil,distance to settlements,distance to settlements
+326,shevade2019oil,population density,population density
+327,phompila2017forest,distance to main roads,distance to roads
+328,phompila2017forest,distance to rivers,distance to rivers
+329,phompila2017forest,distance to villages with shifting cultivation,distance to settlements
+330,phompila2017forest,distance to villages with rubber plantations,distance to settlements
+331,phompila2017forest,distance to villages without rubber plantations or shifting cultivation,distance to settlements
+332,kyaw2021geographical,distance to the nearest village,distance to settlements
+333,kyaw2021geographical,community characteristics: forest dependency and group size,not mappable
+334,chadid2015bayesian,distance to roads,distance to roads
+335,chadid2015bayesian,distance to rivers,distance to rivers
+336,chadid2015bayesian,distance to settlements,distance to settlements
+337,chadid2015bayesian,distance to other crops,distance to cropland
+338,platarocha2021proximate,"distance from localities with fewer than 2,500 inhabitants",distance to settlements
+339,platarocha2021proximate,distance from human settlements,distance to towns and markets
+340,platarocha2021proximate,distance from roads,distance to roads
+341,platarocha2021proximate,distance from hydrography,distance to rivers
+342,platarocha2021proximate,distance from agricultural areas and pasturelands,distance to cropland
+343,platarocha2021proximate,distance from mines,distance to mining sites
+344,platarocha2021proximate,population density and population growth,population density
+345,platarocha2021proximate,marginalization index,"wealth, income or GDP"
+346,gao2023tropical,distance to roads,distance to roads
+347,gao2023tropical,distance to agriculture,distance to cropland
+348,nahib2018comparing,distance from forest edge,distance to forest edge
+349,nahib2018comparing,distance from roads,distance to roads
+350,nahib2018comparing,distance from streams,distance to rivers
+351,nahib2018comparing,distance from settlement,distance to settlements
+352,nahib2018modeling,distance from forest edge,distance to forest edge
+353,nahib2018modeling,distance from roads,distance to roads
+354,nahib2018modeling,distance from streams,distance to rivers
+355,febriani2017deforestation,"jarak dari jalan, distance from road",distance to roads
+356,febriani2017deforestation,"jarak dari sungai, distance from river",distance to rivers
+357,febriani2017deforestation,"jarak dari kebun, distance from plantation",distance to plantations
+358,febriani2017deforestation,"jumlah penduduk, population count",population density
+359,linkie2009modelling,distance to forest edge,distance to forest edge
+360,linkie2009modelling,distance to nearest settlement,distance to settlements
+361,linkie2009modelling,distance to roads,distance to roads
+362,sharma2019examining,proximity to existing roads,distance to roads
+363,sharma2019examining,proximity to existing settlement,distance to settlements
+364,sharma2019examining,proximity to existing waterways,distance to rivers
+365,sharma2019examining,population density,population density
+366,sharma2019examining,proximity to non-forest and previously deforested area,distance to forest edge
+367,sharma2019examining,proximity to newly constructed reservoirs,distance to reservoirs
+368,gaveau2021forest,cost distance to main public roads,distance to roads
+369,gaveau2021forest,"active concessions of oil palm, pulpwood and mining","oil palm, timber and farm concession share"
+370,gaveau2021forest,presence of logging roads,forest road length per cell
+371,gaveau2021forest,forest loss near population centres,distance to towns and markets
+372,vieira2025forecasting,distance to settlements,distance to settlements
+373,vieira2025forecasting,distance to railways,distance to railways
+374,vieira2025forecasting,distance to mining concessions,distance to mining concessions
+375,vieira2025forecasting,distance to indigenous lands,distance to community or indigenous forests
+376,vieira2025forecasting,distance to highways,distance to roads
