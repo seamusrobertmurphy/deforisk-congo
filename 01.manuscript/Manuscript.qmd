@@ -1430,6 +1430,12 @@ if (exists("kept") && !identical(Sys.getenv("SKIP_INLA"), "true")) {
   A_fit <- INLA::inla.spde.make.A(mesh, loc = as.matrix(fit_data[, c("lon", "lat")]))
   A_pred <- INLA::inla.spde.make.A(mesh, loc = as.matrix(pred_data[, c("lon", "lat")]))
   hyper_prec <- list(theta = list(prior = "pc.prec", param = c(1, 0.05)))
+  # INLA runs one thread per core by default, eight on this Mac. With two or more threads, its search for the hyperparameters ended on these cells at
+  # different and far less likely values from one run to the next. One thread repeated exactly, reached the more likely values and needed the least memory
+  threads <- "1:1"
+  # INLA 24.12.11 fits in its compact mode by default, whose variational Bayes correction of the means diverged in these fits. Jaffé et al. (2021) ran INLA
+  # before version 22.11.22, whose default was the classic mode without that correction, so the classic mode is used here
+  inla_mode <- "classic"
   # Jaffé's formula calls inla.group by name, which only an attached INLA provides, so the name is bound here
   inla.group <- INLA::inla.group
   # Edge density entered as a second-order random walk, the one curved effect Jaffé et al. (2021) found, and every other driver as a straight line
@@ -1450,7 +1456,8 @@ if (exists("kept") && !identical(Sys.getenv("SKIP_INLA"), "true")) {
       stk <- INLA::inla.stack(tag = "estimation", data = list(y = y, Ntrials = fit_data$forest), A = list(A_fit, 1),
         effects = list(field = field, data.frame(Intercept = 1, fit_data[c(vars, "grid.ID")])))
       m <- INLA::inla(formula_of(vars), family = "binomial", data = INLA::inla.stack.data(stk, spde = spde), Ntrials = Ntrials,
-        control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)), control.inla = list(int.strategy = "eb", strategy = "gaussian"))
+        control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)), control.inla = list(int.strategy = "eb", strategy = "gaussian"),
+        num.threads = threads, inla.mode = inla_mode)
       fitted <- m$summary.fitted.values[seq_len(nrow(fit_data)), "mean"]
       test[fold == i] <- fitted[fold == i]
       train <- c(train, (fitted - share)[fold != i])
@@ -1503,7 +1510,7 @@ fit_map <- function(vars) {
     INLA::inla.stack(tag = "prediction", data = list(y = NA, Ntrials = pred_data$forest), A = list(A_pred, 1),
       effects = list(field = field, data.frame(Intercept = 1, pred_data[c(vars, "grid.ID")]))))
   m <- INLA::inla(formula_of(vars), family = "binomial", data = INLA::inla.stack.data(stk, spde = spde), Ntrials = Ntrials,
-    control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)))
+    control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)), num.threads = threads, inla.mode = inla_mode)
   list(fixed = tibble::rownames_to_column(m$summary.fixed[, c("mean", "0.025quant", "0.975quant")], "column"),
     fit = m$summary.fitted.values[INLA::inla.stack.index(stk, "estimation")$data, "mean"],
     prediction = m$summary.fitted.values[INLA::inla.stack.index(stk, "prediction")$data, "mean"])
