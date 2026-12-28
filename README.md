@@ -34,13 +34,13 @@ Placeholder. The abstract is drafted from the results.
 </tr>
 </thead>
 <tbody>
-<tr><td align="left">10 m maps of this study</td><td align="right">2,105</td><td align="right">4,962</td></tr>
-<tr><td align="left">DW, 2016 to 2021 and 2021 to 2026</td><td align="right">322</td><td align="right">305</td></tr>
-<tr><td align="left">IO, 2017 to 2021 and 2021 to 2025</td><td align="right">928</td><td align="right">1,025</td></tr>
-<tr><td align="left">TMF, 2016 to 2021 and 2021 to 2024</td><td align="right">1,344</td><td align="right">545</td></tr>
-<tr><td align="left">At least one product</td><td align="right">2,250</td><td align="right">1,714</td></tr>
-<tr><td align="left">At least two products</td><td align="right">301</td><td align="right">155</td></tr>
-<tr><td align="left">All three products</td><td align="right">43</td><td align="right">5</td></tr>
+<tr><td align="left">10 m maps of this study</td><td align="right">1,908</td><td align="right">3,780</td></tr>
+<tr><td align="left">DW, 2016 to 2021 and 2021 to 2026</td><td align="right">409</td><td align="right">379</td></tr>
+<tr><td align="left">IO, 2017 to 2021 and 2021 to 2025</td><td align="right">1,069</td><td align="right">1,168</td></tr>
+<tr><td align="left">TMF, 2016 to 2021 and 2021 to 2024</td><td align="right">1,401</td><td align="right">561</td></tr>
+<tr><td align="left">At least one product</td><td align="right">2,502</td><td align="right">1,929</td></tr>
+<tr><td align="left">At least two products</td><td align="right">332</td><td align="right">175</td></tr>
+<tr><td align="left">All three products</td><td align="right">46</td><td align="right">6</td></tr>
 </tbody>
 </table>
 

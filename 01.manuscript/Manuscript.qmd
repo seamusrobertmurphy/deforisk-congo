@@ -422,7 +422,7 @@ cleared_by <- list(
   p1 = list(dw = dw_trees("2016-01-01", "2017-01-01")$And(dw_trees("2021-01-01", "2022-01-01")$Not()), io = io_trees(2017L)$And(io_trees(2021L)$Not()), tmf = tmf_forest(2016L)$And(tmf_forest(2021L)$Not())),
   p2 = list(dw = dw_trees("2021-01-01", "2022-01-01")$And(dw_trees("2026-01-01", "2026-11-18")$Not()), io = io_trees(2021L)$And(io_trees(2025L)$Not()), tmf = tmf_forest(2021L)$And(tmf_forest(2024L)$Not())))
 agreement <- purrr::imap(cleared_by, \(x, k) ee$Image(0L)$add(x$dw$unmask(0))$add(x$io$unmask(0))$add(x$tmf$unmask(0))$updateMask(start_forest[[k]])$rename(paste0("agree_", k)))
-reference_asset <- "projects/manuscripts-december/assets/deforisk-congo/reference_change_area"
+reference_asset <- "projects/manuscripts-december/assets/deforisk-congo/reference_change_area_10m"
 if (!reference_asset %in% listed_here) {
   bands <- list()
   for (k in names(cleared_by)) {
@@ -430,8 +430,9 @@ if (!reference_asset %in% listed_here) {
     for (s in names(cleared_by[[k]])) bands[[paste0(k, "_", s)]] <- cleared_by[[k]][[s]]$And(start_forest[[k]])
     for (n in 1:3) bands[[paste0(k, "_agree", n)]] <- agreement[[k]]$gte(n)
   }
-  areas <- ee$Image$cat(unname(purrr::imap(bands, \(b, n) ee$Image$pixelArea()$updateMask(b)$rename(n))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, scale = 30, maxPixels = 1e13, tileScale = 4L)
-  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "reference_change_area", assetId = reference_asset)$start()
+  # Areas are summed on the 10 m grid of the forest maps, as in forest-change, so each product is counted pixel by pixel inside the same forest
+  areas <- ee$Image$cat(unname(purrr::imap(bands, \(b, n) ee$Image$pixelArea()$updateMask(b)$rename(n))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "reference_change_area_10m", assetId = reference_asset)$start()
 }
 if (!file.exists("03.outputs/TBL/reference-change-area.csv") && reference_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
   sums <- ee$FeatureCollection(reference_asset)$first()$toDictionary()$getInfo()
@@ -445,6 +446,8 @@ if (!file.exists("03.outputs/TBL/reference-change-area.csv") && reference_asset 
 #| echo: true
 reference <- readr::read_csv("03.outputs/TBL/reference-change-area.csv", show_col_types = FALSE) |>
   tidyr::separate_wider_delim(measure, "_", names = c("period", "source"))
+# Each area as the Results print it, rounded to the nearest km² with a thousands comma
+ref_km2 <- \(p, s) prettyNum(round(reference$km2[reference$period == p & reference$source == s]), big.mark = ",")
 reference_table <- reference |>
   tidyr::pivot_wider(names_from = period, values_from = km2) |>
   dplyr::mutate(Source = c(ours = "10 m maps of this study", dw = "DW, 2016 to 2021 and 2021 to 2026", io = "IO, 2017 to 2021 and 2021 to 2025", tmf = "TMF, 2016 to 2021 and 2021 to 2024",
@@ -1568,7 +1571,9 @@ Placeholder. The comparison with Verra's deforestation risk maps for Mai Ndombe 
 
 ## Forest loss
 
-From 2016 to 2026, forest in Mai Ndombe fell from `r prettyNum(round(forest_change[["Forest (km²)"]][1]), big.mark = ",")` km², `r num(forest_change[["Share of province (%)"]][1], 1)` per cent of the province, to `r prettyNum(round(forest_change[["Forest (km²)"]][3]), big.mark = ",")` km², `r num(forest_change[["Share of province (%)"]][3], 1)` per cent (@tbl-forest-change).
+From 2016 to 2026, forest in Mai Ndombe fell from `r prettyNum(round(forest_change[["Forest (km²)"]][1]), big.mark = ",")` km², `r num(forest_change[["Share of province (%)"]][1], 1)` per cent of the province, to `r prettyNum(round(forest_change[["Forest (km²)"]][3]), big.mark = ",")` km², `r num(forest_change[["Share of province (%)"]][3], 1)` per cent (@tbl-forest-change). The 10 m maps of this study showed `r ref_km2("p1", "ours")` km² of forest loss from 2016 to 2021 and `r ref_km2("p2", "ours")` km² from 2021 to 2026.
+
+Each of the three products recorded less loss inside the same forest (@tbl-reference-change). Tropical Moist Forest recorded `r ref_km2("p1", "tmf")` km² from 2016 to 2021, Esri and Impact Observatory `r ref_km2("p1", "io")` km² from 2017 to 2021, and Dynamic World `r ref_km2("p1", "dw")` km². At least two products agreed on `r ref_km2("p1", "agree2")` km², the loss the risk model was fitted to, and all three agreed on `r ref_km2("p1", "agree3")` km². From 2021 to 2026, at least two agreed on `r ref_km2("p2", "agree2")` km² and all three on `r ref_km2("p2", "agree3")` km².
 
 ```{r}
 #| label: map-backdrop
@@ -1643,8 +1648,8 @@ loss_map <- function(k, title, frame, key) {
     tmap::tm_shape(cod) + tmap::tm_polygons(fill = "grey80", col = "grey30", lwd = 0.4) +
     tmap::tm_shape(province_line) + tmap::tm_polygons(fill = "red", col = "red", lwd = 0.3) +
     tmap::tm_shape(sf::st_as_sfc(frame)) + tmap::tm_borders(col = "black", lwd = 0.7)
-  # Towns closer than 25 km to the frame and lake names closer than 40 km are left out, so no label is cut by it
-  inside <- purrr::map(c(towns = -25, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
+  # Towns closer than 15 km to the frame and lake names closer than 40 km are left out, so no label is cut by it
+  inside <- purrr::map(c(towns = -15, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
   m <- tmap::tm_shape(map_relief, bbox = frame) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
     tmap::tm_shape(loss_raster(k)) + tmap::tm_raster(col = "lost", col.scale = loss_scale,
       col.legend = if (key) tmap::tm_legend(title = "Forest lost (%)", group_id = "key") else tmap::tm_legend_hide()) +
