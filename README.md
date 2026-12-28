@@ -98,3 +98,7 @@ Placeholder. The abstract is drafted from the results.
 <tr><td align="left">Distance to oil and gas</td><td align="left">Cell centre to nearest oil or gas pipeline or well, 2016 or 2021</td><td align="left">m</td><td align="left">OpenStreetMap contributors (2016, 2021)</td><td align="right">1</td><td align="left"></td><td align="left">No, no value in any cell</td></tr>
 </tbody>
 </table>
+
+![Fig. 1](03.outputs/PNG/fig-forest-loss.png)
+
+*Fig. 1 Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period.*

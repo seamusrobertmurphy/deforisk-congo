@@ -28,7 +28,7 @@ Each source takes one entry in this form.
 | Licence | Free for academic and other non-commercial use, redistribution not allowed without permission, maps for academic articles allowed, https://gadm.org/license.html |
 | Retrieved | 2026-11-19 |
 | Local path | `02.inputs/gadm/raw/gadm41_COD_1.json.zip` |
-| Read by | `study-area`, `pressure-sources`, `travel-time` |
+| Read by | `study-area`, `pressure-sources`, `travel-time`, `map-backdrop` |
 
 ### GLanCE training data
 
@@ -74,9 +74,9 @@ Each source takes one entry in this form.
 | Publisher | NASA and USGS, served by Earth Engine |
 | Link | https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003, https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1_NC.003 |
 | Licence | As stated under the catalog page's terms of use |
-| Retrieved | 2026-11-19, read in Earth Engine, and 2026-11-27 at 500 m for the map relief, and 2026-12-27 in Earth Engine for `drivers-ee` |
+| Retrieved | 2026-11-19, read in Earth Engine, 2026-12-27 in Earth Engine for `drivers-ee`, and 2026-12-27 at 500 m for the map relief |
 | Local path | none for `forest-maps`, and `02.inputs/srtm/raw/srtm_500m.tif` for the map relief |
-| Read by | `forest-maps`, `drivers-ee` |
+| Read by | `forest-maps`, `drivers-ee`, `map-backdrop` |
 
 ### GADM territories
 
@@ -232,7 +232,7 @@ Each source takes one entry in this form.
 | Licence | As stated under the catalog page's terms of use |
 | Retrieved | 2026-11-27, and 2026-12-27 in Earth Engine for `drivers-ee` |
 | Local path | `02.inputs/hydrosheds/raw/rivers.geojson` |
-| Read by | `pressure-sources`, `drivers-ee`, `travel-time` |
+| Read by | `pressure-sources`, `drivers-ee`, `travel-time`, `map-backdrop` |
 
 ### HydroLAKES lakes
 
@@ -244,7 +244,7 @@ Each source takes one entry in this form.
 | Licence | As listed by the community catalog |
 | Retrieved | 2026-11-27 |
 | Local path | `02.inputs/hydrolakes/raw/lakes.geojson` |
-| Read by | `pressure-sources`, `travel-time` |
+| Read by | `pressure-sources`, `travel-time`, `map-backdrop` |
 
 ### Dynamic World
 
@@ -449,3 +449,15 @@ Each source takes one entry in this form.
 | Retrieved | 2026-12-27 |
 | Local path | `02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip`, `02.inputs/oilpalm/raw/GlobalOilPalm_OP-YoP.zip` |
 | Read by | `drivers-sources` |
+
+### Natural Earth
+
+| Field | Entry |
+|---|---|
+| Dataset | Natural Earth, Admin 0 countries and populated places at 1:10 million |
+| Publisher | Natural Earth |
+| Link | https://www.naturalearthdata.com/downloads/10m-cultural-vectors/ |
+| Licence | Public domain, https://www.naturalearthdata.com/about/terms-of-use/ |
+| Retrieved | 2026-12-27 |
+| Local path | `02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip`, `02.inputs/naturalearth/raw/ne_10m_populated_places.zip` |
+| Read by | `map-backdrop` |
