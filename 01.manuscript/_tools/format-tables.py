@@ -23,7 +23,7 @@ Runs over a rendered .docx and sets, on every data table:
   * table font   8 pt, belt and braces over the Table style
 
 Caption paragraphs are left alone; their 10 pt comes from the Caption styles in
-style-formal.docx. Figures are untouched: Quarto wraps each float in a
+style-formal-sections.docx. Figures are untouched: Quarto wraps each float in a
 single-cell table, and those wrappers are skipped by the nested-table test.
 
 Since 2026-09-02 a per-table specification, table-format.json beside this script, records
@@ -61,7 +61,7 @@ cm_to_twips = lambda cm: int(round(cm * 1440 / 2.54))
 # Word's default cell margins, 0.19 cm each side, plus a little slack
 CELL_MARGIN_TWIPS = 2 * 108 + 40
 LINE_TWIPS = 200          # one line of 8 pt text with its leading
-TABLE_FONT_NAME = "Arial"      # the body font of style-formal.docx, so tables match the text
+TABLE_FONT_NAME = "Arial"      # the body font of style-formal-sections.docx, so tables match the text
 TABLE_FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"
 
 try:

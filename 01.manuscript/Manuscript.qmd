@@ -16,7 +16,7 @@ date: today
 format:
   docx:
     prefer-html: true
-    reference-doc: ../04.references/style-formal.docx
+    reference-doc: ../04.references/style-formal-sections.docx
     highlight-style: pygments
     number-sections: true
   html:
@@ -39,6 +39,7 @@ format:
     number-sections: true
     geometry: margin=2.5cm
     fontsize: 11pt
+    colorlinks: false
     include-in-header:
       text: |
         \IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Aptos.ttf}{\newfontfamily\aptos{Aptos}[Path={/Applications/Microsoft Word.app/Contents/Resources/DFonts/}, Extension=.ttf, UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-Bold-Italic]\setkomafont{disposition}{\aptos\bfseries}}{}
