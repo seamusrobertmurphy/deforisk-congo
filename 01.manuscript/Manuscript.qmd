@@ -36,8 +36,11 @@ format:
     number-sections: true
     geometry: margin=2.5cm
     fontsize: 11pt
+    filters:
+      - _tools/pdf-no-code.lua
     include-in-header:
       text: |
+        \IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Aptos.ttf}{\newfontfamily\aptos{Aptos}[Path={/Applications/Microsoft Word.app/Contents/Resources/DFonts/}, Extension=.ttf, UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-Bold-Italic]\setkomafont{disposition}{\aptos\bfseries}}{}
         \usepackage{fvextra}
         \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
         \AtBeginDocument{\ifdefined\normalem\normalem\fi\ifdefined\captionsetup\captionsetup{labelsep=space}\fi}
@@ -163,10 +166,7 @@ Socioeconomic drivers entered few of the models above. Across 121 spatially expl
 
 A model of many correlated drivers also had to allow for forest loss that clustered in space. In the Brazilian Amazon, for windows of one to four years ending in 2019, deforestation was modelled as the share of each grid cell's pixels that were deforested [@jaffe2021forecasting]. The model was Bayesian and was fitted by integrated nested Laplace approximation (INLA), a fast numerical method [@rue2009approximate]. A smooth spatial surface let nearby cells share the forest loss that the predictors did not explain [@jaffe2021forecasting]. An effect for each cell took up the extra variation between cells that a binomial model could not [@jaffe2021forecasting]. From 20 predictors correlated at *r* below 0.6, one was removed at a time until no removal lowered the error of a spatial cross-validation [@jaffe2021forecasting]. Forest edge density showed the strongest effect on deforestation [@jaffe2021forecasting]. For the Altamira region, the root mean square error of a three-year forecast on 5 km cells was 0.08, about 189 ha per cell [@jaffe2021forecasting]. This study applied that design in Mai Ndombe province and tested its maps with the two tests of VT0007.
 
-In Mai Ndombe province, from 2016 to 2026, this study asked two questions that this literature left open.
-
-1.  Which drivers, of those used in published studies and openly mapped for the province, improved the cross-validated prediction of where forest was lost?
-2.  Did a risk map from the drivers Verra named, or from the drivers selected among all candidates, beat the edge-distance benchmark of VT0007 in its two tests?
+Forest loss in Mai Ndombe province was mapped at 10 m from 2016 to 2026 and modelled on 5 km cells. The models were fitted to identify the main drivers of recent forest loss and to predict which cells were likely to lose a larger share of their forest. The main aim was to explore whether drivers beyond those Verra named [@verra2024vmd0055] improved a risk map of the province. The approach was designed to be repeated in other provinces and countries as new forest maps became available. The code of every step was published with the manuscript, with a link to each dataset.
 
 # Materials and Methods
 
@@ -190,7 +190,7 @@ area_km2 <- c(country = sum(as.numeric(sf::st_area(sf::st_transform(sf::st_read(
 units_n <- c(provinces = dplyr::n_distinct(level2$NAME_1), territories = sum(level2$TYPE_2 == "Territoire"), cities = sum(level2$TYPE_2 == "Ville"))
 ```
 
-Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.mark = ",")` km² in the west of the Democratic Republic of the Congo, in `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Territoire"))` territories and `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Ville"))` towns [@gadm2022gadm]. The study treated 2016 to 2021 as the calibration period of VT0007, over which a risk map was fitted. The years 2021 to 2026 formed its confirmation period, over which the map was tested [@verra2024vt0007].
+Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.mark = ",")` km² in the west of the Democratic Republic of the Congo (@fig-study-area), in `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Territoire"))` territories and `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Ville"))` towns [@gadm2022gadm]. The study treated 2016 to 2021 as the calibration period of VT0007, over which a risk map was fitted. The years 2021 to 2026 formed its confirmation period, over which the map was tested [@verra2024vt0007].
 
 ## Training samples
 
@@ -539,6 +539,130 @@ if (!file.exists("03.outputs/TBL/cells-5km.csv") && cells_asset %in% saved) {
 ```
 
 Forest loss was counted in square cells of 5 km, the smallest grid of @jaffe2021forecasting. Each cell had two counts, its 10 m forest pixels at the start of each period and those lost during it. The response was the share of a cell's forest that was lost, the pixels of forest loss out of the forest pixels. @jaffe2021forecasting divided by every pixel in the cell, but dividing by forest pixels ranked cells by the risk each forest pixel faced. VT0007 used a risk map in that way. Every cell with forest in 2016 was a candidate for the fit, with or without forest loss, `r prettyNum(sum(readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE)$forest_p1 > 0), big.mark = ",")` cells in all.
+
+```{r}
+#| label: map-backdrop
+#| echo: true
+#| output: false
+# Background layers for the maps, drawn as in the map templates at https://github.com/seamusrobertmurphy/map-templates, over Mai Ndombe with
+# 300 km around it, which holds a frame at 1:5,000,000
+backdrop_box <- sf::st_bbox(sf::st_buffer(sf::st_transform(mai_ndombe, lc_grid$crsCode), 300000))
+# Maps are drawn in the land cover map's projection with the kilometre as its unit, as the maps of the beetle study did, so the grid is labelled in km
+map_crs <- sf::st_crs(sub("+units=m ", "+units=km ", sf::st_crs(lc_grid$crsCode)$proj4string, fixed = TRUE))
+to_km <- function(x) {
+  if (!inherits(x, "SpatRaster")) return(sf::st_transform(x, map_crs))
+  terra::ext(x) <- as.vector(terra::ext(x)) / 1000
+  terra::crs(x) <- map_crs$wkt
+  x
+}
+# NASA SRTM Digital Elevation 30m, read at 500 m for the relief shading
+# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003, https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1_NC.003
+if (!file.exists("02.inputs/srtm/raw/srtm_500m.tif")) fetch(ee$Image("USGS/SRTMGL1_003")$getDownloadURL(list(region = ee$Geometry$Rectangle(as.numeric(backdrop_box), lc_grid$crsCode, FALSE),
+  crs = lc_grid$crsCode, crs_transform = c(500, 0, floor(backdrop_box[["xmin"]] / 500) * 500, 0, -500, ceiling(backdrop_box[["ymax"]] / 500) * 500), format = "GEO_TIFF")),
+  "02.inputs/srtm/raw/srtm_500m.tif")
+# Relief lit from the north-west at 45 degrees, with heights tripled so that the low relief of the basin shows
+map_dem <- terra::rast("02.inputs/srtm/raw/srtm_500m.tif") * 3
+map_relief <- to_km(terra::shade(terra::terrain(map_dem, "slope", unit = "radians"), terra::terrain(map_dem, "aspect", unit = "radians"), angle = 45, direction = 315))
+# Natural Earth, Admin 0 countries and populated places at 1:10 million
+# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+fetch("https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip", "02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip")
+fetch("https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places.zip", "02.inputs/naturalearth/raw/ne_10m_populated_places.zip")
+# Natural Earth, Admin 0 countries at 1:10 million, only those of Africa, so that no country far outside the projection's zone is drawn in it
+# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+map_countries <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip", quiet = TRUE) |> dplyr::filter(CONTINENT == "Africa") |> to_km()
+# Natural Earth, populated places at 1:10 million. The towns named are those of the Democratic Republic of the Congo
+# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+map_towns <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_populated_places.zip", quiet = TRUE) |> dplyr::filter(ADM0_A3 == "COD") |>
+  sf::st_transform(lc_grid$crsCode) |> sf::st_filter(sf::st_as_sfc(backdrop_box)) |> to_km()
+# GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
+map_provinces <- to_km(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE))
+# Free Flowing Rivers, HydroSHEDS, WWF, the reaches with a mean discharge of 100 m³/s or more, saved by pressure-sources
+# https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers
+map_rivers <- to_km(sf::st_read("02.inputs/hydrosheds/raw/rivers.geojson", quiet = TRUE))
+# HydroLAKES version 1.0, the lakes of 10 km² or more, saved by pressure-sources
+# https://gee-community-catalog.org/projects/hydrolakes/
+map_lakes <- to_km(sf::st_read("02.inputs/hydrolakes/raw/lakes.geojson", quiet = TRUE))
+map_lakes$label <- ifelse(nzchar(map_lakes$Lake_name), paste("Lac", map_lakes$Lake_name), NA)
+# The province's outline and box, which set the frame of every map
+province_line <- to_km(mai_ndombe)
+province_box <- sf::st_bbox(province_line)
+# Each frame ends 8 km east of the province and is centred on it from north to south, so the space to the west, outside the province, holds the key
+frame_at <- \(across, down) sf::st_bbox(c(xmin = province_box[["xmax"]] + 8 - unname(across), ymin = mean(province_box[c("ymin", "ymax")]) - unname(down) / 2,
+  xmax = province_box[["xmax"]] + 8, ymax = mean(province_box[c("ymin", "ymax")]) + unname(down) / 2), crs = map_crs)
+# Every map is printed at 1:5,000,000 in a slot of 6.25 by 3.85 inches
+map_scale <- 5e6
+slot <- c(width = 6.25, height = 3.85)
+# The frame of a saved map, in inches across and down, is the black line at least 60 per cent as long as the image
+frame_inches <- function(file) {
+  img <- png::readPNG(file)
+  dark <- img[, , 1] < 0.2 & img[, , 2] < 0.2 & img[, , 3] < 0.2
+  cols <- which(colMeans(dark) > 0.6)
+  rows <- which(rowMeans(dark) > 0.6)
+  c(across = (max(cols) - min(cols) + 1) / 300, down = (max(rows) - min(rows) + 1) / 300)
+}
+```
+
+```{r}
+#| label: fig-study-area
+#| fig-cap: "Mai Ndombe province, in the west of the Democratic Republic of the Congo, at 1:5,000,000. Each 5 km cell shows the share of its area inside the province that was forest in 2016. Red line, Mai Ndombe province; dotted lines, its territories; dashed lines, provinces; solid lines, countries. Turquoise marks rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. The inset places the province, in red, in the Democratic Republic of the Congo."
+#| echo: true
+#| fig-width: 6.25
+#| fig-height: 3.85
+#| out-width: "6.25in"
+# The share of each 5 km cell's area inside the province that was forest in 2016, from cell-counts, with cell centres put back on the 5 km grid
+forest_cells <- readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE) |>
+  dplyr::mutate(x = round((x - 2500) / 5000) * 5000 + 2500, y = round((y - 2500) / 5000) * 5000 + 2500)
+forest_raster <- terra::rast(data.frame(x = forest_cells$x / 1000, y = forest_cells$y / 1000, forest = 100 * forest_cells$forest_p1 / forest_cells$total),
+  type = "xyz", crs = map_crs$wkt)
+forest_scale <- tmap::tm_scale_intervals(breaks = c(0, 1e-9, 25, 50, 75, 100), values = c("#f3eddc", "#c7e9c0", "#74c476", "#31a354", "#006d2c"),
+  labels = c("None", "Up to 25", "25 to 50", "50 to 75", "Over 75"))
+# GADM version 4.1, level 2 boundaries, the territories and town of Mai Ndombe, read by study-area
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip
+map_territories <- to_km(dplyr::filter(level2, NAME_1 == "Mai-Ndombe"))
+cod <- dplyr::filter(map_countries, ADM0_A3 == "COD")
+area_map <- function(frame) {
+  locator <- tmap::tm_shape(map_countries, bbox = sf::st_bbox(sf::st_buffer(sf::st_as_sfc(sf::st_bbox(cod)), 100))) + tmap::tm_polygons(fill = "grey95", col = "grey60", lwd = 0.3) +
+    tmap::tm_shape(cod) + tmap::tm_polygons(fill = "grey80", col = "grey30", lwd = 0.4) +
+    tmap::tm_shape(province_line) + tmap::tm_polygons(fill = "red", col = "red", lwd = 0.3) +
+    tmap::tm_shape(sf::st_as_sfc(frame)) + tmap::tm_borders(col = "black", lwd = 0.7)
+  # Towns closer than 15 km to the frame and lake names closer than 40 km are left out, as in fig-forest-loss
+  inside <- purrr::map(c(towns = -15, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
+  tmap::tm_shape(map_relief, bbox = frame) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
+    tmap::tm_shape(forest_raster) + tmap::tm_raster(col = "forest", col.scale = forest_scale, col.legend = tmap::tm_legend(title = "Forest in 2016 (%)", group_id = "key")) +
+    tmap::tm_shape(map_lakes) + tmap::tm_polygons(fill = "turquoise", col = "turquoise4", lwd = 0.3) +
+    tmap::tm_shape(map_rivers) + tmap::tm_lines(col = "turquoise3", lwd = 0.7) +
+    # Territory lines are white and lake names sit on a pale box, so both read over the dark green of dense forest
+    tmap::tm_shape(map_territories) + tmap::tm_borders(col = "white", lwd = 0.8, lty = "dotted") +
+    tmap::tm_shape(map_provinces) + tmap::tm_borders(col = "grey35", lwd = 0.4, lty = "dashed") +
+    tmap::tm_shape(map_countries) + tmap::tm_borders(col = "grey20", lwd = 0.9) +
+    tmap::tm_shape(province_line) + tmap::tm_borders(col = "red", lwd = 1.5) +
+    tmap::tm_shape(sf::st_filter(dplyr::filter(map_lakes, !is.na(label)), inside$lakes)) + tmap::tm_labels("label", size = 0.5, col = "turquoise4", fontface = "italic", ymod = -1.6,
+      bgcol = "white", bgcol_alpha = 0.6) +
+    tmap::tm_shape(sf::st_filter(map_towns, inside$towns)) + tmap::tm_dots(size = 0.08, fill = "black") +
+    tmap::tm_labels("NAME", size = 0.5, col = "grey5", bgcol = "white", bgcol_alpha = 0.6, xmod = 0.4, options = tmap::opt_tm_labels(just = "left", point.label = FALSE, remove_overlap = TRUE)) +
+    tmap::tm_grid(lines = TRUE, lwd = 0.2, labels.size = 0.5) +
+    tmap::tm_scalebar(breaks = c(0, 50), text.size = 0.45, allow_clipping = TRUE, group_id = "key") +
+    tmap::tm_credits(paste0("1:", format(map_scale, big.mark = ",", scientific = FALSE), "\nGrid in km\n", lc_grid$crsCode), size = 0.45, col = "grey20", group_id = "key") +
+    tmap::tm_inset(locator, height = 4, width = 4, group_id = "key") +
+    tmap::tm_components("key", position = tmap::tm_pos_in("left", "top"), stack = "vertical", frame_combine = TRUE, bg.color = "white") +
+    tmap::tm_compass(type = "4star", size = 1.5, color.dark = "gray60", text.color = "gray60", position = tmap::tm_pos_in("right", "top")) +
+    tmap::tm_layout(frame = TRUE, asp = 0, inner.margins = 0, outer.margins = c(0.06, 0.05, 0.005, 0.01), legend.text.size = 0.45, legend.title.size = 0.55, component.autoscale = FALSE)
+}
+# The map is saved at its print size and its frame set again until the printed scale agrees with 1:5,000,000 within one per cent, as in fig-forest-loss
+study_file <- file.path(tempdir(), "study-area.png")
+frame <- frame_at(diff(province_box[c("xmin", "xmax")]) + 180, diff(province_box[c("ymin", "ymax")]) + 50)
+for (i in 1:4) {
+  tmap::tmap_save(area_map(frame), study_file, width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
+  size <- frame_inches(study_file)
+  measured <- 1000 * c(across = frame[["xmax"]] - frame[["xmin"]], down = frame[["ymax"]] - frame[["ymin"]]) / (size * 0.0254)
+  if (all(abs(measured / map_scale - 1) < 0.01)) break
+  frame <- frame_at(size[["across"]] * 0.0254 * map_scale / 1000, size[["down"]] * 0.0254 * map_scale / 1000)
+}
+stopifnot(all(abs(measured / map_scale - 1) < 0.01), frame[["xmin"]] <= province_box[["xmin"]] - 100, frame[["ymin"]] <= province_box[["ymin"]],
+  frame[["ymax"]] >= province_box[["ymax"]])
+cowplot::ggdraw() + cowplot::draw_image(study_file) + ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+```
 
 ```{r}
 #| label: coarse-grid
@@ -1576,52 +1700,6 @@ From 2016 to 2026, forest in Mai Ndombe fell from `r prettyNum(round(forest_chan
 Each of the three products recorded less loss inside the same forest (@tbl-reference-change). Tropical Moist Forest recorded `r ref_km2("p1", "tmf")` km² from 2016 to 2021, Esri and Impact Observatory `r ref_km2("p1", "io")` km² from 2017 to 2021, and Dynamic World `r ref_km2("p1", "dw")` km². At least two products agreed on `r ref_km2("p1", "agree2")` km², the loss the risk model was fitted to, and all three agreed on `r ref_km2("p1", "agree3")` km². From 2021 to 2026, at least two agreed on `r ref_km2("p2", "agree2")` km² and all three on `r ref_km2("p2", "agree3")` km².
 
 ```{r}
-#| label: map-backdrop
-#| echo: true
-#| output: false
-# Background layers for the maps, drawn as in the map templates at https://github.com/seamusrobertmurphy/map-templates, over Mai Ndombe with
-# 300 km around it, which holds a frame at 1:5,000,000
-backdrop_box <- sf::st_bbox(sf::st_buffer(sf::st_transform(mai_ndombe, lc_grid$crsCode), 300000))
-# Maps are drawn in the land cover map's projection with the kilometre as its unit, as the maps of the beetle study did, so the grid is labelled in km
-map_crs <- sf::st_crs(sub("+units=m ", "+units=km ", sf::st_crs(lc_grid$crsCode)$proj4string, fixed = TRUE))
-to_km <- function(x) {
-  if (!inherits(x, "SpatRaster")) return(sf::st_transform(x, map_crs))
-  terra::ext(x) <- as.vector(terra::ext(x)) / 1000
-  terra::crs(x) <- map_crs$wkt
-  x
-}
-# NASA SRTM Digital Elevation 30m, read at 500 m for the relief shading
-# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003, https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1_NC.003
-if (!file.exists("02.inputs/srtm/raw/srtm_500m.tif")) fetch(ee$Image("USGS/SRTMGL1_003")$getDownloadURL(list(region = ee$Geometry$Rectangle(as.numeric(backdrop_box), lc_grid$crsCode, FALSE),
-  crs = lc_grid$crsCode, crs_transform = c(500, 0, floor(backdrop_box[["xmin"]] / 500) * 500, 0, -500, ceiling(backdrop_box[["ymax"]] / 500) * 500), format = "GEO_TIFF")),
-  "02.inputs/srtm/raw/srtm_500m.tif")
-# Relief lit from the north-west at 45 degrees, with heights tripled so that the low relief of the basin shows
-map_dem <- terra::rast("02.inputs/srtm/raw/srtm_500m.tif") * 3
-map_relief <- to_km(terra::shade(terra::terrain(map_dem, "slope", unit = "radians"), terra::terrain(map_dem, "aspect", unit = "radians"), angle = 45, direction = 315))
-# Natural Earth, Admin 0 countries and populated places at 1:10 million
-# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
-fetch("https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip", "02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip")
-fetch("https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places.zip", "02.inputs/naturalearth/raw/ne_10m_populated_places.zip")
-# Natural Earth, Admin 0 countries at 1:10 million, only those of Africa, so that no country far outside the projection's zone is drawn in it
-# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
-map_countries <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip", quiet = TRUE) |> dplyr::filter(CONTINENT == "Africa") |> to_km()
-# Natural Earth, populated places at 1:10 million. The towns named are those of the Democratic Republic of the Congo
-# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
-map_towns <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_populated_places.zip", quiet = TRUE) |> dplyr::filter(ADM0_A3 == "COD") |>
-  sf::st_transform(lc_grid$crsCode) |> sf::st_filter(sf::st_as_sfc(backdrop_box)) |> to_km()
-# GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
-# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
-map_provinces <- to_km(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE))
-# Free Flowing Rivers, HydroSHEDS, WWF, the reaches with a mean discharge of 100 m³/s or more, saved by pressure-sources
-# https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers
-map_rivers <- to_km(sf::st_read("02.inputs/hydrosheds/raw/rivers.geojson", quiet = TRUE))
-# HydroLAKES version 1.0, the lakes of 10 km² or more, saved by pressure-sources
-# https://gee-community-catalog.org/projects/hydrolakes/
-map_lakes <- to_km(sf::st_read("02.inputs/hydrolakes/raw/lakes.geojson", quiet = TRUE))
-map_lakes$label <- ifelse(nzchar(map_lakes$Lake_name), paste("Lac", map_lakes$Lake_name), NA)
-```
-
-```{r}
 #| label: fig-forest-loss
 #| fig-cap: "Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period."
 #| echo: true
@@ -1637,11 +1715,6 @@ loss_raster <- \(k) terra::rast(data.frame(x = loss_cells$x / 1000, y = loss_cel
   type = "xyz", crs = map_crs$wkt)
 loss_scale <- tmap::tm_scale_intervals(breaks = c(0, 1e-9, 0.1, 1, 5, 10, 100), values = c("#d9f0d3", grDevices::hcl.colors(5, "YlOrBr", rev = TRUE)),
   labels = c("None", "Up to 0.1", "0.1 to 1", "1 to 5", "5 to 10", "Over 10"))
-province_line <- to_km(mai_ndombe)
-province_box <- sf::st_bbox(province_line)
-# Each frame ends 8 km east of the province and is centred on it from north to south, so the space to the west, outside the province, holds the key
-frame_at <- \(across, down) sf::st_bbox(c(xmin = province_box[["xmax"]] + 8 - unname(across), ymin = mean(province_box[c("ymin", "ymax")]) - unname(down) / 2,
-  xmax = province_box[["xmax"]] + 8, ymax = mean(province_box[c("ymin", "ymax")]) + unname(down) / 2), crs = map_crs)
 loss_map <- function(k, title, frame, key) {
   cod <- dplyr::filter(map_countries, ADM0_A3 == "COD")
   locator <- tmap::tm_shape(map_countries, bbox = sf::st_bbox(sf::st_buffer(sf::st_as_sfc(sf::st_bbox(cod)), 100))) + tmap::tm_polygons(fill = "grey95", col = "grey60", lwd = 0.3) +
@@ -1673,16 +1746,7 @@ loss_map <- function(k, title, frame, key) {
 }
 # Each map fills its slot and is saved at its print size, its frame measured from the saved image, and the frame set again to that size at 1:5,000,000,
 # until the scale across and down agrees with 1:5,000,000 within one per cent in both maps. The frame is the black line at least 60 per cent as long as the image
-map_scale <- 5e6
-slot <- c(width = 6.25, height = 3.85)
 panel_files <- file.path(tempdir(), c("forest-loss-p1.png", "forest-loss-p2.png"))
-frame_inches <- function(file) {
-  img <- png::readPNG(file)
-  dark <- img[, , 1] < 0.2 & img[, , 2] < 0.2 & img[, , 3] < 0.2
-  cols <- which(colMeans(dark) > 0.6)
-  rows <- which(rowMeans(dark) > 0.6)
-  c(across = (max(cols) - min(cols) + 1) / 300, down = (max(rows) - min(rows) + 1) / 300)
-}
 frame <- frame_at(diff(province_box[c("xmin", "xmax")]) + 180, diff(province_box[c("ymin", "ymax")]) + 50)
 for (i in 1:4) {
   for (j in 1:2) tmap::tmap_save(loss_map(c("p1", "p2")[j], c("2016 to 2021", "2021 to 2026")[j], frame, j == 1), panel_files[j],

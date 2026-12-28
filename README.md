@@ -44,6 +44,10 @@ Placeholder. The abstract is drafted from the results.
 </tbody>
 </table>
 
+![Fig. 1](03.outputs/PNG/fig-study-area.png)
+
+*Fig. 1 Mai Ndombe province, in the west of the Democratic Republic of the Congo, at 1:5,000,000. Each 5 km cell shows the share of its area inside the province that was forest in 2016. Red line, Mai Ndombe province; dotted lines, its territories; dashed lines, provinces; solid lines, countries. Turquoise marks rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. The inset places the province, in red, in the Democratic Republic of the Congo.*
+
 *Table 3 Possible drivers of forest loss considered for the risk model of Mai Ndombe, each measured for every 5 km grid cell. The Pub.# column gave the number of the 89 publications in the literature review that used each driver. The Verra column marked the four drivers of the standard set, named in Verra’s methods for risk maps. Of any two drivers with an absolute Pearson correlation, r, of 0.6 or more across the cells of 2016, the one more publications used was kept. CIESIN, Center for Integrated Earth System Information; FAO, Food and Agriculture Organization of the United Nations; LANCE FIRMS, Land Atmosphere Near real-time Capability for EOS Fire Information for Resource Management System.*
 
 <table>
@@ -99,6 +103,6 @@ Placeholder. The abstract is drafted from the results.
 </tbody>
 </table>
 
-![Fig. 1](03.outputs/PNG/fig-forest-loss.png)
+![Fig. 2](03.outputs/PNG/fig-forest-loss.png)
 
-*Fig. 1 Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period.*
+*Fig. 2 Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period.*
