@@ -28,7 +28,9 @@ format:
     number-sections: true
     embed-resources: true
     code-fold: false
-    code-tools: true
+    code-tools:
+      source: true
+      toggle: false
     code-link: true
     theme:
       - ../04.references/style.scss
@@ -37,14 +39,15 @@ format:
     number-sections: true
     geometry: margin=2.5cm
     fontsize: 11pt
-    filters:
-      - _tools/pdf-no-code.lua
     include-in-header:
       text: |
         \IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Aptos.ttf}{\newfontfamily\aptos{Aptos}[Path={/Applications/Microsoft Word.app/Contents/Resources/DFonts/}, Extension=.ttf, UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-Bold-Italic]\setkomafont{disposition}{\aptos\bfseries}}{}
         \usepackage{fvextra}
         \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
         \AtBeginDocument{\ifdefined\normalem\normalem\fi\ifdefined\captionsetup\captionsetup{labelsep=space}\fi}
+
+filters:
+  - _tools/no-code.lua
 
 crossref:
   fig-title: "Fig."
@@ -114,19 +117,9 @@ fmt_tbl <- function(df, right = NULL, md = NULL) {
   }
   ft
 }
-th <- ggplot2::theme_bw(base_size = 8) + ggplot2::theme(panel.grid.minor = ggplot2::element_blank())
 num <- \(x, d = 1) gsub("-(?=[0-9])", "−", sprintf(paste0("%.", d, "f"), round(x, d) + 0), perl = TRUE)
 # A count under ten is written as a word in the prose
 in_words <- \(n) if (n >= 1 && n < 10) c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[n] else prettyNum(n, big.mark = ",")
-pm <- function(x, s, digits) dplyr::case_when(is.na(x) ~ "", is.na(s) ~ formatC(x, format = "f", digits = digits),
-  .default = paste0(formatC(x, format = "f", digits = digits), " ± ", formatC(s, format = "f", digits = digits)))
-ci95 <- function(x) if (stats::sd(x) > 0) stats::t.test(x)$conf.int else c(mean(x), mean(x))
-fmt_p <- \(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format = "f", digits = 3))
-fmt_t <- function(fit, term) {
-  s <- summary(fit)$coefficients[term, ]
-  paste0("[t(", stats::df.residual(fit), ") = ", formatC(s[[3]], format = "f", digits = 3), ", p ", fmt_p(s[[4]]), "]")
-}
-fmt_paired <- \(tt) paste0("[t(", tt$parameter, ") = ", formatC(tt$statistic, format = "f", digits = 3), ", p ", fmt_p(tt$p.value), "]")
 ```
 
 # Abstract {.unnumbered}
@@ -182,16 +175,15 @@ Forest loss in Mai Ndombe province was mapped at 10 m from 2016 to 2026 and mode
 fetch("https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip", "02.inputs/gadm/raw/gadm41_COD_1.json.zip")
 mai_ndombe <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE) |> dplyr::filter(NAME_1 == "Mai-Ndombe")
 # Placeholder for the whole Democratic Republic of the Congo as the study area, kept for later work. Run in place of the line above, the line below reads
-# the country as one area. The chunks pressure-sources, fig-study-area, coarse-grid and roads-merged still pick out Mai Ndombe on their own
+# the country as one area. The chunks pressure-sources, fig-study-area and coarse-grid still pick out Mai Ndombe on their own
 # mai_ndombe <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE) |> dplyr::summarise(NAME_1 = "Democratic Republic of the Congo")
-# Areas of the country and of Mai Ndombe, and the count of provinces, territories and cities
+# Areas of the country and of Mai Ndombe, and the level 2 boundaries of its territories and towns
 # GADM version 4.1, level 2 boundaries, https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip
 fetch("https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip", "02.inputs/gadm/raw/gadm41_COD_2.json.zip")
 level2 <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_2.json.zip", quiet = TRUE)
 # Areas are measured in the Africa Albers equal-area projection, because sf measures longitude and latitude on a sphere, which put Mai Ndombe 0.4 per cent high
 area_km2 <- c(country = sum(as.numeric(sf::st_area(sf::st_transform(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE), "ESRI:102022")))),
   mai_ndombe = as.numeric(sf::st_area(sf::st_transform(mai_ndombe, "ESRI:102022")))) / 1e6
-units_n <- c(provinces = dplyr::n_distinct(level2$NAME_1), territories = sum(level2$TYPE_2 == "Territoire"), cities = sum(level2$TYPE_2 == "Ville"))
 ```
 
 Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.mark = ",")` km² in the west of the Democratic Republic of the Congo (@fig-study-area), in `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Territoire"))` territories and `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Ville"))` towns [@gadm2022gadm]. The study treated 2016 to 2021 as the calibration period of VT0007, over which a risk map was fitted. The years 2021 to 2026 formed its confirmation period, over which the map was tested [@verra2024vt0007].
@@ -211,7 +203,6 @@ samples <- arrow::read_parquet("02.inputs/glance/raw/bu_glance_training_dataV1.p
   sf::st_as_sf(coords = c("Lon", "Lat"), crs = 4326) |>
   sf::st_filter(mai_ndombe) |>
   dplyr::mutate(class = c("Water", "Snow", "Developed", "Barren", "Trees", "Shrub", "Herbaceous")[Glance_Class_ID_level1])
-readr::write_excel_csv(sf::st_drop_geometry(dplyr::count(samples, Start_Year, End_Year, class)), "03.outputs/TBL/glance-samples-by-year.csv")
 ```
 
 Training data came from version 1 of the GLanCE training dataset, whose units each carried one of seven broad land cover classes for a span of years [@stanimirova2023global]. The `r nrow(samples)` units inside Mai Ndombe were kept. Of these, `r sum(samples$Start_Year <= 2018 & samples$End_Year >= 2018)` were labelled for 2018, so the maps of 2016, 2021 and 2026 assumed that each unit had kept its class in those years.
@@ -381,25 +372,6 @@ readr::write_excel_csv(forest_change, "03.outputs/TBL/tbl-forest-change.csv")
 fmt_tbl(dplyr::mutate(forest_change, `Forest (km²)` = prettyNum(round(`Forest (km²)`), big.mark = ","), `Share of province (%)` = sprintf("%.1f", `Share of province (%)`)), right = c("Forest (km²)", "Share of province (%)"))
 ```
 
-```{r}
-#| label: map-checks
-#| echo: true
-#| output: false
-# Speckle in the 2021 map, the non-forest inside patches smaller than 0.5 ha, the smallest forest area of the national definition, because an isolated
-# speck of non-forest pulls the edge distance of the forest around it to near zero. It runs as an Earth Engine task and is mapped at 1 km
-check_assets <- c(speckle = "projects/manuscripts-december/assets/deforisk-congo/speckle_1km")
-if (!check_assets[["speckle"]] %in% listed_here) {
-  nonforest_2021 <- forest_2021$Not()$selfMask()
-  speck <- nonforest_2021$connectedPixelCount(maxSize = 60L, eightConnected = TRUE)$lt(50L)$unmask(0)$multiply(100)
-  ee$batch$Export$image$toAsset(image = speck$reduceResolution(ee$Reducer$mean(), maxPixels = 10000L)$reproject(crs = lc_grid$crsCode, scale = 1000)$clip(region)$toFloat(),
-    description = "speckle_1km", assetId = check_assets[["speckle"]], region = region$bounds(), crs = lc_grid$crsCode, scale = 1000, maxPixels = 1e9)$start()
-}
-finished <- purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")
-if (!file.exists("03.outputs/TIF/speckle_1km.tif") && check_assets[["speckle"]] %in% finished) {
-  fetch(ee$Image(check_assets[["speckle"]])$getDownloadURL(list(region = region$bounds(), crs = lc_grid$crsCode, scale = 1000, format = "GEO_TIFF")), "03.outputs/TIF/speckle_1km.tif")
-}
-```
-
 ## Forest loss
 
 Forest loss was labelled from three products that mapped trees every year, independently of the maps of this study. They were Dynamic World [@brown2022dynamic], the Esri and Impact Observatory maps [@karra2021global] and Tropical Moist Forest [@vancutsem2021long]. Dynamic World's class for a year was the most common class over that year's scenes. In Tropical Moist Forest, undisturbed, degraded and regrowing forest counted as trees.
@@ -462,42 +434,6 @@ readr::write_excel_csv(reference_table, "03.outputs/TBL/tbl-reference-change.csv
 fmt_tbl(dplyr::mutate(reference_table, dplyr::across(-Source, \(x) prettyNum(round(x), big.mark = ","))), right = c("First period", "Second period"))
 ```
 
-```{r}
-#| label: forest-samples
-#| echo: true
-#| output: false
-# Two samples of 10 m forest pixels, drawn in Earth Engine with the seed 2026, each carrying its clearing label and its distance to non-forest.
-# A pixel counts as cleared where at least two of the three products agree, as Seamus set on 29 November 2026. The fit sample takes 5,000 pixels cleared
-# between 2016 and 2021 and 5,000 kept, all forest in 2016. The test sample takes 5,000 pixels cleared between 2021 and 2026 and 30,000 kept, all forest in 2021,
-# because agreed clearing touched so little forest that a random sample would hold too few cleared pixels
-edge <- purrr::map(c(`2016` = 2016L, `2021` = 2021L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y)))
-sample_assets <- c(fit = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_fit_agreed", test = "projects/manuscripts-december/assets/deforisk-congo/forest_sample_test_agreed")
-if (!sample_assets[["fit"]] %in% listed_here) {
-  fit_image <- agreement$p1$gte(2L)$rename("cleared")$addBands(edge[["2016"]]$rename("edge_m"))$updateMask(trees[["2016"]])
-  ee$batch$Export$table$toAsset(collection = fit_image$stratifiedSample(numPoints = 5000L, classBand = "cleared", region = region, scale = 10, seed = 2026L, geometries = TRUE, tileScale = 4L), description = "forest_sample_fit_agreed", assetId = sample_assets[["fit"]])$start()
-}
-# The 2021 to 2026 agreement is saved as a 10 m image first, because sampling it straight from the products ran out of memory twice in Earth Engine
-agreement_asset <- "projects/manuscripts-december/assets/deforisk-congo/agreement_2021_2026"
-grid_10m <- c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY)
-if (!agreement_asset %in% listed_here) ee$batch$Export$image$toAsset(image = agreement$p2$toByte(), description = "agreement_2021_2026", assetId = agreement_asset,
-  region = region$bounds(), crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e11)$start()
-agreement_saved <- agreement_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")
-if (!sample_assets[["test"]] %in% listed_here && agreement_saved) {
-  test_image <- ee$Image(agreement_asset)$gte(2L)$rename("cleared")$addBands(edge[["2021"]]$rename("edge_m"))$updateMask(forest_2021)
-  ee$batch$Export$table$toAsset(collection = test_image$stratifiedSample(numPoints = 0L, classBand = "cleared", region = region, scale = 10, seed = 2026L, classValues = list(0L, 1L), classPoints = list(30000L, 5000L), geometries = TRUE, tileScale = 16L), description = "forest_sample_test_agreed", assetId = sample_assets[["test"]])$start()
-}
-# Each finished sample is read once into a CSV of coordinates in the map projection, the cleared flag and the edge distance
-for (k in names(sample_assets)) {
-  file <- sprintf("03.outputs/TBL/forest-sample-%s.csv", k)
-  if (!file.exists(file) && sample_assets[[k]] %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
-    fetch(ee$FeatureCollection(sample_assets[[k]])$getDownloadURL("geojson"), sub("csv$", "geojson", file))
-    points <- sf::st_transform(sf::st_read(sub("csv$", "geojson", file), quiet = TRUE), lc_grid$crsCode)
-    readr::write_excel_csv(dplyr::bind_cols(tibble::as_tibble(sf::st_coordinates(points)), sf::st_drop_geometry(points)[, c("cleared", "edge_m")]), file)
-    file.remove(sub("csv$", "geojson", file))
-  }
-}
-```
-
 ## Grid cells
 
 ```{r}
@@ -506,13 +442,16 @@ for (k in names(sample_assets)) {
 #| output: false
 # Cleared and total 10 m pixels in each 5 km cell, as Jaffé et al. (2021) counted cleared and total 30 m pixels in the 5 km cells of their Altamira region.
 # Cells are 5 km squares of the land cover map's projection, so every 10 m pixel falls inside one cell, and total counts every pixel inside the province.
-# A pixel counts as cleared where at least two of the three products agree, inside the forest at the start of the period, as in forest-samples.
-# The 2016 to 2021 agreement is saved as a 10 m image first, as the 2021 to 2026 agreement was in forest-samples
-agreement_assets <- c(p1 = "projects/manuscripts-december/assets/deforisk-congo/agreement_2016_2021", p2 = agreement_asset)
-if (!agreement_assets[["p1"]] %in% listed_here) ee$batch$Export$image$toAsset(image = agreement$p1$toByte(), description = "agreement_2016_2021",
-  assetId = agreement_assets[["p1"]], region = region$bounds(), crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e11)$start()
+# A pixel counts as cleared where at least two of the three products agree, inside the forest at the start of the period, as Seamus set on 29 November 2026.
+# Each period's agreement is saved as a 10 m image on the grid of the land cover maps first, because sampling the 2021 to 2026 agreement straight from
+# the products ran out of memory twice in Earth Engine
+grid_10m <- c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY)
+agreement_assets <- c(p1 = "projects/manuscripts-december/assets/deforisk-congo/agreement_2016_2021", p2 = "projects/manuscripts-december/assets/deforisk-congo/agreement_2021_2026")
+purrr::iwalk(agreement_assets, \(a, k) if (!a %in% listed_here) ee$batch$Export$image$toAsset(image = agreement[[k]]$toByte(), description = basename(a),
+  assetId = a, region = region$bounds(), crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e11)$start())
 # Each cell also carries two measures of the forest edge at the start of each period. edge_m sums the distance of every forest pixel from non-forest,
 # the distance VT0007 uses, and sides counts the sides a forest pixel shares with a non-forest pixel, the edge length behind Jaffé's edge density
+edge <- purrr::map(c(`2016` = 2016L, `2021` = 2021L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y)))
 sides_kernel <- ee$Kernel$fixed(3L, 3L, list(list(0L, 1L, 0L), list(1L, 0L, 1L), list(0L, 1L, 0L)))
 edge_sides <- purrr::map(start_forest, \(f) f$Not()$unmask(0L)$convolve(sides_kernel)$multiply(f))
 cells_asset <- "projects/manuscripts-december/assets/deforisk-congo/cells_5km"
@@ -914,9 +853,8 @@ for (k in c("p1", "p2")) {
 #| label: pressure-layers
 #| echo: true
 #| output: false
-# The 100 m grid nests ten by ten pixels of the 10 m land cover maps from the same origin, and a margin of 500 cells catches features just outside it
+# The 100 m grid nests ten by ten pixels of the 10 m land cover maps from the same origin
 grid100 <- terra::rast(xmin = lc_grid$affineTransform$translateX, xmax = lc_grid$affineTransform$translateX + 100 * ceiling(lc_grid$dimensions$width / 10), ymin = lc_grid$affineTransform$translateY - 100 * ceiling(lc_grid$dimensions$height / 10), ymax = lc_grid$affineTransform$translateY, resolution = 100, crs = lc_grid$crsCode)
-wide <- terra::extend(grid100, 500)
 cell_km2 <- prod(terra::res(grid100)) / 1e6
 # A layer is written to a -part.tif file and renamed when complete, so a stopped render builds it again
 save_rast <- function(x, file) {
@@ -924,7 +862,6 @@ save_rast <- function(x, file) {
   terra::writeRaster(x, sub("\\.tif$", "-part.tif", file), overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
   file.rename(sub("\\.tif$", "-part.tif", file), file)
 }
-# Layer names live in a side file that the rename leaves behind, so a multi-layer raster is named again wherever it is read
 # Population density in people per km², from counts summed onto the 100 m cells
 # Modelled gridded population estimates for the Kinshasa, Kongo-Central, Kwango, Kwilu, and Mai-Ndombe provinces in the Democratic Republic of the Congo, version 2.0, WorldPop
 # https://data.worldpop.org/repo/wopr/COD/population/v2.0/, https://doi.org/10.5258/SOTON/WP00669
@@ -932,35 +869,6 @@ if (!file.exists("03.outputs/TIF/population_2018.tif")) save_rast(terra::project
 # Bottom-up gridded population estimates for Maï-Ndombe Province in the Democratic Republic of Congo, version 4.4, WorldPop
 # https://data.worldpop.org/repo/wopr/COD/population/v4.4/Province/Mai_Ndombe/, https://doi.org/10.5258/SOTON/WP00867
 if (!file.exists("03.outputs/TIF/population_2024.tif")) save_rast(terra::project(terra::rast("/vsizip/02.inputs/worldpop/raw/COD_Mai_Ndombe_province_population_v4.4_gridded.zip/COD_Mai_Ndombe_province_population_v4.4_gridded/COD_Mai_Ndombe_province_population_v4_4_gridded.tif"), grid100, method = "sum") / cell_km2, "03.outputs/TIF/population_2024.tif")
-# Distance in metres to the nearest named settlement or camp
-# GRID3 COD - Settlement Names v9.0, Center for International Earth Science Information Network and GRID3
-# https://data.grid3.org/datasets/f4a459a34e43476a9a9671c4095bddd9/about, https://doi.org/10.7916/77t0-h465
-if (!file.exists("03.outputs/TIF/settlement_distance.tif")) save_rast(terra::crop(terra::distance(terra::rasterize(terra::project(terra::vect("02.inputs/grid3/raw/settlement_names_v9_0.gpkg"), lc_grid$crsCode), wide)), grid100), "03.outputs/TIF/settlement_distance.tif")
-# Distance in metres to the nearest forest road opened before 2021, the rule of the confirmation test, so one layer serves both periods
-# Congo Basin Forest Roads, January 2019 to December 2024, Slagter et al. (2024)
-# https://gee-community-catalog.org/projects/forest_roads/, https://doi.org/10.1016/j.rse.2024.114380
-if (!file.exists("03.outputs/TIF/forest_road_distance.tif")) {
-  forest_roads <- terra::vect("02.inputs/forestroads/raw/forest_roads_2019_2024.geojson")
-  save_rast(terra::crop(terra::distance(terra::rasterize(terra::project(forest_roads[forest_roads$Year < 2021, ], lc_grid$crsCode), wide, touches = TRUE)), grid100), "03.outputs/TIF/forest_road_distance.tif")
-}
-# Each territory's share of Kinshasa's charcoal, in per cent
-if (!file.exists("03.outputs/TIF/charcoal_share.tif")) save_rast(terra::rasterize(terra::project(terra::vect(territories), lc_grid$crsCode), grid100, field = "share"), "03.outputs/TIF/charcoal_share.tif")
-```
-
-```{r}
-#| label: demography-layers
-#| echo: true
-#| output: false
-# Rural demography at the three radii the demography review set, 1, 3 and 8 km, for fields near homes, wood collection and the farthest fields
-# Density is averaged over a circle of each radius on a 500 m grid and kept at 500 m, the grid it was computed on. A cell the population map leaves empty counts as no people,
-# and the 2024 map stops at the province boundary, so its circles see no people outside it
-for (year in c(2018, 2024)) for (km in c(1, 3, 8)) {
-  file <- sprintf("03.outputs/TIF/population_%d_k%d_500m.tif", year, km)
-  if (!file.exists(file)) {
-    density <- terra::aggregate(terra::subst(terra::rast(sprintf("03.outputs/TIF/population_%d.tif", year)), NA, 0), 5, mean)
-    save_rast(terra::focal(density, terra::focalMat(density, km * 1000, "circle"), sum, na.rm = TRUE), file)
-  }
-}
 ```
 
 ```{r}
@@ -1008,13 +916,13 @@ friction_on <- function(grid, walk_method) {
   min(60 / (max(terra::rast(speeds), na.rm = TRUE) * 1000), terra::project(terra::rast("02.inputs/map/raw/friction_walking_2019.tif"), grid, method = walk_method), na.rm = TRUE)
 }
 graph <- reticulate::import("skimage.graph")
-# A search from every settlement needs a faster route finder than MCP_Geometric. The grid becomes a network once, with each step to one of the eight neighbours
-# costing the mean friction of its two cells times the step's length, as MCP_Geometric counts it, and scipy's Dijkstra search then runs from each settlement
+# Travel time to the nearest settlement of a given size runs scipy's Dijkstra search on a network built once from the 1 km grid, with each step to one of
+# the eight neighbours costing the mean friction of its two cells times the step's length, as MCP_Geometric counts it
 reticulate::py_run_string("
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
-def cost_graph(costs, step, water=None, transfer=0.0):
+def cost_graph(costs, step):
     nr, nc = costs.shape
     idx = np.arange(nr * nc).reshape(nr, nc)
     flat = costs.ravel()
@@ -1024,18 +932,8 @@ def cost_graph(costs, step, water=None, transfer=0.0):
         b = idx[max(0, dr):nr + min(0, dr) or None, max(0, dc):nc + min(0, dc) or None].ravel()
         ok = np.isfinite(flat[a]) & np.isfinite(flat[b])
         rows.append(a[ok]); cols.append(b[ok])
-        w = (flat[a][ok] + flat[b][ok]) / 2.0 * step * (np.sqrt(2.0) if dr and dc else 1.0)
-        if water is not None:
-            w = w + transfer * (water.ravel()[a][ok] != water.ravel()[b][ok])
-        weights.append(w)
+        weights.append((flat[a][ok] + flat[b][ok]) / 2.0 * step * (np.sqrt(2.0) if dr and dc else 1.0))
     return coo_matrix((np.concatenate(weights), (np.concatenate(rows), np.concatenate(cols))), shape=(nr * nc, nr * nc)).tocsr()
-def gravity_sum(network, shape, starts, people, cap_minutes, pop_exp, time_exp, floor_hours):
-    total = np.zeros(shape[0] * shape[1])
-    for cells, p in zip(starts, people):
-        minutes = dijkstra(network, indices=[int(r) * shape[1] + int(c) for r, c in cells], limit=cap_minutes, min_only=True)
-        reach = minutes <= cap_minutes
-        total[reach] += p ** pop_exp * np.maximum(minutes[reach] / 60.0, floor_hours) ** time_exp
-    return total.reshape(shape)
 def nearest_cost(network, shape, cells):
     cost = dijkstra(network, indices=[int(r) * shape[1] + int(c) for r, c in cells], min_only=True)
     cost[~np.isfinite(cost)] = np.nan
@@ -1059,87 +957,10 @@ if (!file.exists("03.outputs/TIF/travel_time_kinshasa.tif")) {
 ```
 
 ```{r}
-#| label: roads-merged
-#| echo: true
-#| output: false
-# The four road sources in one layer over the map box, each road keeping its source, class, opening year and the speed the travel time layers gave it
-# The sources overlap, so one road can appear up to four times, as it does in the friction surface, where each cell takes the fastest
-if (!file.exists("03.outputs/GPKG/roads_merged.gpkg")) {
-  box <- sf::st_as_text(sf::st_as_sfc(sf::st_bbox(c(xmin = reach[1], ymin = reach[2], xmax = reach[3], ymax = reach[4]), crs = sf::st_crs(4326))))
-  lines_in_box <- \(f) {
-    x <- sf::st_read(f, wkt_filter = box, quiet = TRUE)
-    x <- sf::st_sf(sf::st_drop_geometry(x), geometry = sf::st_geometry(x))
-    x[sf::st_is(x, c("LINESTRING", "MULTILINESTRING")), ]
-  }
-  # GRID3 COD - Roads v1.0, Center for International Earth Science Information Network and GRID3
-  # https://data.grid3.org/datasets/b489c28df02247e3b227dc1adee1dad4/about, https://doi.org/10.7916/00gb-e164
-  grid3_file <- "02.inputs/grid3/raw/roads_v1_0.gpkg"
-  track <- sf::st_read(grid3_file, query = sprintf("SELECT class, speed_estimate FROM \"%s\"", sf::st_layers(grid3_file)$name[1]), quiet = TRUE) |>
-    dplyr::filter(class == "track") |>
-    dplyr::pull(speed_estimate) |>
-    as.numeric() |>
-    stats::median(na.rm = TRUE)
-  merged <- rbind(
-    dplyr::transmute(lines_in_box(grid3_file), source = "GRID3", class, year = NA_integer_, speed_kmh = as.numeric(speed_estimate)),
-    # Congo Basin Forest Roads, January 2019 to December 2024, Slagter et al. (2024); the travel time layers use those opened before 2021
-    # https://gee-community-catalog.org/projects/forest_roads/, https://doi.org/10.1016/j.rse.2024.114380
-    dplyr::transmute(lines_in_box("02.inputs/forestroads/raw/forest_roads_2019_2024.geojson"), source = "Congo Basin Forest Roads", class = "forest road", year = as.integer(Year), speed_kmh = track),
-    # GRIP4 Global Roads Inventory Project, Africa, Meijer et al. (2018)
-    # https://gee-community-catalog.org/projects/grip/, https://doi.org/10.1088/1748-9326/aabd42
-    dplyr::transmute(lines_in_box("02.inputs/grip4/raw/grip4_africa.geojson"), source = "GRIP4", class = paste("road type", GP_RTP), year = NA_integer_, speed_kmh = track),
-    # Bing Maps mined roads, Middle Africa, release of 28 April 2025, Microsoft
-    # https://github.com/microsoft/RoadDetections, https://usaminedroads.z19.web.core.windows.net/drops/2025.04.28/Middle_Africa.zip
-    dplyr::transmute(lines_in_box("02.inputs/msroads/raw/msroads_cod.gpkg"), source = "Microsoft", class = "mined road", year = NA_integer_, speed_kmh = track))
-  # Length of each source over the map box and inside Mai Ndombe, in km along the ellipsoid
-  # GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
-  # https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
-  province <- dplyr::filter(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE), NAME_1 == "Mai-Ndombe")
-  merged$km <- as.numeric(sf::st_length(merged)) / 1000
-  inside <- sf::st_intersection(merged, sf::st_geometry(province))
-  dplyr::full_join(sf::st_drop_geometry(merged) |> dplyr::summarise(Roads = dplyr::n(), `km in map box` = sum(km), .by = source),
-    sf::st_drop_geometry(inside) |> dplyr::mutate(km = as.numeric(sf::st_length(inside)) / 1000) |> dplyr::summarise(`km in Mai Ndombe` = sum(km), .by = source), by = "source") |>
-    dplyr::rename(Source = source) |>
-    readr::write_excel_csv("03.outputs/TBL/roads-by-source.csv")
-  dir.create("03.outputs/GPKG", showWarnings = FALSE)
-  sf::st_write(merged, "03.outputs/GPKG/roads_merged-part.gpkg", layer = "roads", quiet = TRUE, delete_dsn = TRUE)
-  file.rename("03.outputs/GPKG/roads_merged-part.gpkg", "03.outputs/GPKG/roads_merged.gpkg")
-}
-```
-
-```{r}
-#| label: roads-asset
-#| echo: true
-#| output: false
-# The merged roads are also kept as an Earth Engine asset, so they can be read from any machine
-# One export request carries at most 10 MB, and Earth Engine doubles the size of the GeoJSON it is sent, so the roads go up in parts of about 4 MB of GeoJSON, and a later render joins the parts into one asset once every part has finished
-roads_dir <- "projects/manuscripts-december/assets/deforisk-congo"
-parts_dir <- paste0(roads_dir, "/roads_merged_parts")
-listed <- \(dir) c(purrr::map_chr(ee$data$listAssets(list(parent = dir))$assets, "name"), purrr::map_chr(purrr::keep(ee$data$getTaskList(), \(t) t$state %in% c("READY", "RUNNING")), \(t) paste0(dir, "/", t$description)))
-if (!paste0(roads_dir, "/roads_merged") %in% listed(roads_dir)) {
-  if (!parts_dir %in% listed(roads_dir)) ee$data$createAsset(list(type = "FOLDER"), parts_dir)
-  roads <- sf::st_cast(dplyr::select(sf::st_read("03.outputs/GPKG/roads_merged.gpkg", quiet = TRUE), source, class, year, speed_kmh), "MULTILINESTRING")
-  # About 22 bytes for each vertex at five decimals, about 1 m, and 120 for each road's fields
-  roads$part <- floor(cumsum(22 * tabulate(sf::st_coordinates(roads)[, "L2"], nrow(roads)) + 120) / 3.8e6) + 1
-  parts <- sprintf("%s/part_%02d", parts_dir, seq_len(max(roads$part)))
-  json <- reticulate::import("json")
-  purrr::walk(setdiff(parts, listed(parts_dir)), \(id) {
-    collection <- ee$FeatureCollection(json$loads(geojsonsf::sf_geojson(dplyr::select(roads[roads$part == match(id, parts), ], -part), digits = 5)))
-    stopifnot(nchar(collection$serialize(), type = "bytes") < 9.5e6)
-    ee$batch$Export$table$toAsset(collection = collection, description = basename(id), assetId = id)$start()
-  })
-  # Every part is listed as an asset only once its export has finished
-  finished <- purrr::map_chr(ee$data$listAssets(list(parent = parts_dir))$assets, "name")
-  if (all(parts %in% finished)) ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(purrr::map(parts, ee$FeatureCollection))$flatten(), description = "roads_merged", assetId = paste0(roads_dir, "/roads_merged"))$start()
-}
-```
-
-```{r}
 #| label: market-access
 #| echo: true
 #| output: false
-# Market access sums, over every settlement a cell reaches within 12 hours, the settlement's population raised to 0.55 times its travel time in hours raised to -1.25
-# Both exponents are those fitted to the wood energy flows of Bamako's villages by Gazull et al. (2011), Table 2
-# The 1 km grid is the resolution of Weiss et al. (2018) and shares the origin of the 100 m grid
+# Settlements and the route network for travel time to markets, on a 1 km grid, the resolution of Weiss et al. (2018), with the origin of the 100 m grid
 grid1k <- terra::aggregate(grid_reach, 10)
 gt1k <- c(1000, 0, terra::xmin(grid1k), 0, -1000, terra::ymax(grid1k))
 # High Resolution Settlement Layer, population, Facebook Connectivity Lab and CIESIN, served by the Earth Engine community catalog
@@ -1179,46 +1000,17 @@ settlement_net <- local({
     built
   }
 })
-if (!file.exists("03.outputs/TIF/market_access.tif")) {
-  net <- settlement_net()
-  # A settlement's own cells count as half an hour away, so that no settlement weighs without limit
-  access <- reticulate::py_to_r(reticulate::py$gravity_sum(net$network, net$shape, net$towns$starts, net$towns$people, 720, 0.55, -1.25, 0.5))
-  save_rast(terra::rast(access, extent = terra::ext(grid1k), crs = lc_grid$crsCode), "03.outputs/TIF/market_access_1km.tif")
-  save_rast(terra::resample(terra::rast("03.outputs/TIF/market_access_1km.tif"), grid100, method = "bilinear"), "03.outputs/TIF/market_access.tif")
-}
 ```
 
 ```{r}
-#| label: hrsl-people
+#| label: market-hours
 #| echo: true
 #| output: false
-# People living within 3 km, summed from the High Resolution Settlement Layer and kept at its 1 km grid, the radius of wood collection in the field review
-# https://gee-community-catalog.org/projects/hrsl/, https://dataforgood.fb.com/tools/population-density-maps/
-if (!file.exists("03.outputs/TIF/hrsl_people_3km_1km.tif")) {
-  hrsl1k <- terra::subst(terra::rast("02.inputs/hrsl/raw/hrsl_1km.tif"), NA, 0)
-  ring <- terra::focalMat(hrsl1k, 3000, "circle")
-  save_rast(terra::focal(hrsl1k, (ring > 0) * 1, sum, na.rm = TRUE), "03.outputs/TIF/hrsl_people_3km_1km.tif")
-}
-# Local wood supply, the people living around each cell weighted by a Gaussian kernel that falls to 1% of its peak at 8 km,
-# the distance beyond which the haulage review found almost no local supply, as a weighted mean of people per 1 km cell
-if (!file.exists("03.outputs/TIF/local_supply_1km.tif")) {
-  hrsl1k <- terra::subst(terra::rast("02.inputs/hrsl/raw/hrsl_1km.tif"), NA, 0)
-  save_rast(terra::focal(hrsl1k, terra::focalMat(hrsl1k, c(8000 / sqrt(2 * log(100)), 8000), "Gauss"), sum, na.rm = TRUE), "03.outputs/TIF/local_supply_1km.tif")
-}
-```
-
-```{r}
-#| label: market-ladder
-#| echo: true
-#| output: false
-# Hours to the nearest settlement of at least 500, 1,500, 2,500, 5,000 and 10,000 people, the ladder of market sizes that the markets review set,
-# because no study fixed the size at which a village starts to hold a market. Each layer is kept at the 1 km grid of the route network
-ladder <- c(500, 1500, 2500, 5000, 10000)
-ladder_files <- sprintf("03.outputs/TIF/market_hours_%d_1km.tif", ladder)
-for (i in seq_along(ladder)) if (!file.exists(ladder_files[i])) {
+# Hours to the nearest settlement of 5,000 people or more, the urban cluster size of the Global Human Settlement model, kept at the 1 km grid of the route network
+if (!file.exists("03.outputs/TIF/market_hours_5000_1km.tif")) {
   net <- settlement_net()
-  minutes <- reticulate::py_to_r(reticulate::py$nearest_cost(net$network, net$shape, unlist(net$towns$starts[net$towns$people >= ladder[i]], recursive = FALSE)))
-  save_rast(terra::rast(minutes / 60, extent = terra::ext(grid1k), crs = lc_grid$crsCode), ladder_files[i])
+  minutes <- reticulate::py_to_r(reticulate::py$nearest_cost(net$network, net$shape, unlist(net$towns$starts[net$towns$people >= 5000], recursive = FALSE)))
+  save_rast(terra::rast(minutes / 60, extent = terra::ext(grid1k), crs = lc_grid$crsCode), "03.outputs/TIF/market_hours_5000_1km.tif")
 }
 ```
 
