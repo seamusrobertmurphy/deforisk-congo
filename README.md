@@ -1,6 +1,6 @@
-# Exploring deforestation variables against the VM0048 risk index using INLA in Mai Ndombe, Democratic Republic of the Congo
+# Do drivers beyond Verra's standard covariates improve jurisdictional deforestation risk maps?
 
-
+*Bayesian spatial models of forest loss tested against the forest-edge benchmark in Mai Ndombe, Democratic Republic of the Congo*
 
 ## Abstract
 
