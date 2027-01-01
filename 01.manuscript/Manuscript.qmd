@@ -1480,7 +1480,41 @@ Each class was crossed with the `r nrow(divisions)` territories and towns of Mai
 
 Both tests compared actual and modelled forest loss in a coarse grid of Thiessen polygons, the areas nearer to one point of a regular lattice than to any other. VT0007 set their size at the median size of REDD projects in the jurisdiction, or at 100,000 ha where that was unknown, and 100,000 ha was used [@verra2024vt0007]. Polygons at the border were removed, as VT0007 directed and as UDef-ARP implemented it, which left `r nrow(coarse)` polygons. Each test's error was the median absolute error (MedAE), in hectares, between the actual and modelled forest loss of those polygons [@verra2024vt0007].
 
-Each alternative map was rescaled to 1 to 2 and cut into 30 geometric classes, as VT0007 recommended, and every forest pixel took the class of its 5 km cell. The classes then ran through the same steps and tests as the benchmark's. An alternative qualified only if its MedAE was below the benchmark's in both tests [@verra2024vt0007].
+Each alternative map was rescaled to 1 to 2 and cut into 30 geometric classes, as VT0007 recommended, and every forest pixel took the class of its 5 km cell. The classes then ran through the same steps and tests as the benchmark's (@fig-workflow). An alternative qualified only if its MedAE was below the benchmark's in both tests [@verra2024vt0007].
+
+```{r}
+#| label: fig-workflow
+#| fig-cap: "Steps of the study, from the satellite images to the two tests of VT0007. The benchmark and both alternative maps ran through the same classes and tests."
+#| fig-width: 6.25
+#| fig-height: 5.6
+#| echo: true
+# Boxes and arrows of the study's steps, with each count read from the objects the steps built
+boxes <- tibble::tribble(
+  ~id, ~x, ~y, ~w, ~h, ~label,
+  "images", 2.4, 9.3, 3.6, 0.9, "Sentinel-2 images\n2016, 2021 and 2026",
+  "forest", 2.4, 7.8, 3.6, 0.9, "Forest maps at 10 m\nfor each year",
+  "cells", 2.4, 6.3, 3.6, 1.1, paste0("Forest loss in 5 km cells\n2016 to 2021 and 2021 to 2026\n", prettyNum(abs_cells, big.mark = ","), " cells fitted"),
+  "candidates", 7.6, 9.3, 3.6, 0.9, paste0(nrow(candidates), " candidate drivers\nfrom published studies"),
+  "screen", 8.4, 6.3, 2.8, 1.1, paste0("Correlation screen\n|r| below 0.6\n", length(kept), " drivers kept"),
+  "benchmark", 1.6, 4.2, 3.0, 1.2, "Benchmark\nDistance to\nforest edge",
+  "standard", 5.0, 4.2, 3.0, 1.2, paste0("Alternative 1\nThe ", in_words(abs_n[["standard"]]), " standard\ncovariates"),
+  "full", 8.4, 4.2, 3.0, 1.2, "Alternative 2\nBackward elimination\nby spatial cross-validation",
+  "classes", 5.0, 2.4, 9.6, 0.8, "Each risk map cut into 30 classes and crossed with territories and towns",
+  "tests", 5.0, 0.8, 9.6, 1.1, paste0("VT0007 tests in ", nrow(coarse), " polygons of 100,000 ha\nFit test, 2016 to 2021, and prediction test, 2021 to 2026\nMedian absolute error of each map against the benchmark's"))
+edge_of <- \(i, side) with(boxes[boxes$id == i, ], c(x, y + c(top = h / 2, bottom = -h / 2)[[side]]))
+arrows <- tibble::tribble(~from, ~to, "images", "forest", "forest", "cells", "cells", "benchmark", "cells", "standard", "cells", "full",
+  "candidates", "standard", "candidates", "screen", "screen", "full", "benchmark", "classes", "standard", "classes", "full", "classes", "classes", "tests") |>
+  dplyr::mutate(start = purrr::map(from, edge_of, "bottom"), end = purrr::map(to, edge_of, "top"),
+    x = purrr::map_dbl(start, 1), y = purrr::map_dbl(start, 2), yend = purrr::map_dbl(end, 2),
+    xend = dplyr::if_else(to == "classes", x, purrr::map_dbl(end, 1)))
+ggplot2::ggplot(boxes) +
+  ggplot2::geom_segment(data = arrows, ggplot2::aes(x = x, y = y, xend = xend, yend = yend), linewidth = 0.35, colour = "grey30",
+    arrow = grid::arrow(length = grid::unit(0.07, "in"), type = "closed")) +
+  ggplot2::geom_rect(ggplot2::aes(xmin = x - w / 2, xmax = x + w / 2, ymin = y - h / 2, ymax = y + h / 2), fill = "white", colour = "black", linewidth = 0.4) +
+  ggplot2::geom_text(ggplot2::aes(x, y, label = label), size = 2.7, lineheight = 0.95) +
+  ggplot2::coord_equal(xlim = c(0, 10), ylim = c(0.1, 9.9), expand = FALSE) +
+  ggplot2::theme_void()
+```
 
 ```{r}
 #| label: vt0007-alternatives
@@ -1531,7 +1565,7 @@ loss_raster <- \(k) terra::rast(data.frame(x = loss_cells$x / 1000, y = loss_cel
   type = "xyz", crs = map_crs$wkt)
 loss_scale <- tmap::tm_scale_intervals(breaks = c(0, 1e-9, 0.1, 1, 5, 10, 100), values = c("#d9f0d3", grDevices::hcl.colors(5, "YlOrBr", rev = TRUE)),
   labels = c("None", "Up to 0.1", "0.1 to 1", "1 to 5", "5 to 10", "Over 10"))
-loss_map <- function(k, title, frame, key) {
+loss_map <- function(k, title, frame, key, raster = loss_raster(k), legend = "Forest lost (%)") {
   cod <- dplyr::filter(map_countries, ADM0_A3 == "COD")
   locator <- tmap::tm_shape(map_countries, bbox = sf::st_bbox(sf::st_buffer(sf::st_as_sfc(sf::st_bbox(cod)), 100))) + tmap::tm_polygons(fill = "grey95", col = "grey60", lwd = 0.3) +
     tmap::tm_shape(cod) + tmap::tm_polygons(fill = "grey80", col = "grey30", lwd = 0.4) +
@@ -1540,8 +1574,8 @@ loss_map <- function(k, title, frame, key) {
   # Towns closer than 15 km to the frame and lake names closer than 40 km are left out, so no label is cut by it
   inside <- purrr::map(c(towns = -15, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
   m <- tmap::tm_shape(map_relief, bbox = frame) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
-    tmap::tm_shape(loss_raster(k)) + tmap::tm_raster(col = "lost", col.scale = loss_scale,
-      col.legend = if (key) tmap::tm_legend(title = "Forest lost (%)", group_id = "key") else tmap::tm_legend_hide()) +
+    tmap::tm_shape(raster) + tmap::tm_raster(col = "lost", col.scale = loss_scale,
+      col.legend = if (key) tmap::tm_legend(title = legend, group_id = "key") else tmap::tm_legend_hide()) +
     tmap::tm_shape(map_lakes) + tmap::tm_polygons(fill = "turquoise", col = "turquoise4", lwd = 0.3) +
     tmap::tm_shape(map_rivers) + tmap::tm_lines(col = "turquoise3", lwd = 0.7) +
     tmap::tm_shape(map_provinces) + tmap::tm_borders(col = "grey35", lwd = 0.4, lty = "dashed") +
@@ -1652,7 +1686,7 @@ patchwork::wrap_plots(effects_panel, rise_panel, widths = c(1.5, 1))
 
 ## Benchmark tests
 
-Both alternatives qualified under VT0007 (@tbl-vt0007). In the fit test of 2016 to 2021, both had a MedAE of `r num(vt("full", "medae_fit"), 1)` ha per coarse polygon, against `r num(vt("benchmark", "medae_fit"), 1)` ha for the benchmark. In the prediction test of 2021 to 2026, the standard set gave `r num(vt("standard", "medae_prediction"), 1)` ha and the full set `r num(vt("full", "medae_prediction"), 1)` ha, against `r num(vt("benchmark", "medae_prediction"), 1)` ha. The `r in_words(nrow(std_eff))` standard drivers therefore located forest loss as well as all `r length(sel_kept)` drivers, and both cut the benchmark's prediction error by `r num(mean(cut_pct), 0)` per cent.
+Both alternatives qualified under VT0007 (@tbl-vt0007, @fig-vt0007-polygons). In the fit test of 2016 to 2021, both had a MedAE of `r num(vt("full", "medae_fit"), 1)` ha per coarse polygon, against `r num(vt("benchmark", "medae_fit"), 1)` ha for the benchmark. In the prediction test of 2021 to 2026, the standard set gave `r num(vt("standard", "medae_prediction"), 1)` ha and the full set `r num(vt("full", "medae_prediction"), 1)` ha, against `r num(vt("benchmark", "medae_prediction"), 1)` ha. The `r in_words(nrow(std_eff))` standard drivers therefore located forest loss as well as all `r length(sel_kept)` drivers (@fig-risk-maps), and both cut the benchmark's prediction error by `r num(mean(cut_pct), 0)` per cent.
 
 ```{r}
 #| label: tbl-vt0007
@@ -1664,6 +1698,57 @@ sel_vt |>
     `Fit test (ha)` = round(medae_fit, 1), `Prediction test (ha)` = round(medae_prediction, 1),
     Qualified = dplyr::if_else(model == "benchmark", "", dplyr::if_else(qualifies, "Yes", "No"))) |>
   fmt_tbl()
+```
+
+```{r}
+#| label: fig-risk-maps
+#| fig-cap: "Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in @fig-forest-loss."
+#| echo: true
+#| fig-width: 6.25
+#| fig-height: 7.7
+#| out-width: "6.25in"
+# The forecast share of each cell's forest lost from 2021 to 2026, from the maps that inla-maps wrote, drawn in the frame and classes of fig-forest-loss
+# so that the forecasts read against the loss observed in its lower map
+risk_p2 <- readr::read_csv("03.outputs/TBL/risk-cells.csv", show_col_types = FALSE) |> dplyr::filter(period == "p2") |>
+  dplyr::mutate(x = round((x - 2500) / 5000) * 5000 + 2500, y = round((y - 2500) / 5000) * 5000 + 2500)
+risk_raster <- \(m) with(dplyr::filter(risk_p2, model == m), terra::rast(data.frame(x = x / 1000, y = y / 1000, lost = 100 * risk), type = "xyz", crs = map_crs$wkt))
+risk_files <- file.path(tempdir(), c("risk-standard.png", "risk-full.png"))
+for (j in 1:2) tmap::tmap_save(loss_map("p2", c("Standard set", "Full set")[j], frame, j == 1,
+  raster = risk_raster(c("standard", "full")[j]), legend = "Forecast loss (%)"), risk_files[j], width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
+# Both maps keep the printed scale of 1:5,000,000 within one per cent
+risk_size <- sapply(risk_files, frame_inches)
+stopifnot(all(abs(1000 * c(frame[["xmax"]] - frame[["xmin"]], frame[["ymax"]] - frame[["ymin"]]) / (risk_size * 0.0254) / map_scale - 1) < 0.01))
+cowplot::ggdraw() + cowplot::draw_image(risk_files[1], x = 0, y = 0.5, width = 1, height = 0.5) +
+  cowplot::draw_image(risk_files[2], x = 0, y = 0, width = 1, height = 0.5) +
+  ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+```
+
+```{r}
+#| label: fig-vt0007-polygons
+#| fig-cap: !expr paste0("Modelled against actual forest loss in the ", nrow(coarse), " polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021, above, and the prediction test of 2021 to 2026, below. Both axes are on a square root scale, and a point on the line was modelled exactly.")
+#| fig-width: 6.25
+#| fig-height: 4.6
+#| echo: true
+# Actual and modelled forest loss of every coarse polygon in both tests, saved when the tests run so that a render without them still draws the figure
+polygons_file <- "03.outputs/TBL/vt0007-polygons.csv"
+if (exists("alternative_tests")) {
+  purrr::imap_dfr(c(list(benchmark = benchmark), alternative_tests), \(t, m) dplyr::bind_rows(fit = t$fit, prediction = t$prediction, .id = "test") |> dplyr::rename(modelled = model) |> dplyr::mutate(map = m)) |>
+    readr::write_excel_csv(polygons_file)
+}
+test_polygons <- readr::read_csv(polygons_file, show_col_types = FALSE) |>
+  dplyr::mutate(map = factor(c(benchmark = "Benchmark", standard = "Standard set", full = "Full set")[map], levels = c("Benchmark", "Standard set", "Full set")),
+    test = factor(c(fit = "Fit test", prediction = "Prediction test")[test], levels = c("Fit test", "Prediction test")))
+# The medians of the figure's points are the errors the table reports
+stopifnot(isTRUE(all.equal(unname(tapply(abs(test_polygons$actual - test_polygons$modelled), list(test_polygons$test, test_polygons$map), median)["Prediction test", ]),
+  sel_vt$medae_prediction, tolerance = 1e-6)))
+ggplot2::ggplot(test_polygons, ggplot2::aes(actual, modelled)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, colour = "grey50", linewidth = 0.3) +
+  ggplot2::geom_point(size = 0.7, alpha = 0.6) +
+  ggplot2::facet_grid(test ~ map) +
+  ggplot2::scale_x_sqrt(breaks = c(0, 100, 500, 1000, 2000, 4000)) + ggplot2::scale_y_sqrt(breaks = c(0, 100, 500, 1000, 2000, 4000)) +
+  ggplot2::labs(x = "Actual forest loss (ha)", y = "Modelled forest loss (ha)") +
+  ggplot2::theme_bw(base_size = 9) + ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), strip.background = ggplot2::element_rect(fill = "grey92"),
+    axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
 ```
 
 # Discussion
