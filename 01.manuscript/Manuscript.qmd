@@ -1647,7 +1647,53 @@ sel_vt |>
 
 # Discussion
 
-Placeholder. The Discussion is drafted from the results.
+```{r}
+#| label: discussion-checks
+#| echo: true
+#| output: false
+# How closely the two alternative maps ranked the same cells in each period, read from the maps that inla-maps wrote, and the checks on every order and
+# sign the Discussion states, so the render stops if a later run changes one
+disc_maps <- readr::read_csv("03.outputs/TBL/risk-cells.csv", show_col_types = FALSE) |>
+  tidyr::pivot_wider(id_cols = c(cell, period), names_from = model, values_from = risk)
+disc_rho <- vapply(c(p1 = "p1", p2 = "p2"), \(k) with(dplyr::filter(disc_maps, period == k), stats::cor(standard, full, method = "spearman", use = "complete.obs")), 1)
+ci_has_zero <- \(m, v) with(dplyr::filter(sel_effects, model == m, column == v), lower < 0 & upper > 0)
+std_eff_of <- \(v) sel_effects$mean[sel_effects$model == "standard" & sel_effects$column == v]
+full_eff_of <- \(v) sel_effects$mean[sel_effects$model == "full" & sel_effects$column == v]
+stopifnot(sel_drops$dropped[1] == "edge_density", identical(sel_drops$dropped[2:3], c("people_change_km2", "railway_m")),
+  ci_has_zero("full", "people_change_km2"), ci_has_zero("full", "railway_m"), ci_has_zero("full", "protected_share"),
+  full_eff_of("degraded_share") > 0, full_eff_of("fire_km2") > 0, full_eff_of("town_m") < 0, full_eff_of("people_km2") > 0,
+  !ci_has_zero("full", "charcoal_share"), full_eff_of("charcoal_share") < 0, std_eff_of("slope") > 0, full_eff_of("slope") < 0,
+  round(sel_standard$rmse / sel_full$rmse) == 2, round(5 * sel_full$theil_bias / sel_standard$theil_bias) == 1,
+  vt("full", "medae_prediction") > vt("standard", "medae_prediction"), disc_rho["p1"] > disc_rho["p2"])
+```
+
+From 2016 to 2026 in Mai Ndombe, two risk maps located forest loss better than distance to the forest edge alone. One entered the `r in_words(nrow(std_eff))` standard covariates of VMD0055, and the other all `r length(sel_kept)` drivers kept by the screen. The `r length(sel_kept) - nrow(std_eff)` extra drivers halved the held-out RMSE of the 5 km cells, but they did not lower the error of the forecast in VT0007's prediction test. This Discussion first took the drivers, then the two tests and then the limits of the models.
+
+## Drivers of loss
+
+Forest edge density was the most important driver, because leaving it out raised the held-out RMSE more than leaving out any other. In the Brazilian Amazon, forest edge density had also shown the strongest effect of any driver [@jaffe2021forecasting]. @jaffe2021forecasting read that result as "suggesting that forest fragmentation facilitates human access and results in further deforestation". Of the fitted effects, forest loss fell most steeply with distance to roads. From 2015 to 2020, about 80 per cent of the deforestation in the six rainforest countries lay within 3 km of the nearest road or settlement [@shapiro2023small]. In the Democratic Republic of the Congo, most forest loss of 2000 to 2012 lay within about 2 km of a road [@barra2016roads]. The road layer of this study also held tracks, paths and boat routes, so its effect stood for access of any kind rather than for roads built for trucks.
+
+Forest loss also rose with the share of degraded forest in a cell. In the Democratic Republic of the Congo, 81.53 per cent of the forest cover changes of 2000 to 2005 lay less than 1 km from existing secondary forest [@kibambelubamba2013modeling]. Across 40 certified projects, @guizarcoutino2022global likewise found distance to recent forest loss "a strong predictor of deforestation outcomes in the landscapes we examined". The positive effect of fire days matched the national finding that fires were associated with lower forest condition in dense forest [@shapiro2021proximate].
+
+Forest loss fell with distance to towns in the full set, and travel time to markets had the largest effect in the standard set. In a national model for 2000 to 2005, access to major towns and big villages had likewise affected forest change, "while the human population distribution did not" [@kibambelubamba2013modeling]. Population density raised forest loss only slightly, and the interval of population change included zero. Across three tropical regions, by contrast, @engert2025road found population density "substantially more influential in the Congo Basin". The population maps of this study were modelled, because the country's last census was completed in 1984 [@boo2022high].
+
+The fitted effects and the held-out RMSE disagreed for two drivers. The intervals of population change and distance to railways included zero, yet their removal raised the held-out RMSE by the second and third largest amounts. Each held-out block was a different part of the province, and @jaffe2021forecasting found that the effect of a driver was "strongly dependent on the chosen spatial scale". Slope also changed sign between the two sets, from positive in the standard set to negative in the full set, so its effect depended on the drivers beside it.
+
+Charcoal supply lowered forest loss, rather than raising it. Its measure took one value for each territory, from a single survey of Kinshasa's charcoal traders in late 2020, so it could not follow production within a territory. Charcoal production in Kutu territory had begun only within the ten years before that survey [@dubiez2021rapport]. The interval of protected area share included zero. Protected areas in the country had kept most of their forest cover "primarily due to their remote locations" [@ladewig2026increasing], and remoteness was already in the model through distance to roads and towns.
+
+## Map skill
+
+Both alternatives cut the benchmark's error in the prediction test by `r num(mean(cut_pct), 0)` per cent, and the `r in_words(nrow(std_eff))` standard drivers did as well as all `r length(sel_kept)`. VT0007 itself noted that "in some instances, simple models based only on the distance to forest edge exhibit comparable predictive skill to multivariate regression models" [@verra2024vt0007]. In Mai Ndombe, the edge alone was clearly weaker, but a small set of drivers matched a large one. Across three tropical regions, a model of five variables had likewise performed "comparable to 4 models with many more variables" [@engert2025road].
+
+The two measures of skill ranked the alternatives differently. @jaffe2021forecasting concluded that "a flexible variable selection approach yields higher predictive accuracy than those based on a fixed set of predictors". In this study, the held-out RMSE and Theil's U bias supported it, because the full set had half the RMSE and a fifth of the bias of the standard set. VT0007's tests did not, because both maps gave the same MedAE in the fit test and nearly the same in the prediction test. The two fitted maps of 2016 to 2021 ranked the cells almost identically, with a Spearman correlation of `r num(disc_rho[["p1"]], 3)`, so the fit test could not separate them. The tests then summed each map into 30 classes and `r nrow(coarse)` polygons of 100,000 ha, which may have hidden the differences that the cells showed.
+
+## Limitations
+
+Every model exceeded the RMSE ratio threshold of 1.1, at `r num(sel_full$ratio, 1)` for the full set and `r num(sel_standard$ratio, 1)` for the standard set. Each cell carried its own random effect for over-dispersion, as in @jaffe2021forecasting, so the fitted values nearly reproduced the training cells. The training RMSE was therefore close to zero, and by the threshold of 1.1 every model overfitted.
+
+The roads and settlements were single maps, the roads dated 2025, so they could not show roads opened during either period. @jaffe2021forecasting noted the same limit, in that "the available layer of unpaved roads has not been updated since 2012, so our models likely underestimated the effect of road proximity". The forest roads mapped from January 2019 were left out, because their record did not cover either period in full. Along 33 first-cut roads in the Congo Basin, each kilometre was followed by 4.8 km of secondary road on average [@engert2025explosive]. Models built on past loss had also struggled "to predict deforestation in previously intact areas" [@rosa2025predicting].
+
+@swinfield2026learning warned that Verra's methodology "permits nested projects with baselines produced using ex ante spatial modelling, which we have shown to be problematic". In Mai Ndombe, the standard covariates of VMD0055 met VT0007's tests as well as a model of `r length(sel_kept)` drivers. A jurisdiction could therefore meet VT0007 with the standard set, but the RMSE ratio showed that neither map was free of overfitting.
 
 # Conclusions
 
