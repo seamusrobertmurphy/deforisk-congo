@@ -1,0 +1,1587 @@
+---
+title: "Do drivers beyond Verra's standard covariates improve jurisdictional deforestation risk maps?"
+subtitle: "Bayesian spatial models of forest loss tested against the forest-edge benchmark in Mai Ndombe, Democratic Republic of the Congo"
+author:
+  - name: Seamus Murphy
+    orcid: 0000-0002-1792-0351
+    email: seamusrobertmurphy@gmail.com
+    corresponding: true
+    affiliations:
+      - name: TUV SUD Canada
+        city: Comox
+        region: British Columbia
+        country: Canada
+date: today
+
+format:
+  docx:
+    prefer-html: true
+    reference-doc: ../04.references/style-formal-sections.docx
+    highlight-style: pygments
+    number-sections: true
+  html:
+    page-layout: full
+    toc: true
+    toc-title: ""
+    toc-location: right
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: false
+    code-tools:
+      source: true
+      toggle: false
+    code-link: true
+    theme:
+      - ../04.references/style.scss
+      - cosmo
+  pdf:
+    number-sections: true
+    geometry: margin=2.5cm
+    fontsize: 11pt
+    colorlinks: false
+    include-in-header:
+      text: |
+        \IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Aptos.ttf}{\newfontfamily\aptos{Aptos}[Path={/Applications/Microsoft Word.app/Contents/Resources/DFonts/}, Extension=.ttf, UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-Bold-Italic]\setkomafont{disposition}{\aptos\bfseries}}{}
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+        \AtBeginDocument{\ifdefined\normalem\normalem\fi\ifdefined\captionsetup\captionsetup{labelsep=space}\fi}
+
+filters:
+  - _tools/no-code.lua
+
+crossref:
+  fig-title: "Fig."
+  fig-prefix: "Fig."
+  title-delim: ""
+
+execute:
+  eval: true
+  echo: true
+  warning: false
+  message: false
+  error: false
+  comment: NA
+
+engine: knitr
+citeproc: true
+editor: visual
+bibliography:
+  - ../04.references/references.bib
+csl: ../04.references/apa.csl
+nocite: |
+  @nguba2025assessing, @ngouhouopoufoun2024cocoa, @samndong2018institutional, @behrendt2013deforestation
+---
+
+```{r}
+#| label: setup
+#| echo: true
+#| output: false
+knitr::opts_chunk$set(fig.path = "../03.outputs/PNG/", dpi = 300, dev = "png")
+options(timeout = 3600)
+# A download is written to a .part file and renamed when complete, so a stopped download is fetched again
+fetch <- function(url, file) if (!file.exists(file)) {
+  dir.create(dirname(file), showWarnings = FALSE, recursive = TRUE)
+  download.file(url, paste0(file, ".part"), mode = "wb")
+  file.rename(paste0(file, ".part"), file)
+}
+fmt_tbl <- function(df, right = NULL, md = NULL) {
+  df <- dplyr::mutate(df, dplyr::across(dplyr::any_of("Year"), as.integer))
+  right <- union(names(df)[vapply(df, is.numeric, TRUE)], right)
+  # Columns named in md are read as Markdown, so a citation inside a table prints and joins the reference list. A cell that opens with a bracket
+  # starts with a non-breaking space, because LaTeX reads a bracket straight after flextable's font command as a font option
+  ft <- flextable::flextable(df)
+  # ftExtra runs pandoc from the repository root, the render's working directory, so the bibliography and style paths of the YAML, written from the
+  # manuscript's folder, are found by adding that folder to pandoc's resource path
+  if (!is.null(md)) ft <- rlang::inject(ftExtra::colformat_md(ft, j = !!md, pandoc_args = "--resource-path=01.manuscript"))
+  ft <- ft |>
+    flextable::fontsize(size = 9, part = "all") |>
+    flextable::align(align = "center", part = "header") |>
+    flextable::align(j = setdiff(names(df), right), align = "left", part = "body") |>
+    flextable::align(j = right, align = "right", part = "body") |>
+    flextable::colformat_int(big.mark = "") |>
+    flextable::padding(padding.top = 1, padding.bottom = 1, part = "all") |>
+    flextable::set_table_properties(layout = "autofit")
+  # A PDF page holds 16.5 cm of table inside its margins, and LaTeX does not wrap an autofit cell, so a wide table ran off the page. In a PDF each
+  # column therefore takes a share of 16.5 cm by the length of its longest cell, at least its header's and at most 60 characters, and its text wraps
+  # inside the cell. No column is narrower than 1.3 cm or than its longest single word, which cannot wrap
+  if (knitr::is_latex_output()) {
+    page <- 16.5 / 2.54
+    chars <- pmin(pmax(vapply(df, \(v) max(nchar(as.character(v)), 0L, na.rm = TRUE), 1), nchar(names(df)) + 2), 60)
+    longest_word <- vapply(df, \(v) max(nchar(unlist(strsplit(as.character(v), "[[:space:]]+"))), 0L, na.rm = TRUE), 1)
+    floor_w <- pmax(0.5, 0.075 * longest_word + 0.1)
+    w <- page * chars / sum(chars)
+    small <- w < floor_w
+    w[small] <- floor_w[small]
+    w[!small] <- w[!small] * (page - sum(w[small])) / sum(w[!small])
+    ft <- flextable::set_table_properties(flextable::width(ft, width = w), layout = "fixed")
+  }
+  ft
+}
+num <- \(x, d = 1) gsub("-(?=[0-9])", "−", sprintf(paste0("%.", d, "f"), round(x, d) + 0), perl = TRUE)
+# A count under ten is written as a word in the prose
+in_words <- \(n) if (n >= 1 && n < 10) c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[n] else prettyNum(n, big.mark = ",")
+```
+
+# Abstract {.unnumbered}
+
+Placeholder. The abstract is drafted from the results.
+
+# Introduction
+
+Between 2000 and 2014, small-scale forest loss for agriculture without machines caused an estimated 84 per cent of the forest disturbance area in the six rainforest countries of the Congo Basin [@tyukavina2018congo]. Those countries were Cameroon, the Central African Republic, the Democratic Republic of the Congo, Equatorial Guinea, Gabon and the Republic of the Congo. Selective logging came second, at roughly 10 per cent of the regional disturbance area [@tyukavina2018congo]. @umunay2019selective estimated that emissions from selective logging in the six countries "are equivalent to 40% of the region's total emissions from deforestation". From 2015 to 2020, small-scale agriculture, villages and roads together still accounted for most of the deforestation and degradation observed across the same six countries [@shapiro2023small]. About 80 per cent of that deforestation lay within 3 km of the nearest road or settlement [@shapiro2023small]. From 2001 to 2021, 76.5 per cent of the evergreen forest lost in the six countries fell in small patches of forest loss [@zhang2026unveiling]. Buffers of 4 km around built-up areas held 51.2 per cent of the evergreen forest cover and about 93.6 per cent of that loss [@zhang2026unveiling]. Forest loss in the basin was therefore clustered around roads and settled land. A deforestation risk map ranked each forest pixel by how likely it was to be lost. Under the rules that Verra, a carbon crediting standard, issued in 2024, such a map shared the deforestation expected in a whole jurisdiction among the projects inside it [@verra2024vmd0055].
+
+This Introduction first set out the dispute over crediting baselines that brought risk maps into those rules, and the benchmark the rules adopted. It then reviewed the risk models built for the Congo Basin and across the tropics, the tests applied to them and the predictors they entered. The forest change maps and training data that such a model depended on came next, followed by the use of forest change in the risk models of neighbouring fields. The Introduction closed with the socioeconomic drivers that those models seldom entered, the model design that this study adapted, and the aim of this study.
+
+Schemes for reducing emissions from deforestation and forest degradation, known as REDD+, issued credits against a baseline, the deforestation expected had no project begun. Synthetic controls, comparison areas weighted to match the past deforestation of a project, were applied to 26 sites of voluntary REDD+ projects in six countries on three continents [@west2023action]. Most of those projects had not significantly reduced deforestation, and no avoided deforestation was found at the sites in the Democratic Republic of the Congo, Tanzania and Zambia [@west2023action]. @west2023action concluded that baselines exaggerating the deforestation expected without REDD+ "are a major reason for the gap between offsets projected ex ante and actual offsets estimated ex post". In Acre, Brazil, a Bayesian synthetic control was built from 57 rural properties whose deforestation from 1999 to 2010 had been close to that of the Valparaiso project [@takahata2024bayesian]. Their results suggested that the project had small, positive effects, but that its baseline "might be overestimated" [@takahata2024bayesian]. The 90 per cent predictive interval of the baseline forecast before the project began in 2011 held the baseline later estimated from observed data for at least three years [@takahata2024bayesian]. In the Democratic Republic of the Congo, the baseline of the Mai Ndombe REDD+ project was set from a reference area, the Mayombe forest of Bas-Congo province [@seyller2016virtual]. Annual deforestation was around 0.17 per cent in the project area in the 2000s, against 0.40 per cent in Mayombe [@seyller2016virtual]. @seyller2016virtual judged that the project and one in Madagascar resembled "'virtual emission reduction machines' designed to inflate the production of carbon credits". A synthesis of six independent evaluations, covering 44 projects, found that most projects reduced deforestation. Those projects nevertheless claimed 10.7 times more avoided deforestation than the independent estimates justified [@swinfield2026learning]. A pixel matching study of 40 certified projects in nine countries found deforestation reduced by 47 per cent in the first five years [@guizarcoutino2022global]. Its authors called the absolute reductions "modest in most projects". They could not total the effect of the projects, because the methods used to forecast emission reductions "are incomparable and produce different baseline scenarios" [@guizarcoutino2022global]. For four certified projects, baselines rebuilt under four approved methodologies differed so widely that the highest value averaged more than 14 times the lowest [@west2024methodological]. Across 2,794 jurisdictions worldwide, the median baseline of deforestation emissions varied by 171 per cent of its mean [@teo2023uncertainties]. The projection approach was the most important variable behind that variation, followed by the forest dataset used to estimate deforestation [@teo2023uncertainties].
+
+The standards answered by setting the baseline for a whole jurisdiction. In 2011, the compliance offset protocol for forest projects in the United States had instead judged the threat of conversion one project at a time [@californiaairresourcesboard2011compliance]. An avoided conversion project needed a real estate appraisal showing land suitable for another use, on slopes of no more than 40 per cent for building or farming [@californiaairresourcesboard2011compliance]. The appraisal also had to value that use at least 40 per cent above the forest [@californiaairresourcesboard2011compliance]. Verra's module VMD0055 took the deforestation measured over the historical reference period of a jurisdiction and shared it among projects by a deforestation risk map [@verra2024vmd0055]. Its tool VT0007 built a benchmark risk map from one variable, the distance to the forest edge [@verra2024vt0007]. An alternative map qualified only if its median absolute error was lower than the benchmark's in two tests. The first fitted the calibration period, the first half of the historical reference period, and the second predicted the confirmation period that followed [@verra2024vt0007]. By November 2026, Verra listed a final risk map for Mai Ndombe province and a provisional map for Equateur, both in the Democratic Republic of the Congo [@verra2026jurisdictional]. For the Republic of the Congo, Cameroon and the Central African Republic, the same table listed deforestation data still in preparation and no risk map [@verra2026jurisdictional]. Jurisdictional baselines drew their own criticism. A baseline set at the historical average could credit too much or too little, predictably, wherever the trend or level of deforestation persisted [@garcia2026on]. @garcia2026on called for research on how jurisdictional trends interact with "risk-map-based project baselines". @swinfield2026learning warned that Verra's new methodology "permits nested projects with baselines produced using ex ante spatial modelling, which we have shown to be problematic". In the Democratic Republic of the Congo, one method mapped deforestation risk and allocated the national reference level to 34 REDD+ projects [@freund2024novel]. That risk map was calibrated on the years 2000 to 2010 and tested on 2010 to 2014, with a predictive power of 65.8 per cent [@freund2024novel]. Predictive power was the share of the test period's deforestation that fell in the area mapped as high risk, which covered 36.07 per cent of the map chosen [@freund2024novel]. High risk was marked by a buffer around each patch of past deforestation, sized as a multiple of the patch's area [@freund2024novel]. Distance to rivers and roads was tested and left out wherever it did not raise the predictive power [@freund2024novel]. In Cambodia, four methods of allocating the national reference level were applied to 77 hypothetical and five actual REDD+ projects [@ehara2021allocating]. Each allocation was weighted by deforestation risk, defined there as the distance from recent deforestation, and the four were compared with each other [@ehara2021allocating].
+
+Distance to the forest edge had support as a predictor outside the basin. In and around Kerinci Seblat National Park, Sumatra, forest closer to settlements and to the forest edge, at lower elevations and on flatter land, was more likely to be lost [@linkie2009modelling]. Across the tropical moist forest of 92 countries, @vieilledent2022spatial found that "the distance to the forest edge is the most important variable in determining the risk of deforestation". The pixel matching study of @guizarcoutino2022global treated distance to recent forest loss as "a strong predictor of deforestation outcomes in the landscapes we examined". Edge distance entered each of these studies as one variable among several. The VT0007 tool noted that "in some instances, simple models based only on the distance to forest edge exhibit comparable predictive skill to multivariate regression models" [@verra2024vt0007]. Inside the basin, 93 per cent of the deforestation in the logging concessions of the Republic of the Congo, between 2000 and 2010, fell in edge areas [@brandt2014foreign]. Those areas lay within 1 km of a public road, a navigable river or previously disturbed forest [@brandt2014foreign]. In the Democratic Republic of the Congo, 81.53 per cent of the forest cover changes of 2000 to 2005 lay less than 1 km from existing secondary forest [@kibambelubamba2013modeling].
+
+Spatial models of forest change in the Congo Basin differed most in what they were tested against. A review of 48 models, of which 32 covered the Amazon, 13 South-East Asia, two the Congo Basin and one the whole tropics, had judged their predictions "highly variable and often poorly validated" [@rosa2014transparency]. Over the core of the basin, between 3.5 degrees south and 3.5 degrees north, a scenario generator was run forward for one decade from satellite data of 2001 [@tompkins2015generalized]. Its output, averaged to 50 km, reached a maximum spatial correlation of 0.68 with the satellite record [@tompkins2015generalized]. For the six countries with Rwanda and Burundi, an econometric model estimated the effect of road improvement on forest loss from the years 2000 to 2012 [@wheeler2015road]. For the Democratic Republic of the Congo, the cellular automata model SimCongo, which spread change from each cell to its neighbours, simulated deforestation from 1990 to 2010 [@galford2015will]. The simulated map fitted the observed one at 78 per cent within a 3.5 km search radius, over the same years used to calibrate the model [@galford2015will]. A second national model, a neural network run at 1 km resolution, was calibrated on land cover maps of 2000 and 2005 and tested against the map of 2010 [@kibambelubamba2013modeling]. Its simulated map agreed with the 2010 map at 98 per cent overall, the changes of 2005 to 2010 having been minor [@kibambelubamba2013modeling]. @kibambelubamba2013modeling added that "except for the transitions in primary forest, the model did not predict accurately the locations of change in secondary forest and woodlands". @grainger1999constraints wrote that deforestation models for tropical open woodlands had been "constrained by ecosystem heterogeneity and a lack of reliable data on forest areas and deforestation rates". In the shrub savanna of Bouba Ndjida National Park, northern Cameroon, three models each predicted the radar image of 2021 from the images of 2015 and 2020 [@moskolai2022comparative]. Overall prediction accuracy was 83 per cent for a model pairing cellular automata with a Markov chain, and 91 and 98 per cent for two deep learning networks [@moskolai2022comparative]. A pantropical model fitted to the deforestation of 2010 to 2020 was compared by cross-validation with a null model, a simple logistic regression and a random forest [@vieilledent2022spatial]. It predicted better than the other three [@vieilledent2022spatial]. The open software behind that model listed validation tools among its future developments [@vieilledent2021forestatrisk].
+
+Two models covered all six countries and were tested on later data. The first trained a neural network on land cover maps of 1990 and 2000 and projected them to 2010 and 2020, before projecting dense forest to 2050 [@yuh2024monitoring]. Pearson's correlation between the modelled and mapped land cover was R = 0.8 (p \< 0.05) for both 2010 and 2020 [@yuh2024monitoring]. The second, the Forest Foresight model, predicted deforestation six months ahead at 400 m resolution across the tropics [@rosa2025predicting]. It was trained on January 2021 to December 2022 and tested on June 2023 to May 2024 [@rosa2025predicting]. Its F0.5 score, a measure that weighted precision above recall, was 68.8 per cent in Africa, where the model covered the same six countries [@rosa2025predicting]. A baseline that predicted loss wherever loss had occurred in the previous six months scored 65.0 per cent there [@rosa2025predicting]. None of the models described above was compared with a benchmark built from distance to the forest edge alone.
+
+The margin of a complex model over a simple rule was small wherever both were run, and in two cases the rule was the more accurate. Across the tropics, the deep network of @rosa2025predicting "outperformed the Baseline and XGBoost by 4.2% and 1.4%, respectively", XGBoost being a boosted tree model. Around Salonga National Park in the Democratic Republic of the Congo, a random forest reached an area under the receiver operating characteristic curve of 0.980 on its test period [@mboyo2026spatio]. Its authors noted "the strong performance of persistence and historical hotspot baselines", two rules built only on past disturbance, and described disturbance there as "highly spatially clustered and temporally persistent" [@mboyo2026spatio]. In Campo commune, southern Cameroon, a model coupling cellular automata with a neural network was calibrated on 2000 to 2015 and tested against the map of 2025 [@tsoala2026modelisation]. A null model of persistence, which predicted no change, scored the higher overall accuracy, 84.3 per cent against 80.1 ± 0.4 per cent [@tsoala2026modelisation]. Its Figure of Merit, the share of observed and predicted change that was predicted correctly, was zero, against 0.185 ± 0.008 for the coupled model [@tsoala2026modelisation]. In Panama, a projection of forest cover for 2008, built from the trends of 1990 to 2000 and 25 drivers, was 85.2 per cent accurate [@sloan2012how]. @sloan2012how found it "slightly less accurate than if we had assumed no forest-cover change over 2000–2008", with a Figure of Merit of 8.36 per cent. Models built on past loss were weakest at new frontiers. The Forest Foresight model "performs well in active frontier regions but struggles to predict deforestation in previously intact areas", such as new logging roads [@rosa2025predicting]. Along 33 first-cut roads in the Congo Basin, each kilometre of first-cut road was followed by 4.8 km of secondary road on average [@engert2025explosive]. Across the Brazilian Amazon, the Congo Basin and the insular Asia-Pacific, an index of suitability for road building predicted forest loss and degradation even where road maps were incomplete [@engert2025road]. A model of five variables, the index, administrative region, population density, gross domestic product and protected areas, reached an area under the receiver operating characteristic curve of 0.870 [@engert2025road]. Its authors judged that performance "comparable to models with many more variables" [@engert2025road].
+
+The predictors with one direction across the basin were small-scale agriculture, roads and settlements [@tyukavina2018congo; @shapiro2023small]. At seven sites in Cameroon and the Republic of the Congo, 60 per cent of forest lost to agriculture lay within 1 km of a road [@corderosancho2017closer]. @corderosancho2017closer added that "not in all conditions roads significantly influence the incidence of agriculture". Commercial land uses acted less directly. In primary forest of the Democratic Republic of the Congo, 0.4 to 0.5 per cent of the forest lost during 2000 to 2015 coincided with mining, logging or plantations [@molinario2020contextualizing]. Between 8.9 and 11.7 per cent of that area had such uses within 5 km [@molinario2020contextualizing]. In five eastern provinces of the same country, artisanal mining triggered deforestation at least 5 km from mining sites [@ladewig2024deforestation]. The forest lost there to other land uses, mostly farming and then settlement, was 28 times the forest lost to mining itself [@ladewig2024deforestation]. Logging concessions, protected areas and conflict gave mixed results. The effect of management plans was estimated across 397 logging concessions in Cameroon, the Republic of the Congo, Gabon and the Central African Republic [@tritsch2020do]. A plan approved between 2000 and 2005 was associated with 74 per cent less deforestation [@tritsch2020do]. Plans approved between 2006 and 2010 showed no statistically significant effect on deforestation from 2000 to 2010 [@tritsch2020do]. In the Republic of the Congo, from 2000 to 2010, European concessions complied most with sustainable forest management policies and had the highest rates of deforestation [@brandt2014foreign]. In the dense forest of the Democratic Republic of the Congo, built-up area, fires and conflicts were associated with lower forest condition [@shapiro2021proximate]. The estimated effect of a protected area there was weakly positive, with a larger negative effect from surrounding protected area [@shapiro2021proximate]. Protected areas in that country had kept most of their forest cover "primarily due to their remote locations" [@ladewig2026increasing]. At their boundaries in the moist forest, forest cover fell by 5.8 percentage points inside and 7.3 percentage points outside from 2007 to 2024 [@ladewig2026increasing]. @ladewig2026increasing concluded that protection "only prevented 20.5% of all forest disturbances" at those boundaries. In Costa Rica, protected forest was compared with unprotected forest on land of similar farming capacity, at similar distances from roads, forest edges and major cities [@andam2007protected]. Protection avoided the loss of at most about 10 per cent of the forest protected between 1960 and 1997, about 111,000 ha [@andam2007protected]. The methods traditionally used in conservation science, which ignored where protected areas were placed, overestimated avoided deforestation "by a factor of three or more" [@andam2007protected]. Across the tropics, @vieilledent2022spatial concluded that protected areas "are effective on average in displacing deforestation outside protected areas", without showing that they reduced it.
+
+Across the six countries, small-scale forest loss for agriculture in primary forests and woodlands doubled between 2000 and 2014, a rise that @tyukavina2018congo judged "likely linked to increasing population pressure". The population counts behind models of the Democratic Republic of the Congo were old, because its last census was completed in 1984 [@boo2022high]. In a national model for 2000 to 2005, access to major towns and big villages affected forest change, "while the human population distribution did not" [@kibambelubamba2013modeling]. @kibambelubamba2013modeling tied the amount of that change to household energy needs and shifting cultivation, and its location to "the proximity to major towns". In 2023 and 2024, all the people sampled in Mai Ndombe cooked mainly with solid fuels such as wood and charcoal, as did 87.0 per cent in Kinshasa [@ins2024enquete]. A survey of Kinshasa's charcoal traders in late 2020 traced 16.9 per cent of the city's charcoal to Mai Ndombe [@dubiez2021rapport]. Charcoal production had begun in Kutu territory of Mai Ndombe within the previous ten years, as wood grew scarce in Kinshasa and Kongo Central provinces [@dubiez2021rapport]. In 2020, 98.7 per cent of Mai Ndombe's people lived on less than 3.00 dollars a day [@worldbank2026spid].
+
+Travel time to cities was mapped across the globe for 2015 from roads, railways, rivers and land cover [@weiss2018global]. In the southern Yucatán of Mexico, from 1986 to 1997, the rate of forest conversion fell by 4.715 per cent per road kilometre from village to the nearest market [@vance2002temporal]. In the Democratic Republic of the Congo, from 2000 to 2012, forest loss rose with better road condition and with nearness to urban centres [@barra2016roads]. Most of that forest loss lay within about 2 km of a road [@barra2016roads]. Of the forest changes of 2000 to 2005, 70 per cent lay within a daily journey, about 7 hours, of the nearest major town or big village [@kibambelubamba2013modeling]. Half of Kinshasa's charcoal arrived by truck in 2020, and 26 per cent by canoe and *baleinière*, a river boat with a median load of 27 tonnes [@dubiez2021rapport]. The *Commissariat Fluvial*, where river exit permits were paid in Kinshasa, reported that most charcoal arriving by *baleinière* came from Mai Ndombe [@dubiez2021rapport]. Across the Brazilian Amazon, the Congo Basin and the insular Asia-Pacific, roads were more likely close to rivers and in populated areas [@engert2025road]. @engert2025road found population density "substantially more influential in the Congo Basin" than in the other two regions.
+
+The maps of past forest change from which a risk model was fitted disagreed in the Congo Basin. Seven global land cover datasets agreed on forest area at between 88.18 and 99.38 per cent over moist forest, and at as little as 32.82 per cent over savanna [@renaudineau2025forest]. Over 2001 to 2019, the same datasets ranged from a net forest loss of 205,704 km² to a net gain of 50,726 km², the gains coming from the coarser maps [@renaudineau2025forest]. The seven were compared with each other, without ground reference data [@renaudineau2025forest]. Eight global land cover products were compared across a region of about 480,000 km² centred on the Dja Biosphere Reserve, in south-eastern Cameroon [@lenhardt2026effects]. Against samples from about a third of that region, none reached 60 per cent accuracy [@lenhardt2026effects]. The eight did not agree on the direction of net change in any land cover class between 2015 and 2020 [@lenhardt2026effects]. In the Kasaï River basin of the Democratic Republic of the Congo and Angola, a regionally calibrated map put cropland at 13.7 per cent of the basin in 2021 [@zhao2026large]. Five global and continental products put it between 0.1 and 4.7 per cent [@zhao2026large]. Worldwide, eight forest datasets all classed as forest only 26 per cent of the 6.8 billion ha that at least one of them did [@castle2026global]. In tropical and subtropical dry broadleaf forest, the share in complete agreement was 12 per cent [@castle2026global]. Maps also omitted loss that samples detected. Across sub-Saharan Africa, Landsat-based mapping "omitted almost half (44%) of forest loss in Africa compared to the sample-based estimate", mostly in forest of low canopy cover [@tyukavina2015characterizing]. In the emission reduction programme zone of southern Cameroon, the 2015 map missed 64 of 118 reference samples of deforestation [@nana2019estimation]. In the Republic of the Congo, two national maps omitted 39 and 41 per cent of the loss class [@ifo2021analyse]. The reference level of the Democratic Republic of the Congo, for 2000 to 2014, took its areas from reference samples and not from change maps [@kosa2019construction]. The omission carried into emissions, since map-based assessments "unadjusted for errors may lead to significant underestimation of forest aboveground carbon (AGC) loss" where patches of forest loss were small [@tyukavina2015characterizing]. For the Democratic Republic of the Congo, gross aboveground carbon loss over 2000 to 2010 was 53.3 ± 9.8 Tg C a year by whole 60 m pixels [@tyukavina2013national]. Counting the pixels that lost part of their forest raised the estimate to 72.1 ± 12.7 Tg C a year, 35 per cent higher [@tyukavina2013national]. Across Africa, the spread across atmospheric inversions of land use CO~2~ fluxes exceeded 50 per cent, "especially in central Africa" [@mostefaoui2024greenhouse].
+
+The Global Land Cover Mapping and Estimation project, GLanCE, released a training dataset of 1,874,995 units across the globe, in seven broad land cover classes [@stanimirova2023global]. @stanimirova2023global noted that "the overall density of training units is lower in Africa and Asia". The GLanCE product built on those data gave annual land cover and land cover change, for 2001 to 2021 in Africa [@arevalo2026global]. Its overall accuracy generally exceeded 0.8 in Africa, with accuracy reported by class and by continent [@arevalo2026global]. @arevalo2026global wrote that data problems "were most persistent in Western and Central Africa", where a separate change detection run was needed. Of shifting cultivation, the same authors wrote that "It is also frequently confused with deforestation, which may lead to over-estimation of forest loss, as only the first time a patch is cleared is a deforestation event". A rigorous analysis of land cover change against the continental reference data was listed among their next steps [@arevalo2026global]. In China, GLanCE training units served as independent validation samples for annual forest maps [@zhao2026mapping]. The 1,000 to 2,000 samples a year within China were judged "insufficient for a comprehensive national-scale assessment" [@zhao2026mapping].
+
+Forest change also entered spatial risk models in neighbouring fields. For land within 10 degrees of the equator in Africa, a model of ebolavirus spillover, the passing of the virus from animals to people, used annual forest loss and fragmentation [@telford2023predictive]. Threefold cross-validation gave an area under the receiver operating characteristic curve of 0.88 for all species and 0.91 for the Zaire species [@telford2023predictive]. Adding the forest variables "resulted in small changes to predictive accuracy in both analyses", and two spillover events of 2022 fell where estimated odds were elevated [@telford2023predictive]. In the Kivu Rift, a forest dynamics model built on logistic regression reconstructed annual forest cover from 1958 to 2016 [@depicker2021historical]. A landslide susceptibility model that responded to forest cover, calibrated on landslides mapped from images of 2000 to 2019, then estimated the landslide hazard of each year [@depicker2021historical]. In the Dja Forest Reserve of southern Cameroon, favourability functions, which rated how far local conditions favoured an event, mapped fire, poaching and forest loss [@farfan2019spatial]. The three maps were averaged into a threat index and combined with a wildlife index into a map of risk to wildlife [@farfan2019spatial]. Poaching and wildlife records came from ranger patrols in 2015 and 2016, and forest loss and fire for 2001 to 2014 came from satellite data [@farfan2019spatial]. Across the same region of Cameroon, maps of avoided erosion modelled from the eight land cover products agreed less than their hotspots of forest gain and loss [@lenhardt2026effects].
+
+Socioeconomic drivers entered few of the models above. Across 121 spatially explicit econometric studies, "Population is consistently associated with greater deforestation and poverty is consistently associated with lower deforestation" [@busch2017what]. The same meta-analysis found that "Timber activity, land tenure security, community forest management, and community demographics are not consistently associated with either higher or lower deforestation" [@busch2017what]. Among 52 countries, those with a higher gross domestic product per person lost forest more slowly, a pattern that did not hold within countries [@adam2026wealth]. In most of the 52, local wealth had no discernible effect on the expected rate of forest loss [@adam2026wealth]. In the Democratic Republic of the Congo, that rate rose 17.0 per cent per standard deviation of local wealth (95 per cent confidence interval 5.7 to 29.4 per cent) [@adam2026wealth]. Verra's module VMD0055 named as location drivers "access to forests, slope, proximity to markets, proximity to existing industrial facilities or settlements, land management type" [@verra2024vmd0055]. The module asked for "one to five key variables" in each set of drivers [@verra2024vmd0055]. Little was known about whether drivers beyond that short list improved a risk map in the Democratic Republic of the Congo.
+
+@valle2020improved observed that most studies of the drivers of deforestation had aggregated pixels into larger units, such as municipalities, to reduce the size of the data. That aggregation lost fine-scale information, a loss that could matter most for drivers measured as distances, such as distance to roads [@valle2020improved]. A model of many correlated drivers also had to allow for forest loss that clustered in space. In the Brazilian Amazon, for windows of one to four years ending in 2019, deforestation was modelled as the share of each grid cell's pixels that were deforested [@jaffe2021forecasting]. The model was Bayesian and was fitted by integrated nested Laplace approximation (INLA), a fast numerical method [@rue2009approximate]. A smooth spatial surface let nearby cells share the forest loss that the predictors did not explain [@jaffe2021forecasting]. An effect for each cell took up the extra variation between cells that a binomial model could not [@jaffe2021forecasting]. From 20 predictors correlated at *r* below 0.6, one was removed at a time until no removal lowered the error of a spatial cross-validation [@jaffe2021forecasting]. Forest edge density showed the strongest effect on deforestation [@jaffe2021forecasting]. For the Altamira region, the root mean square error of a three-year forecast on 5 km cells was 0.08, about 189 ha per cell [@jaffe2021forecasting]. This study applied that design in Mai Ndombe province and tested its maps with the two tests of VT0007.
+
+Forest loss in Mai Ndombe province was mapped at 10 m from 2016 to 2026 and modelled on 5 km cells. The models were fitted to identify the main drivers of recent forest loss and to predict which cells were likely to lose a larger share of their forest. The main aim was to explore whether drivers beyond those Verra named [@verra2024vmd0055] improved a risk map of the province. The approach was designed to be repeated in other provinces and countries as new forest maps became available. The code of every step was published with the manuscript, with a link to each dataset.
+
+# Materials and Methods
+
+## Study area
+
+```{r}
+#| label: study-area
+#| echo: true
+#| output: false
+# GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
+fetch("https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip", "02.inputs/gadm/raw/gadm41_COD_1.json.zip")
+mai_ndombe <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE) |> dplyr::filter(NAME_1 == "Mai-Ndombe")
+# Placeholder for the whole Democratic Republic of the Congo as the study area, kept for later work. Run in place of the line above, the line below reads
+# the country as one area. The chunks pressure-sources, fig-study-area and coarse-grid still pick out Mai Ndombe on their own
+# mai_ndombe <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE) |> dplyr::summarise(NAME_1 = "Democratic Republic of the Congo")
+# Areas of the country and of Mai Ndombe, and the level 2 boundaries of its territories and towns
+# GADM version 4.1, level 2 boundaries, https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip
+fetch("https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip", "02.inputs/gadm/raw/gadm41_COD_2.json.zip")
+level2 <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_2.json.zip", quiet = TRUE)
+# Areas are measured in the Africa Albers equal-area projection, because sf measures longitude and latitude on a sphere, which put Mai Ndombe 0.4 per cent high
+area_km2 <- c(country = sum(as.numeric(sf::st_area(sf::st_transform(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE), "ESRI:102022")))),
+  mai_ndombe = as.numeric(sf::st_area(sf::st_transform(mai_ndombe, "ESRI:102022")))) / 1e6
+```
+
+Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.mark = ",")` km² in the west of the Democratic Republic of the Congo (@fig-study-area), in `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Territoire"))` territories and `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Ville"))` towns [@gadm2022gadm]. The study treated 2016 to 2021 as the calibration period of VT0007, over which a risk map was fitted. The years 2021 to 2026 formed its confirmation period, over which the map was tested [@verra2024vt0007].
+
+## Training samples
+
+```{r}
+#| label: glance-samples
+#| echo: true
+#| output: false
+# GLanCE training dataset, version 1, Boston University
+# https://doi.org/10.34911/rdnt.x4xfh3
+fetch("https://data.source.coop/boston-university/bu-glance/bu_glance_training_dataV1.parquet", "02.inputs/glance/raw/bu_glance_training_dataV1.parquet")
+bb <- sf::st_bbox(mai_ndombe)
+samples <- arrow::read_parquet("02.inputs/glance/raw/bu_glance_training_dataV1.parquet", col_select = c("Glance_ID", "Lon", "Lat", "Start_Year", "End_Year", "Glance_Class_ID_level1")) |>
+  dplyr::filter(dplyr::between(Lon, bb[["xmin"]], bb[["xmax"]]), dplyr::between(Lat, bb[["ymin"]], bb[["ymax"]])) |>
+  sf::st_as_sf(coords = c("Lon", "Lat"), crs = 4326) |>
+  sf::st_filter(mai_ndombe) |>
+  dplyr::mutate(class = c("Water", "Snow", "Developed", "Barren", "Trees", "Shrub", "Herbaceous")[Glance_Class_ID_level1])
+```
+
+Training data came from version 1 of the GLanCE training dataset, whose units each carried one of seven broad land cover classes for a span of years [@stanimirova2023global]. The `r nrow(samples)` units inside Mai Ndombe were kept. Of these, `r sum(samples$Start_Year <= 2018 & samples$End_Year >= 2018)` were labelled for 2018, so the maps of 2016, 2021 and 2026 assumed that each unit had kept its class in those years.
+
+## Forest maps
+
+For each of 2016, 2021 and 2026, a median composite of Sentinel-2 Level-1C scenes was built at 10 m in Earth Engine. Pixels were masked where Cloud Score+ fell below 0.6 [@Pasquarella_2023]. The 2026 composite ran to 18 November. Each composite held six reflectance bands, the normalised difference vegetation index and elevation.
+
+A random forest of 500 trees was trained on 70% of the GLanCE units and tested on the other 30%. Each year's map was classified from its own composite. Forest was the Trees class, and a pixel counted as forest at a date only where it was forest at every earlier date.
+
+```{r}
+#| label: forest-maps
+#| echo: true
+#| output: false
+# Earth Engine is read through the first of these Pythons that exists, the MacPorts Python 3.12, which holds the earthengine-api package on this Mac,
+# or the system Python that the first runs used. Either replaces a RETICULATE_PYTHON set elsewhere, which may name a Python without the package
+Sys.setenv(RETICULATE_PYTHON = Filter(file.exists, c("/opt/local/bin/python3.12", "/usr/bin/python3"))[1])
+ee <- reticulate::import("ee")
+ee$Initialize(project = "manuscripts-december")
+region <- ee$Geometry(reticulate::import("json")$loads(as.character(geojsonsf::sfc_geojson(sf::st_geometry(mai_ndombe)))), NULL, FALSE)
+xy <- sf::st_coordinates(samples)
+points <- ee$FeatureCollection(purrr::map(seq_len(nrow(xy)), \(i) ee$Feature(ee$Geometry$Point(c(xy[i, 1], xy[i, 2])), list(class = as.integer(samples$Glance_Class_ID_level1[i])))))$randomColumn("split", 2026L)
+classes <- sort(unique(as.integer(samples$Glance_Class_ID_level1)))
+# Harmonized Sentinel-2 MSI, Level-1C (TOA)
+# https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_HARMONIZED
+# Cloud Score+ S2_HARMONIZED V1
+# https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_CLOUD_SCORE_PLUS_V1_S2_HARMONIZED
+# NASA SRTM Digital Elevation 30m
+# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003
+composite <- function(start, end) {
+s2 <- ee$ImageCollection("COPERNICUS/S2_HARMONIZED")$filterBounds(region)$filterDate(start, end)$linkCollection(ee$ImageCollection("GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED"), list("cs"))$map(\(im) im$updateMask(im$select("cs")$gte(0.6)))$select(c("B2", "B3", "B4", "B8", "B11", "B12"))$median()
+s2$addBands(s2$normalizedDifference(c("B8", "B4"))$rename("NDVI"))$addBands(ee$Image("USGS/SRTMGL1_003")$rename("DEM"))
+}
+years <- tibble::tibble(year = c(2016L, 2021L, 2026L), start = c("2016-01-01", "2021-01-01", "2026-01-01"), end = c("2017-01-01", "2022-01-01", "2026-11-18"))
+if (!"projects/manuscripts-december/assets/deforisk-congo" %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets"))$assets, "name")) ee$data$createAsset(list(type = "FOLDER"), "projects/manuscripts-december/assets/deforisk-congo")
+made <- c(purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name"), purrr::map_chr(purrr::keep(ee$data$getTaskList(), \(t) t$state %in% c("READY", "RUNNING")), \(t) paste0("projects/manuscripts-december/assets/deforisk-congo/", t$description)))
+if (!file.exists("03.outputs/TBL/forest-map-accuracy.csv") || !all(paste0("projects/manuscripts-december/assets/deforisk-congo/landcover_", years$year) %in% made)) {
+accuracy <- purrr::pmap(years, \(year, start, end) {
+image <- composite(start, end)
+sampled <- image$sampleRegions(collection = points, properties = list("class", "split"), scale = 10L, tileScale = 4L)
+forest <- ee$Classifier$smileRandomForest(500L)$train(sampled$filter(ee$Filter$lt("split", 0.7)), "class", image$bandNames())
+if (!paste0("projects/manuscripts-december/assets/deforisk-congo/landcover_", year) %in% made) ee$batch$Export$image$toAsset(image = image$classify(forest)$toByte()$clip(region), description = paste0("landcover_", year), assetId = paste0("projects/manuscripts-december/assets/deforisk-congo/landcover_", year), region = region$bounds(), scale = 10L, crs = "EPSG:32734", maxPixels = 1e11)$start()
+matrix <- sampled$filter(ee$Filter$gte("split", 0.7))$classify(forest)$errorMatrix("class", "classification", as.list(classes))
+tibble::tibble(year, class = classes, producers = unlist(matrix$producersAccuracy()$getInfo()), consumers = unlist(matrix$consumersAccuracy()$getInfo()), overall = matrix$accuracy()$getInfo(), kappa = matrix$kappa()$getInfo())
+}) |> purrr::list_rbind()
+readr::write_excel_csv(accuracy, "03.outputs/TBL/forest-map-accuracy.csv")
+}
+```
+
+```{r}
+#| label: pressure-sources
+#| echo: true
+#| output: false
+# A box around Mai Ndombe with a margin of 0.5 degrees covers the distance layers, and a box that adds Kinshasa province with a margin of 1.5 degrees covers the routes to Kinshasa and to the markets just outside the province, Mbandaka among them
+# GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
+near <- unname(sf::st_bbox(mai_ndombe)) + c(-0.5, -0.5, 0.5, 0.5)
+reach <- unname(sf::st_bbox(dplyr::filter(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE), NAME_1 %in% c("Mai-Ndombe", "Kinshasa")))) + c(-1.5, -1.5, 1.5, 1.5)
+# GADM version 4.1, level 2 boundaries of the Democratic Republic of the Congo
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip
+fetch("https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip", "02.inputs/gadm/raw/gadm41_COD_2.json.zip")
+territories <- sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_2.json.zip", quiet = TRUE) |> dplyr::filter(NAME_1 == "Mai-Ndombe")
+# Modelled gridded population estimates for the Kinshasa, Kongo-Central, Kwango, Kwilu, and Mai-Ndombe provinces in the Democratic Republic of the Congo, version 2.0, WorldPop
+# https://data.worldpop.org/repo/wopr/COD/population/v2.0/, https://doi.org/10.5258/SOTON/WP00669
+fetch("https://data.worldpop.org/repo/wopr/COD/population/v2.0/COD_population_v2_0_gridded.zip", "02.inputs/worldpop/raw/COD_population_v2_0_gridded.zip")
+# Bottom-up gridded population estimates for Maï-Ndombe Province in the Democratic Republic of Congo, version 4.4, WorldPop
+# https://data.worldpop.org/repo/wopr/COD/population/v4.4/Province/Mai_Ndombe/, https://doi.org/10.5258/SOTON/WP00867
+fetch("https://data.worldpop.org/repo/wopr/COD/population/v4.4/Province/Mai_Ndombe/COD_Mai_Ndombe_province_population_v4.4_gridded.zip", "02.inputs/worldpop/raw/COD_Mai_Ndombe_province_population_v4.4_gridded.zip")
+# GRID3 layers are read in pages of 2,000 features, each kept as a file so that a stopped download resumes, and merged when every page is in
+fetch_features <- function(service, box, file) if (!file.exists(file)) {
+  query <- paste0(service, "/FeatureServer/0/query?where=1%3D1&geometry=", paste(box, collapse = "%2C"), "&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outSR=4326")
+  pages <- file.path(sub("\\.gpkg$", "", file), sprintf("page_%04d.geojson", seq_len(ceiling(jsonlite::fromJSON(paste0(query, "&returnCountOnly=true&f=json"))$count / 2000))))
+  # The server sometimes answers a page with an error message instead of features, so such a page is deleted and asked for again, up to three times
+  purrr::iwalk(pages, \(page, i) for (attempt in 1:3) {
+    fetch(paste0(query, "&outFields=*&orderByFields=OBJECTID&resultOffset=", (i - 1L) * 2000L, "&resultRecordCount=2000&f=geojson"), page)
+    if (!startsWith(readChar(page, 9), "{\"error\"")) break
+    file.remove(page)
+    Sys.sleep(30)
+  })
+  features <- purrr::map(pages, \(page) dplyr::mutate(sf::st_read(page, quiet = TRUE), dplyr::across(!geometry, as.character))) |> dplyr::bind_rows()
+  sf::st_write(features, sub("\\.gpkg$", "-part.gpkg", file), delete_dsn = TRUE, quiet = TRUE)
+  file.rename(sub("\\.gpkg$", "-part.gpkg", file), file)
+}
+# GRID3 COD - Settlement Names v9.0, Center for International Earth Science Information Network and GRID3
+# https://data.grid3.org/datasets/f4a459a34e43476a9a9671c4095bddd9/about, https://doi.org/10.7916/77t0-h465
+fetch_features("https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/GRID3_COD_settlement_names_v9_0", near, "02.inputs/grid3/raw/settlement_names_v9_0.gpkg")
+# GRID3 COD - Roads v1.0, Center for International Earth Science Information Network and GRID3
+# https://data.grid3.org/datasets/b489c28df02247e3b227dc1adee1dad4/about, https://doi.org/10.7916/00gb-e164
+fetch_features("https://services3.arcgis.com/BU6Aadhn6tbBEdyk/arcgis/rest/services/GRID3_COD_roads_v1_0", reach, "02.inputs/grid3/raw/roads_v1_0.gpkg")
+# Congo Basin Forest Roads, January 2019 to December 2024, Slagter et al. (2024)
+# https://gee-community-catalog.org/projects/forest_roads/, https://doi.org/10.1016/j.rse.2024.114380
+if (!file.exists("02.inputs/forestroads/raw/forest_roads_2019_2024.geojson")) fetch(ee$FeatureCollection("projects/wurnrt-loggingroads/assets/distribution/forestroads_afr_2019-01_2024-12")$filterBounds(ee$Geometry$Rectangle(reach))$getDownloadURL("geojson"), "02.inputs/forestroads/raw/forest_roads_2019_2024.geojson")
+# GRIP4 Global Roads Inventory Project, Africa, Meijer et al. (2018), GLOBIO, PBL Netherlands Environmental Assessment Agency
+# https://gee-community-catalog.org/projects/grip/, https://doi.org/10.1088/1748-9326/aabd42
+if (!file.exists("02.inputs/grip4/raw/grip4_africa.geojson")) fetch(ee$FeatureCollection("projects/sat-io/open-datasets/GRIP4/Africa")$filterBounds(ee$Geometry$Rectangle(reach))$getDownloadURL("geojson"), "02.inputs/grip4/raw/grip4_africa.geojson")
+# Bing Maps mined roads, Middle Africa, release of 28 April 2025, Microsoft
+# https://github.com/microsoft/RoadDetections, https://usaminedroads.z19.web.core.windows.net/drops/2025.04.28/Middle_Africa.zip
+fetch("https://usaminedroads.z19.web.core.windows.net/drops/2025.04.28/Middle_Africa.zip", "02.inputs/msroads/raw/Middle_Africa.zip")
+if (!file.exists("02.inputs/msroads/raw/msroads_cod.gpkg")) {
+  # Each line holds a country code and one road as GeoJSON, and the roads of the Democratic Republic of the Congo are kept
+  if (!file.exists("02.inputs/msroads/raw/msroads_cod.geojsonl")) {
+    lines <- readr::read_tsv(unz("02.inputs/msroads/raw/Middle_Africa.zip", "Middle_Africa.tsv"), col_names = c("iso3", "feature"), col_types = "cc", quote = "") |> dplyr::filter(iso3 == "COD")
+    writeLines(lines$feature, "02.inputs/msroads/raw/msroads_cod-part.geojsonl")
+    file.rename("02.inputs/msroads/raw/msroads_cod-part.geojsonl", "02.inputs/msroads/raw/msroads_cod.geojsonl")
+  }
+  # GDAL copies the roads into a GeoPackage without holding them in memory, which a read into R did not manage on a machine with 8 GB
+  sf::gdal_utils("vectortranslate", "02.inputs/msroads/raw/msroads_cod.geojsonl", "02.inputs/msroads/raw/msroads_cod-part.gpkg", options = c("-f", "GPKG"))
+  file.rename("02.inputs/msroads/raw/msroads_cod-part.gpkg", "02.inputs/msroads/raw/msroads_cod.gpkg")
+}
+# Share of Kinshasa's charcoal volume, sold by the wholesalers surveyed, that came from each territory of Mai Ndombe, Figure 9 on page 23 of Dubiez et al. (2021)
+# http://agritrop.cirad.fr/600203/1/20220106_Rapport_Filie%CC%80re_bois_e%CC%81nergie_Kinshasa_CIRAD_Vf.pdf
+charcoal <- tibble::tribble(~NAME_2, ~share, "Kutu", 11.0, "Oshwe", 4.9, "Inongo", 0.6, "Kwamouth", 0.5)
+# The other territories were absent from the figure and take a share of 0
+territories <- dplyr::left_join(territories, charcoal, by = "NAME_2") |> dplyr::mutate(share = dplyr::coalesce(share, 0))
+# Free Flowing Rivers, HydroSHEDS, WWF, the reaches with a mean discharge of 100 m³/s or more
+# https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers
+if (!file.exists("02.inputs/hydrosheds/raw/rivers.geojson")) fetch(ee$FeatureCollection("WWF/HydroSHEDS/v1/FreeFlowingRivers")$filterBounds(ee$Geometry$Rectangle(reach))$filter(ee$Filter$gte("DIS_AV_CMS", 100))$select(list("DIS_AV_CMS"))$getDownloadURL("geojson"), "02.inputs/hydrosheds/raw/rivers.geojson")
+# HydroLAKES version 1.0, the lakes of 10 km² or more, served by the Earth Engine community catalog
+# https://gee-community-catalog.org/projects/hydrolakes/
+if (!file.exists("02.inputs/hydrolakes/raw/lakes.geojson")) fetch(ee$FeatureCollection("projects/sat-io/open-datasets/HydroLakes/lake_poly_v10")$filterBounds(ee$Geometry$Rectangle(reach))$filter(ee$Filter$gte("Lake_area", 10))$select(list("Lake_name", "Lake_area"))$getDownloadURL("geojson"), "02.inputs/hydrolakes/raw/lakes.geojson")
+```
+
+```{r}
+#| label: edge-distance
+#| echo: true
+#| output: false
+# Distance from non-forest at the start of each period, built at 10 m as VT0007 builds it, where forest in 2021 counts only if the 2016 map was forest too
+lc_grid <- ee$data$getAsset("projects/manuscripts-december/assets/deforisk-congo/landcover_2016")$bands[[1]]$grid
+landcover <- purrr::map(c(`2016` = 2016L, `2021` = 2021L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/landcover_", y)))
+nonforest <- list(`2016` = landcover[["2016"]]$neq(5L), `2021` = landcover[["2016"]]$neq(5L)$Or(landcover[["2021"]]$neq(5L)))
+made <- c(purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name"), purrr::map_chr(purrr::keep(ee$data$getTaskList(), \(t) t$state %in% c("READY", "RUNNING")), \(t) paste0("projects/manuscripts-december/assets/deforisk-congo/", t$description)))
+purrr::iwalk(nonforest, \(nf, y) if (!paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y) %in% made) ee$batch$Export$image$toAsset(image = nf$fastDistanceTransform(1024L, "pixels", "squared_euclidean")$sqrt()$multiply(lc_grid$affineTransform$scaleX)$round()$toUint16()$updateMask(landcover[["2016"]]$mask()), description = paste0("edge_distance_", y), assetId = paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y), region = region$bounds(), crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e11)$start())
+```
+
+```{r}
+#| label: forest-change
+#| echo: true
+#| output: false
+# Forest change in VT0007's terms. Forest is the Trees class, and a pixel counts as forest at a date only if it was forest at every earlier date.
+# The change code is 3 for forest at all three dates, 2 for forest cleared between 2021 and 2026, 1 for forest cleared between 2016 and 2021 and 0 for non-forest in 2016
+trees <- purrr::map(c(`2016` = 2016L, `2021` = 2021L, `2026` = 2026L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/landcover_", y))$eq(5L))
+forest_2021 <- trees[["2016"]]$And(trees[["2021"]])
+change <- trees[["2016"]]$add(forest_2021)$add(forest_2021$And(trees[["2026"]]))$rename("change")
+# The area of each change class at 10 m runs as an Earth Engine task, because the province holds about 1.3 billion pixels
+area_asset <- "projects/manuscripts-december/assets/deforisk-congo/forest_change_area"
+listed_here <- c(purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name"), purrr::map_chr(purrr::keep(ee$data$getTaskList(), \(t) t$state %in% c("READY", "RUNNING")), \(t) paste0("projects/manuscripts-december/assets/deforisk-congo/", t$description)))
+if (!area_asset %in% listed_here) {
+  # One band of pixel area for each change code, summed, because a table asset stores numbers but not lists
+  areas <- ee$Image$cat(purrr::map(0:3, \(k) ee$Image$pixelArea()$updateMask(change$eq(k))$rename(paste0("area_", k))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "forest_change_area", assetId = area_asset)$start()
+}
+if (!file.exists("03.outputs/TBL/forest-change-area.csv") && area_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
+  sums <- ee$FeatureCollection(area_asset)$first()$toDictionary()$getInfo()
+  readr::write_excel_csv(tibble::tibble(change = 0:3, km2 = purrr::map_dbl(0:3, \(k) sums[[paste0("area_", k)]]) / 1e6), "03.outputs/TBL/forest-change-area.csv")
+}
+```
+
+```{r}
+#| label: tbl-forest-change
+#| tbl-cap: "Forest area, Mai Ndombe, 2016, 2021 and 2026, from the 10 m maps."
+#| echo: true
+areas <- readr::read_csv("03.outputs/TBL/forest-change-area.csv", show_col_types = FALSE)
+km2 <- purrr::set_names(areas$km2, areas$change)
+forest_change <- tibble::tibble(Year = c(2016L, 2021L, 2026L), `Forest (km²)` = c(sum(km2[c("1", "2", "3")]), sum(km2[c("2", "3")]), km2[["3"]])) |>
+  dplyr::mutate(`Share of province (%)` = 100 * `Forest (km²)` / sum(km2))
+readr::write_excel_csv(forest_change, "03.outputs/TBL/tbl-forest-change.csv")
+fmt_tbl(dplyr::mutate(forest_change, `Forest (km²)` = prettyNum(round(`Forest (km²)`), big.mark = ","), `Share of province (%)` = sprintf("%.1f", `Share of province (%)`)), right = c("Forest (km²)", "Share of province (%)"))
+```
+
+## Forest loss
+
+Forest loss was labelled from three products that mapped trees every year, independently of the maps of this study. They were Dynamic World [@brown2022dynamic], the Esri and Impact Observatory maps [@karra2021global] and Tropical Moist Forest [@vancutsem2021long]. Dynamic World's class for a year was the most common class over that year's scenes. In Tropical Moist Forest, undisturbed, degraded and regrowing forest counted as trees.
+
+A product marked forest loss in a pixel where it showed trees in the first year of a period and none in the last. Esri and Impact Observatory began in 2017 and ended in 2025, and Tropical Moist Forest ended in 2024, so each took the nearest years it held. Forest loss was counted only inside the 10 m forest at the start of each period. A pixel was labelled as forest loss where at least two of the three products agreed.
+
+```{r}
+#| label: reference-change
+#| echo: true
+#| output: false
+# Clearing from three independent products, each counted only inside the forest of the 10 m maps at the start of the period, because global land cover
+# products disagreed widely in the Congo Basin and most of all over savanna (Renaudineau et al., 2025; Castle et al., 2026)
+# Dynamic World V1, Google and World Resources Institute, the most common class over each year's Sentinel-2 scenes, trees coded 1
+# https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1, https://doi.org/10.1038/s41597-022-01307-4
+dw_trees <- \(start, end) ee$ImageCollection("GOOGLE/DYNAMICWORLD/V1")$filterBounds(region)$filterDate(start, end)$select("label")$mode()$eq(1L)
+# Esri and Impact Observatory 10 m annual land use and land cover, served by the Earth Engine community catalog, trees coded 2, first year 2017
+# https://gee-community-catalog.org/projects/S2TSLULC/, https://doi.org/10.1109/IGARSS47720.2021.9553499
+io_trees <- \(year) ee$ImageCollection("projects/sat-io/open-datasets/landcover/ESRI_Global-LULC_10m_TS")$filterDate(sprintf("%d-01-01", year), sprintf("%d-01-01", year + 1L))$mosaic()$select("b1")$eq(2L)
+# Tropical Moist Forest annual change, version 2024, Joint Research Centre, forest coded 1 undisturbed, 2 degraded and 4 regrowth, last year 2024
+# https://forobs.jrc.ec.europa.eu/TMF, https://doi.org/10.1126/sciadv.abe1603
+tmf_forest <- \(year) { b <- ee$ImageCollection("projects/JRC/TMF/v1_2024/AnnualChanges")$mosaic()$select(sprintf("Dec%d", year)); b$eq(1L)$Or(b$eq(2L))$Or(b$eq(4L)) }
+start_forest <- list(p1 = trees[["2016"]], p2 = forest_2021)
+cleared_by <- list(
+  p1 = list(dw = dw_trees("2016-01-01", "2017-01-01")$And(dw_trees("2021-01-01", "2022-01-01")$Not()), io = io_trees(2017L)$And(io_trees(2021L)$Not()), tmf = tmf_forest(2016L)$And(tmf_forest(2021L)$Not())),
+  p2 = list(dw = dw_trees("2021-01-01", "2022-01-01")$And(dw_trees("2026-01-01", "2026-11-18")$Not()), io = io_trees(2021L)$And(io_trees(2025L)$Not()), tmf = tmf_forest(2021L)$And(tmf_forest(2024L)$Not())))
+agreement <- purrr::imap(cleared_by, \(x, k) ee$Image(0L)$add(x$dw$unmask(0))$add(x$io$unmask(0))$add(x$tmf$unmask(0))$updateMask(start_forest[[k]])$rename(paste0("agree_", k)))
+reference_asset <- "projects/manuscripts-december/assets/deforisk-congo/reference_change_area_10m"
+if (!reference_asset %in% listed_here) {
+  bands <- list()
+  for (k in names(cleared_by)) {
+    bands[[paste0(k, "_ours")]] <- change$eq(if (k == "p1") 1L else 2L)
+    for (s in names(cleared_by[[k]])) bands[[paste0(k, "_", s)]] <- cleared_by[[k]][[s]]$And(start_forest[[k]])
+    for (n in 1:3) bands[[paste0(k, "_agree", n)]] <- agreement[[k]]$gte(n)
+  }
+  # Areas are summed on the 10 m grid of the forest maps, as in forest-change, so each product is counted pixel by pixel inside the same forest
+  areas <- ee$Image$cat(unname(purrr::imap(bands, \(b, n) ee$Image$pixelArea()$updateMask(b)$rename(n))))$reduceRegion(reducer = ee$Reducer$sum(), geometry = region, crs = lc_grid$crsCode, crsTransform = c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY), maxPixels = 1e13, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = ee$FeatureCollection(list(ee$Feature(region$centroid(1), areas))), description = "reference_change_area_10m", assetId = reference_asset)$start()
+}
+if (!file.exists("03.outputs/TBL/reference-change-area.csv") && reference_asset %in% purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")) {
+  sums <- ee$FeatureCollection(reference_asset)$first()$toDictionary()$getInfo()
+  readr::write_excel_csv(tibble::tibble(measure = names(sums), km2 = unlist(sums) / 1e6), "03.outputs/TBL/reference-change-area.csv")
+}
+```
+
+```{r}
+#| label: tbl-reference-change
+#| tbl-cap: "Forest loss inside the 10 m forest of Mai Ndombe by each product and by their agreement, km². DW, Dynamic World; IO, Esri and Impact Observatory; TMF, Tropical Moist Forest."
+#| echo: true
+reference <- readr::read_csv("03.outputs/TBL/reference-change-area.csv", show_col_types = FALSE) |>
+  tidyr::separate_wider_delim(measure, "_", names = c("period", "source"))
+# Each area as the Results print it, rounded to the nearest km² with a thousands comma
+ref_km2 <- \(p, s) prettyNum(round(reference$km2[reference$period == p & reference$source == s]), big.mark = ",")
+reference_table <- reference |>
+  tidyr::pivot_wider(names_from = period, values_from = km2) |>
+  dplyr::mutate(Source = c(ours = "10 m maps of this study", dw = "DW, 2016 to 2021 and 2021 to 2026", io = "IO, 2017 to 2021 and 2021 to 2025", tmf = "TMF, 2016 to 2021 and 2021 to 2024",
+    agree1 = "At least one product", agree2 = "At least two products", agree3 = "All three products")[source]) |>
+  dplyr::arrange(match(source, c("ours", "dw", "io", "tmf", "agree1", "agree2", "agree3"))) |>
+  dplyr::transmute(Source, `First period` = p1, `Second period` = p2)
+readr::write_excel_csv(reference_table, "03.outputs/TBL/tbl-reference-change.csv")
+fmt_tbl(dplyr::mutate(reference_table, dplyr::across(-Source, \(x) prettyNum(round(x), big.mark = ","))), right = c("First period", "Second period"))
+```
+
+## Grid cells
+
+```{r}
+#| label: cell-counts
+#| echo: true
+#| output: false
+# Cleared and total 10 m pixels in each 5 km cell, as Jaffé et al. (2021) counted cleared and total 30 m pixels in the 5 km cells of their Altamira region.
+# Cells are 5 km squares of the land cover map's projection, so every 10 m pixel falls inside one cell, and total counts every pixel inside the province.
+# A pixel counts as cleared where at least two of the three products agree, inside the forest at the start of the period, as Seamus set on 29 November 2026.
+# Each period's agreement is saved as a 10 m image on the grid of the land cover maps first, because sampling the 2021 to 2026 agreement straight from
+# the products ran out of memory twice in Earth Engine
+grid_10m <- c(lc_grid$affineTransform$scaleX, 0, lc_grid$affineTransform$translateX, 0, lc_grid$affineTransform$scaleY, lc_grid$affineTransform$translateY)
+agreement_assets <- c(p1 = "projects/manuscripts-december/assets/deforisk-congo/agreement_2016_2021", p2 = "projects/manuscripts-december/assets/deforisk-congo/agreement_2021_2026")
+purrr::iwalk(agreement_assets, \(a, k) if (!a %in% listed_here) ee$batch$Export$image$toAsset(image = agreement[[k]]$toByte(), description = basename(a),
+  assetId = a, region = region$bounds(), crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e11)$start())
+# Each cell also carries two measures of the forest edge at the start of each period. edge_m sums the distance of every forest pixel from non-forest,
+# the distance VT0007 uses, and sides counts the sides a forest pixel shares with a non-forest pixel, the edge length behind Jaffé's edge density
+edge <- purrr::map(c(`2016` = 2016L, `2021` = 2021L), \(y) ee$Image(paste0("projects/manuscripts-december/assets/deforisk-congo/edge_distance_", y)))
+sides_kernel <- ee$Kernel$fixed(3L, 3L, list(list(0L, 1L, 0L), list(1L, 0L, 1L), list(0L, 1L, 0L)))
+edge_sides <- purrr::map(start_forest, \(f) f$Not()$unmask(0L)$convolve(sides_kernel)$multiply(f))
+cells_asset <- "projects/manuscripts-december/assets/deforisk-congo/cells_5km"
+saved <- purrr::map_chr(ee$data$listAssets(list(parent = "projects/manuscripts-december/assets/deforisk-congo"))$assets, "name")
+if (!cells_asset %in% listed_here && all(agreement_assets %in% saved)) {
+  stack <- ee$Image$cat(list(ee$Image(1L)$rename("total"),
+    start_forest$p1$rename("forest_p1"), start_forest$p2$rename("forest_p2"),
+    ee$Image(agreement_assets[["p1"]])$gte(2L)$rename("cleared_p1"), ee$Image(agreement_assets[["p2"]])$gte(2L)$rename("cleared_p2"),
+    edge[["2016"]]$multiply(start_forest$p1)$rename("edge_m_p1"), edge[["2021"]]$multiply(start_forest$p2)$rename("edge_m_p2"),
+    edge_sides$p1$rename("sides_p1"), edge_sides$p2$rename("sides_p2")))$unmask(0L)$updateMask(landcover[["2016"]]$mask())
+  cells <- region$coveringGrid(ee$Projection(lc_grid$crsCode), 5000L)
+  counts <- stack$reduceRegions(collection = cells, reducer = ee$Reducer$sum()$unweighted(), crs = lc_grid$crsCode, crsTransform = grid_10m, tileScale = 4L)
+  ee$batch$Export$table$toAsset(collection = counts, description = "cells_5km", assetId = cells_asset)$start()
+}
+# The finished table is read once into a CSV, one row per cell with at least one pixel inside the province, located by its centre in the map projection
+# and in longitude and latitude, the coordinates Jaffé's k-means blocks and mesh used
+if (!file.exists("03.outputs/TBL/cells-5km.csv") && cells_asset %in% saved) {
+  fetch(ee$FeatureCollection(cells_asset)$getDownloadURL("geojson"), "03.outputs/TBL/cells-5km.geojson")
+  cells_sf <- sf::st_read("03.outputs/TBL/cells-5km.geojson", quiet = TRUE) |> dplyr::filter(total > 0)
+  centre <- sf::st_centroid(sf::st_geometry(sf::st_transform(cells_sf, lc_grid$crsCode)))
+  readr::write_excel_csv(dplyr::bind_cols(
+    tibble::as_tibble(sf::st_coordinates(centre)) |> dplyr::rename(x = X, y = Y),
+    tibble::as_tibble(sf::st_coordinates(sf::st_transform(centre, 4326))) |> dplyr::rename(lon = X, lat = Y),
+    sf::st_drop_geometry(cells_sf)[, c("total", "forest_p1", "forest_p2", "cleared_p1", "cleared_p2", "edge_m_p1", "edge_m_p2", "sides_p1", "sides_p2")]),
+    "03.outputs/TBL/cells-5km.csv")
+  file.remove("03.outputs/TBL/cells-5km.geojson")
+}
+```
+
+Forest loss was counted in square cells of 5 km, the smallest grid of @jaffe2021forecasting. Each cell had two counts, its 10 m forest pixels at the start of each period and those lost during it. The response was the share of a cell's forest that was lost, the pixels of forest loss out of the forest pixels. @jaffe2021forecasting divided by every pixel in the cell, but dividing by forest pixels ranked cells by the risk each forest pixel faced. VT0007 used a risk map in that way. Every cell with forest in 2016 was a candidate for the fit, with or without forest loss, `r prettyNum(sum(readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE)$forest_p1 > 0), big.mark = ",")` cells in all.
+
+```{r}
+#| label: map-backdrop
+#| echo: true
+#| output: false
+# Background layers for the maps, drawn as in the map templates at https://github.com/seamusrobertmurphy/map-templates, over Mai Ndombe with
+# 300 km around it, which holds a frame at 1:5,000,000
+backdrop_box <- sf::st_bbox(sf::st_buffer(sf::st_transform(mai_ndombe, lc_grid$crsCode), 300000))
+# Maps are drawn in the land cover map's projection with the kilometre as its unit, as the maps of the beetle study did, so the grid is labelled in km
+map_crs <- sf::st_crs(sub("+units=m ", "+units=km ", sf::st_crs(lc_grid$crsCode)$proj4string, fixed = TRUE))
+to_km <- function(x) {
+  if (!inherits(x, "SpatRaster")) return(sf::st_transform(x, map_crs))
+  terra::ext(x) <- as.vector(terra::ext(x)) / 1000
+  terra::crs(x) <- map_crs$wkt
+  x
+}
+# NASA SRTM Digital Elevation 30m, read at 500 m for the relief shading
+# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003, https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1_NC.003
+if (!file.exists("02.inputs/srtm/raw/srtm_500m.tif")) fetch(ee$Image("USGS/SRTMGL1_003")$getDownloadURL(list(region = ee$Geometry$Rectangle(as.numeric(backdrop_box), lc_grid$crsCode, FALSE),
+  crs = lc_grid$crsCode, crs_transform = c(500, 0, floor(backdrop_box[["xmin"]] / 500) * 500, 0, -500, ceiling(backdrop_box[["ymax"]] / 500) * 500), format = "GEO_TIFF")),
+  "02.inputs/srtm/raw/srtm_500m.tif")
+# Relief lit from the north-west at 45 degrees, with heights tripled so that the low relief of the basin shows
+map_dem <- terra::rast("02.inputs/srtm/raw/srtm_500m.tif") * 3
+map_relief <- to_km(terra::shade(terra::terrain(map_dem, "slope", unit = "radians"), terra::terrain(map_dem, "aspect", unit = "radians"), angle = 45, direction = 315))
+# Natural Earth, Admin 0 countries and populated places at 1:10 million
+# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+fetch("https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip", "02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip")
+fetch("https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places.zip", "02.inputs/naturalearth/raw/ne_10m_populated_places.zip")
+# Natural Earth, Admin 0 countries at 1:10 million, only those of Africa, so that no country far outside the projection's zone is drawn in it
+# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+map_countries <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip", quiet = TRUE) |> dplyr::filter(CONTINENT == "Africa") |> to_km()
+# Natural Earth, populated places at 1:10 million. The towns named are those of the Democratic Republic of the Congo
+# https://www.naturalearthdata.com/downloads/10m-cultural-vectors/
+map_towns <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_populated_places.zip", quiet = TRUE) |> dplyr::filter(ADM0_A3 == "COD") |>
+  sf::st_transform(lc_grid$crsCode) |> sf::st_filter(sf::st_as_sfc(backdrop_box)) |> to_km()
+# GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
+map_provinces <- to_km(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE))
+# Free Flowing Rivers, HydroSHEDS, WWF, the reaches with a mean discharge of 100 m³/s or more, saved by pressure-sources
+# https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers
+map_rivers <- to_km(sf::st_read("02.inputs/hydrosheds/raw/rivers.geojson", quiet = TRUE))
+# HydroLAKES version 1.0, the lakes of 10 km² or more, saved by pressure-sources
+# https://gee-community-catalog.org/projects/hydrolakes/
+map_lakes <- to_km(sf::st_read("02.inputs/hydrolakes/raw/lakes.geojson", quiet = TRUE))
+map_lakes$label <- ifelse(nzchar(map_lakes$Lake_name), paste("Lac", map_lakes$Lake_name), NA)
+# The province's outline and box, which set the frame of every map
+province_line <- to_km(mai_ndombe)
+province_box <- sf::st_bbox(province_line)
+# Each frame ends 8 km east of the province and is centred on it from north to south, so the space to the west, outside the province, holds the key
+frame_at <- \(across, down) sf::st_bbox(c(xmin = province_box[["xmax"]] + 8 - unname(across), ymin = mean(province_box[c("ymin", "ymax")]) - unname(down) / 2,
+  xmax = province_box[["xmax"]] + 8, ymax = mean(province_box[c("ymin", "ymax")]) + unname(down) / 2), crs = map_crs)
+# Every map is printed at 1:5,000,000 in a slot of 6.25 by 3.85 inches
+map_scale <- 5e6
+slot <- c(width = 6.25, height = 3.85)
+# The frame of a saved map, in inches across and down, is the black line at least 60 per cent as long as the image
+frame_inches <- function(file) {
+  img <- png::readPNG(file)
+  dark <- img[, , 1] < 0.2 & img[, , 2] < 0.2 & img[, , 3] < 0.2
+  cols <- which(colMeans(dark) > 0.6)
+  rows <- which(rowMeans(dark) > 0.6)
+  c(across = (max(cols) - min(cols) + 1) / 300, down = (max(rows) - min(rows) + 1) / 300)
+}
+```
+
+```{r}
+#| label: fig-study-area
+#| fig-cap: "Mai Ndombe province, in the west of the Democratic Republic of the Congo, at 1:5,000,000. Each 5 km cell shows the share of its area inside the province that was forest in 2016. Red line, Mai Ndombe province; dotted lines, its territories; dashed lines, provinces; solid lines, countries. Turquoise marks rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. The inset places the province, in red, in the Democratic Republic of the Congo."
+#| echo: true
+#| fig-width: 6.25
+#| fig-height: 3.85
+#| out-width: "6.25in"
+# The share of each 5 km cell's area inside the province that was forest in 2016, from cell-counts, with cell centres put back on the 5 km grid
+forest_cells <- readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE) |>
+  dplyr::mutate(x = round((x - 2500) / 5000) * 5000 + 2500, y = round((y - 2500) / 5000) * 5000 + 2500)
+forest_raster <- terra::rast(data.frame(x = forest_cells$x / 1000, y = forest_cells$y / 1000, forest = 100 * forest_cells$forest_p1 / forest_cells$total),
+  type = "xyz", crs = map_crs$wkt)
+forest_scale <- tmap::tm_scale_intervals(breaks = c(0, 1e-9, 25, 50, 75, 100), values = c("#f3eddc", "#c7e9c0", "#74c476", "#31a354", "#006d2c"),
+  labels = c("None", "Up to 25", "25 to 50", "50 to 75", "Over 75"))
+# GADM version 4.1, level 2 boundaries, the territories and town of Mai Ndombe, read by study-area
+# https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_2.json.zip
+map_territories <- to_km(dplyr::filter(level2, NAME_1 == "Mai-Ndombe"))
+cod <- dplyr::filter(map_countries, ADM0_A3 == "COD")
+area_map <- function(frame) {
+  locator <- tmap::tm_shape(map_countries, bbox = sf::st_bbox(sf::st_buffer(sf::st_as_sfc(sf::st_bbox(cod)), 100))) + tmap::tm_polygons(fill = "grey95", col = "grey60", lwd = 0.3) +
+    tmap::tm_shape(cod) + tmap::tm_polygons(fill = "grey80", col = "grey30", lwd = 0.4) +
+    tmap::tm_shape(province_line) + tmap::tm_polygons(fill = "red", col = "red", lwd = 0.3) +
+    tmap::tm_shape(sf::st_as_sfc(frame)) + tmap::tm_borders(col = "black", lwd = 0.7)
+  # Towns closer than 15 km to the frame and lake names closer than 40 km are left out, as in fig-forest-loss
+  inside <- purrr::map(c(towns = -15, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
+  tmap::tm_shape(map_relief, bbox = frame) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
+    tmap::tm_shape(forest_raster) + tmap::tm_raster(col = "forest", col.scale = forest_scale, col.legend = tmap::tm_legend(title = "Forest in 2016 (%)", group_id = "key")) +
+    tmap::tm_shape(map_lakes) + tmap::tm_polygons(fill = "turquoise", col = "turquoise4", lwd = 0.3) +
+    tmap::tm_shape(map_rivers) + tmap::tm_lines(col = "turquoise3", lwd = 0.7) +
+    # Territory lines are white and lake names sit on a pale box, so both read over the dark green of dense forest
+    tmap::tm_shape(map_territories) + tmap::tm_borders(col = "white", lwd = 0.8, lty = "dotted") +
+    tmap::tm_shape(map_provinces) + tmap::tm_borders(col = "grey35", lwd = 0.4, lty = "dashed") +
+    tmap::tm_shape(map_countries) + tmap::tm_borders(col = "grey20", lwd = 0.9) +
+    tmap::tm_shape(province_line) + tmap::tm_borders(col = "red", lwd = 1.5) +
+    tmap::tm_shape(sf::st_filter(dplyr::filter(map_lakes, !is.na(label)), inside$lakes)) + tmap::tm_labels("label", size = 0.5, col = "turquoise4", fontface = "italic", ymod = -1.6,
+      bgcol = "white", bgcol_alpha = 0.6) +
+    tmap::tm_shape(sf::st_filter(map_towns, inside$towns)) + tmap::tm_dots(size = 0.08, fill = "black") +
+    tmap::tm_labels("NAME", size = 0.5, col = "grey5", bgcol = "white", bgcol_alpha = 0.6, xmod = 0.4, options = tmap::opt_tm_labels(just = "left", point.label = FALSE, remove_overlap = TRUE)) +
+    tmap::tm_grid(lines = TRUE, lwd = 0.2, labels.size = 0.5) +
+    tmap::tm_scalebar(breaks = c(0, 50), text.size = 0.45, allow_clipping = TRUE, group_id = "key") +
+    tmap::tm_credits(paste0("1:", format(map_scale, big.mark = ",", scientific = FALSE), "\nGrid in km\n", lc_grid$crsCode), size = 0.45, col = "grey20", group_id = "key") +
+    tmap::tm_inset(locator, height = 4, width = 4, group_id = "key") +
+    tmap::tm_components("key", position = tmap::tm_pos_in("left", "top"), stack = "vertical", frame_combine = TRUE, bg.color = "white") +
+    tmap::tm_compass(type = "4star", size = 1.5, color.dark = "gray60", text.color = "gray60", position = tmap::tm_pos_in("right", "top")) +
+    tmap::tm_layout(frame = TRUE, asp = 0, inner.margins = 0, outer.margins = c(0.06, 0.05, 0.005, 0.01), legend.text.size = 0.45, legend.title.size = 0.55, component.autoscale = FALSE)
+}
+# The map is saved at its print size and its frame set again until the printed scale agrees with 1:5,000,000 within one per cent, as in fig-forest-loss
+study_file <- file.path(tempdir(), "study-area.png")
+frame <- frame_at(diff(province_box[c("xmin", "xmax")]) + 180, diff(province_box[c("ymin", "ymax")]) + 50)
+for (i in 1:4) {
+  tmap::tmap_save(area_map(frame), study_file, width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
+  size <- frame_inches(study_file)
+  measured <- 1000 * c(across = frame[["xmax"]] - frame[["xmin"]], down = frame[["ymax"]] - frame[["ymin"]]) / (size * 0.0254)
+  if (all(abs(measured / map_scale - 1) < 0.01)) break
+  frame <- frame_at(size[["across"]] * 0.0254 * map_scale / 1000, size[["down"]] * 0.0254 * map_scale / 1000)
+}
+stopifnot(all(abs(measured / map_scale - 1) < 0.01), frame[["xmin"]] <= province_box[["xmin"]] - 100, frame[["ymin"]] <= province_box[["ymin"]],
+  frame[["ymax"]] >= province_box[["ymax"]])
+cowplot::ggdraw() + cowplot::draw_image(study_file) + ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+```
+
+```{r}
+#| label: coarse-grid
+#| echo: true
+#| output: false
+# VT0007 section 5.5 tests each risk map on a coarse grid of Thiessen polygons the size of the median REDD project, or 100,000 ha where that is unknown,
+# and 100,000 ha was set by Seamus on 27 December 2026. The grid follows create_thiessen_polygon in model_evaluation.py of UDef-ARP, the implementation
+# of VT0007 by Clark Labs, https://github.com/ClarkCGA/UDef-ARP. Points sit 3,162 pixels of 10 m apart, counted from the corner of the land cover map
+# and running one step past each side, and a polygon is kept only if more than 99.9 per cent of the largest polygon's area lies inside the province,
+# which removes the irregular polygons at the border as VT0007 directs
+step_m <- (floor(sqrt(1e5 * 1e4)) %/% 10) * 10
+offsets <- \(n_pixels) seq(-step_m, n_pixels * 10 + step_m - 1, by = step_m)
+lattice <- expand.grid(x = lc_grid$affineTransform$translateX + offsets(lc_grid$dimensions$width), y = lc_grid$affineTransform$translateY - offsets(lc_grid$dimensions$height))
+lattice <- sf::st_as_sf(lattice, coords = c("x", "y"), crs = lc_grid$crsCode)
+thiessen <- sf::st_sf(geometry = sf::st_collection_extract(sf::st_voronoi(sf::st_union(lattice), envelope = sf::st_as_sfc(sf::st_bbox(lattice)))))
+thiessen <- suppressWarnings(sf::st_intersection(thiessen, sf::st_geometry(sf::st_transform(mai_ndombe, lc_grid$crsCode))))
+coarse <- thiessen[as.numeric(sf::st_area(thiessen)) > 0.999 * max(as.numeric(sf::st_area(thiessen))), ] |> dplyr::mutate(coarse_id = dplyr::row_number())
+json <- reticulate::import("json")
+# Each coarse cell and each division goes to Earth Engine with its number, the coarse cells in the map projection so their edges stay straight in it
+coarse_ee <- ee$FeatureCollection(purrr::map(seq_len(nrow(coarse)), \(i) ee$Feature(ee$Geometry(json$loads(as.character(geojsonsf::sfc_geojson(sf::st_geometry(coarse)[i]))), lc_grid$crsCode, FALSE), list(coarse_id = i))))
+divisions <- dplyr::filter(level2, NAME_1 == "Mai-Ndombe") |> dplyr::mutate(division = dplyr::row_number())
+division_ee <- ee$FeatureCollection(purrr::map(seq_len(nrow(divisions)), \(i) ee$Feature(ee$Geometry(json$loads(as.character(geojsonsf::sfc_geojson(sf::st_geometry(divisions)[i]))), NULL, FALSE), list(division = i))))
+```
+
+```{r}
+#| label: benchmark-nrt
+#| echo: true
+#| output: false
+# VT0007 section 5.3.1.1. The negligible risk threshold (NRT) is the distance from non-forest in 2016 within which 99.5 per cent of the clearing of 2016 to 2026
+# fell. As VT0007 directs, and as nrt_calculation in vulnerability_map.py of UDef-ARP does, the histogram takes only pixels cleared over 2016 to 2026,
+# with bins as wide as the 10 m pixels starting at 10 m, the smallest distance of a forest pixel
+cleared <- purrr::map(agreement_assets, \(a) ee$Image(a)$gte(2L)$unmask(0L))
+cleared_hrp <- cleared$p1$Or(cleared$p2)$And(start_forest$p1)
+nrt_asset <- "projects/manuscripts-december/assets/deforisk-congo/nrt_histogram"
+if (!nrt_asset %in% listed_here) {
+  bins <- ee$Array(edge[["2016"]]$updateMask(cleared_hrp)$rename("distance")$reduceRegion(reducer = ee$Reducer$fixedHistogram(10, 65540, 6553L), geometry = region,
+    crs = lc_grid$crsCode, crsTransform = grid_10m, maxPixels = 1e13, tileScale = 4L)$get("distance"))$toList()
+  # A table asset cannot hold an array, so each bin is saved as its own row with the bin's lower edge and its count of cleared pixels
+  rows <- ee$FeatureCollection(bins$map(reticulate::py_func(\(b) ee$Feature(region$centroid(1), list(lower = ee$List(b)$get(0L), n = ee$List(b)$get(1L))))))
+  ee$batch$Export$table$toAsset(collection = rows, description = "nrt_histogram", assetId = nrt_asset)$start()
+}
+if (!file.exists("03.outputs/TBL/vt0007-nrt-histogram.csv") && nrt_asset %in% saved) {
+  fetch(ee$FeatureCollection(nrt_asset)$getDownloadURL("csv", list("lower", "n")), tmp <- tempfile(fileext = ".csv"))
+  readr::write_excel_csv(dplyr::arrange(readr::read_csv(tmp, show_col_types = FALSE), lower), "03.outputs/TBL/vt0007-nrt-histogram.csv")
+}
+# The NRT is the midpoint of the first bin at which the cumulative share reaches 99.5 per cent, rounded down to a whole metre as UDef-ARP rounds it
+if (file.exists("03.outputs/TBL/vt0007-nrt-histogram.csv")) {
+  nrt_bins <- readr::read_csv("03.outputs/TBL/vt0007-nrt-histogram.csv", show_col_types = FALSE)
+  nrt <- floor(nrt_bins$lower[which(cumsum(nrt_bins$n) / sum(nrt_bins$n) >= 0.995)[1]] + 5)
+}
+```
+
+```{r}
+#| label: vt0007-counts
+#| echo: true
+#| output: false
+# Forest and cleared 10 m pixels at the start of each period, counted in every 5 km cell by benchmark class, division and coarse cell, so that every step
+# of VT0007 for the benchmark and the alternative maps runs in R from these counts. The benchmark classes follow VT0007 equations (1) and (2), 29 classes
+# in a geometric series between 10 m and the NRT, numbered 2 to 30 towards the edge, and class 1 beyond the NRT. Both periods use the same limits,
+# the 2021 to 2026 classes measured from non-forest in 2021, as VT0007 section 5.3.2.1 directs. A division is one of the 11 territories and towns of GADM
+# level 2, the administrative divisions one level below the province that VT0007 asks for, and coarse cell 0 is forest outside the coarse grid
+count_assets <- c(p1 = "projects/manuscripts-december/assets/deforisk-congo/vt0007_counts_p1", p2 = "projects/manuscripts-december/assets/deforisk-congo/vt0007_counts_p2")
+if (exists("nrt")) {
+  class_limits <- nrt * ((10 / nrt)^(1 / 29))^(0:28)
+  division_image <- division_ee$reduceToImage(list("division"), ee$Reducer$first())$unmask(0L)
+  coarse_image <- coarse_ee$reduceToImage(list("coarse_id"), ee$Reducer$first())$unmask(0L)
+  cells_fc <- region$coveringGrid(ee$Projection(lc_grid$crsCode), 5000L)
+  for (k in names(count_assets)) {
+    distance <- edge[[if (k == "p1") "2016" else "2021"]]
+    benchmark_class <- purrr::reduce(class_limits, \(img, l) img$add(distance$lt(l)), .init = ee$Image(1L))
+    key <- benchmark_class$multiply(100000L)$add(division_image$multiply(1000L))$add(coarse_image)
+    stack <- ee$Image$cat(list(ee$Image(1L)$rename("forest"), cleared[[k]]$rename("cleared"), key$toInt()$rename("key")))$updateMask(start_forest[[k]])
+    counted <- stack$reduceRegions(collection = cells_fc, reducer = ee$Reducer$sum()$`repeat`(2L)$group(groupField = 2L, groupName = "key"),
+      crs = lc_grid$crsCode, crsTransform = grid_10m, tileScale = 4L)
+    # A table asset cannot hold a cell's list of groups, so each group becomes its own row, located at the cell's centre in the map projection
+    rows <- counted$map(\(f) {
+      centre <- f$geometry()$centroid(1, ee$Projection(lc_grid$crsCode))
+      xy <- ee$List(centre$coordinates())
+      ee$FeatureCollection(ee$List(f$get("groups"))$map(reticulate::py_func(\(g) {
+        sums <- ee$List(ee$Dictionary(g)$get("sum"))
+        ee$Feature(centre, list(x = xy$get(0L), y = xy$get(1L), key = ee$Dictionary(g)$get("key"), forest = sums$get(0L), cleared = sums$get(1L)))
+      })))
+    })$flatten()
+    if (!count_assets[[k]] %in% listed_here) ee$batch$Export$table$toAsset(collection = rows, description = basename(count_assets[[k]]), assetId = count_assets[[k]])$start()
+  }
+}
+# Each finished table is read once into a CSV, one row per 5 km cell and key, with the cell located by its centre in the map projection
+for (k in names(count_assets)) {
+  file <- sprintf("03.outputs/TBL/vt0007-counts-%s.csv", k)
+  if (!file.exists(file) && count_assets[[k]] %in% saved) {
+    fetch(ee$FeatureCollection(count_assets[[k]])$getDownloadURL("csv", list("x", "y", "key", "forest", "cleared")), tmp <- tempfile(fileext = ".csv"))
+    readr::write_excel_csv(dplyr::mutate(readr::read_csv(tmp, show_col_types = FALSE), class = key %/% 100000, division = (key %% 100000) %/% 1000,
+      coarse = key %% 1000, .keep = "unused"), file)
+  }
+}
+```
+
+```{r}
+#| label: vt0007-benchmark
+#| echo: true
+#| output: false
+# VT0007 sections 5.3 and 5.5 as one function, run here on the benchmark and later on each alternative map. The relative frequency of a modelling region,
+# a class within a division, is the share of its 2016 forest cleared over 2016 to 2021 (section 5.3.1). Fitted clearing in a coarse cell sums each region's
+# forest times its relative frequency times 0.01 ha, the area of a 10 m pixel (section 5.5.1). The prediction gives the regions of 2021 the frequencies of
+# 2016 to 2021 and scales them to the clearing of 2021 to 2026, capping each pixel at 0.01 ha and scaling again until the adjustment ratio is at most
+# 1.00001 (section 5.3.2.3). Each test is the median absolute error over the coarse cells, in hectares (sections 5.5.1 and 5.5.2)
+vt0007_test <- function(fit, pred, pixel_ha = 0.01) {
+  rf <- dplyr::summarise(fit, rf = sum(cleared) / sum(forest), .by = c(class, division))
+  fitted <- dplyr::left_join(fit, rf, by = c("class", "division")) |> dplyr::filter(coarse > 0) |>
+    dplyr::summarise(actual = sum(cleared) * pixel_ha, model = sum(forest * rf) * pixel_ha, .by = coarse)
+  # A region of 2021 that held no forest in 2016 takes the frequency of its class across all divisions, and the forest this affects is reported
+  pred <- dplyr::left_join(pred, rf, by = c("class", "division")) |>
+    dplyr::left_join(dplyr::summarise(fit, rf_class = sum(cleared) / sum(forest), .by = class), by = "class") |>
+    dplyr::mutate(filled = is.na(rf), rf = dplyr::coalesce(rf, rf_class, 0))
+  expected <- sum(pred$cleared) * pixel_ha
+  density <- pred$rf * pixel_ha
+  ratios <- expected / sum(pred$forest * density)
+  repeat {
+    density <- pmin(density * dplyr::last(ratios), pixel_ha)
+    ratios <- c(ratios, expected / sum(pred$forest * density))
+    if (dplyr::last(ratios) <= 1.00001) break
+  }
+  predicted <- dplyr::mutate(pred, model = forest * density) |> dplyr::filter(coarse > 0) |>
+    dplyr::summarise(actual = sum(cleared) * pixel_ha, model = sum(model), .by = coarse)
+  list(fit = fitted, prediction = predicted, medae_fit = median(abs(fitted$actual - fitted$model)),
+    medae_prediction = median(abs(predicted$actual - predicted$model)), ratio = ratios[1], rounds = length(ratios) - 1,
+    filled_ha = sum(pred$forest[pred$filled]) * pixel_ha)
+}
+# Classes 1 to 30 of VT0007 section 5.4.1 for a map scaled from 0 to 1. Each map is rescaled to 1 to 2 by its own maximum, as UDef-ARP rescales it,
+# and the 29 limits between classes are 3 minus 2 to the power i/30, so class 1 is the lowest and widest and class 30 the highest and narrowest
+geometric_class <- \(p) 1L + rowSums(outer(1 + p / max(p), 3 - 2^((1:29) / 30), ">"))
+# The 5 km cell of each row, as an index on the 5 km grid, because centres carried through longitude and latitude can differ by a fraction of a metre
+grid_index <- \(d) dplyr::mutate(d, ix = round((x - 2500) / 5000), iy = round((y - 2500) / 5000))
+if (all(file.exists(sprintf("03.outputs/TBL/vt0007-counts-%s.csv", c("p1", "p2"))))) {
+  counts <- purrr::map(c(p1 = "p1", p2 = "p2"), \(k) grid_index(readr::read_csv(sprintf("03.outputs/TBL/vt0007-counts-%s.csv", k), show_col_types = FALSE)))
+  benchmark <- vt0007_test(counts$p1, counts$p2)
+}
+```
+
+## Candidate drivers
+
+```{r}
+#| label: drivers-ee
+#| echo: true
+#| output: false
+# Drivers from datasets that Earth Engine hosts, for every 5 km cell at the start of each period, each measured the way Jaffé et al. (2021) measured that kind
+# of driver in LandscapeMetrics.R of https://github.com/rojaff/AmazonDeforestation. A share is the mean over the cell's pixels inside the province, a count is
+# the sum over them, a distance runs from the cell's centre to the nearest feature, and a surface is the median within 2,500 m of the centre. A dynamic
+# driver is read for the start year of each period, 2016 or 2021, or for the five years before it.
+cells_tbl <- readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE) |> dplyr::mutate(cell = dplyr::row_number())
+centre <- \(i) ee$Geometry$Point(list(cells_tbl$x[i], cells_tbl$y[i]), lc_grid$crsCode)
+squares_ee <- ee$FeatureCollection(purrr::map(cells_tbl$cell, \(i) ee$Feature(ee$Geometry$Rectangle(list(cells_tbl$x[i] - 2500, cells_tbl$y[i] - 2500,
+  cells_tbl$x[i] + 2500, cells_tbl$y[i] + 2500), lc_grid$crsCode, FALSE), list(cell = i))))
+centres_ee <- ee$FeatureCollection(purrr::map(cells_tbl$cell, \(i) ee$Feature(centre(i), list(cell = i))))
+buffers_ee <- ee$FeatureCollection(purrr::map(cells_tbl$cell, \(i) ee$Feature(centre(i)$buffer(2500), list(cell = i))))
+inside <- landcover[["2016"]]$mask()
+# A finer feature pixel marks the coarser pixel that holds it, so that distances can be measured on a coarser grid. Earth Engine reads at most about
+# 8,000 fine pixels across for each block of 256 coarse ones, so the 30 m pasture map is marked at 300 m rather than at 1 km
+mark <- \(feature) feature$unmask(0L)$reduceResolution(ee$Reducer$max(), FALSE, 65535L)
+# Tropical Moist Forest annual change, version 2024, Joint Research Centre, coded 2 for degraded forest and 4 for regrowth
+# https://forobs.jrc.ec.europa.eu/TMF, https://doi.org/10.1126/sciadv.abe1603
+tmf_year <- \(y) ee$ImageCollection("projects/JRC/TMF/v1_2024/AnnualChanges")$mosaic()$select(sprintf("Dec%d", y))$setDefaultProjection(lc_grid$crsCode, NULL, 30)
+# Dynamic World V1, the most common class over the year, crops coded 4
+# https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1, https://doi.org/10.1038/s41597-022-01307-4
+dw_crops <- \(y) ee$ImageCollection("GOOGLE/DYNAMICWORLD/V1")$filterBounds(region)$filterDate(sprintf("%d-01-01", y), sprintf("%d-01-01", y + 1L))$select("label")$mode()$eq(4L)$setDefaultProjection(lc_grid$crsCode, NULL, 10)
+# GHS-BUILT-S R2023A and GHS-SMOD R2023A, European Commission Joint Research Centre, epochs 2015 and 2020, towns coded 21 and above in GHS-SMOD
+# https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_BUILT_S, https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_SMOD_V2-0
+ghs <- \(name, y) ee$Image(sprintf("JRC/GHSL/P2023A/%s/%d", name, if (y == 2016L) 2015L else 2020L))
+# World Database on Protected Areas, UNEP-WCMC and IUCN, polygons designated by the start year
+# https://developers.google.com/earth-engine/datasets/catalog/WCMC_WDPA_current_polygons
+wdpa <- ee$FeatureCollection("WCMC/WDPA/current/polygons")$filterBounds(region$buffer(3e5))
+# Global Pasture Watch cultivated grassland probability, 30 m, Parente et al. (2024). Pixels the model did not predict are masked, and they are set to 0,
+# as Spatial_CV_FullModel_v2.R of Jaffé et al. (2021) set a missing pasture share to 0
+# https://developers.google.com/earth-engine/datasets/catalog/projects_global-pasture-watch_assets_ggc-30m_v1_cultiv-grassland_p, https://doi.org/10.5281/zenodo.13890401
+pasture <- \(y) ee$ImageCollection("projects/global-pasture-watch/assets/ggc-30m/v1/cultiv-grassland_p")$filterDate(sprintf("%d-01-01", y), sprintf("%d-01-01", y + 1L))$first()$select("probability")$divide(100)$unmask(0)
+# FIRMS active fires from MODIS, NASA, days with a detection in the five years before the start year
+# https://developers.google.com/earth-engine/datasets/catalog/FIRMS
+fire_days <- \(y) ee$ImageCollection("FIRMS")$filterBounds(region)$filterDate(sprintf("%d-01-01", y - 5L), sprintf("%d-01-01", y))$select("T21")$count()
+# GHS-POP R2023A, European Commission Joint Research Centre, people per 100 m cell at the epochs 2010, 2015 and 2020, for the change over the five years before each start
+# https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_POP, https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE
+ghs_pop <- \(epoch) ee$Image(sprintf("JRC/GHSL/P2023A/GHS_POP/%d", epoch))$select("population_count")
+# VIIRS nighttime day/night band annual composites V2.1, Earth Observation Group, average radiance
+# https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_ANNUAL_V21
+lights <- \(y) ee$ImageCollection("NOAA/VIIRS/DNB/ANNUAL_V21")$filterDate(sprintf("%d-01-01", y), sprintf("%d-01-01", y + 1L))$first()$select("average")
+# NASA SRTM Digital Elevation 30m, slope in degrees
+# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003
+slope_deg <- ee$Terrain$slope(ee$Image("USGS/SRTMGL1_003"))
+# Free-flowing rivers of HydroSHEDS, WWF, every river reach
+# https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers, https://doi.org/10.1038/s41586-019-1111-9
+rivers <- ee$FeatureCollection("WWF/HydroSHEDS/v1/FreeFlowingRivers")$filterBounds(region$buffer(1e5))
+driver_assets <- purrr::map(c(p1 = "p1", p2 = "p2"), \(k) sprintf("projects/manuscripts-december/assets/deforisk-congo/drivers_ee_%s_%s", c("shares", "fires", "people", "medians", "near_100m", "near_300m", "near_1km"), k) |>
+  rlang::set_names(c("shares", "fires", "people", "medians", "near_100m", "near_300m", "near_1km")))
+for (k in c("p1", "p2")) {
+  y <- if (k == "p1") 2016L else 2021L
+  protected <- ee$Image(0L)$paint(wdpa$filter(ee$Filter$lte("STATUS_YR", y)), 1L)
+  shares <- ee$Image$cat(list(dw_crops(y)$rename("crop_share"), ghs("GHS_BUILT_S", y)$select("built_surface")$divide(1e4)$rename("built_share"),
+    protected$rename("protected_share"), tmf_year(y - 1L)$eq(2L)$rename("degraded_share"),
+    pasture(y)$rename("pasture_share")))$updateMask(inside)
+  medians <- ee$Image$cat(list(lights(y)$rename("lights"), slope_deg$rename("slope")))
+  # The features each distance is measured to are first saved as a one-byte image, at 100 m over the province and 50 km around it for features found
+  # throughout it, and at 300 m or 1 km over 300 km around it for sparse ones, so that the distance at each cell centre sees every feature within reach
+  marks <- list(
+    near_100m = list(scale = 100, margin = 5e4, image = ee$Image$cat(list(mark(dw_crops(y))$rename("crop"),
+      mark(tmf_year(y - 1L)$eq(4L))$rename("secondary"), ee$Image(0L)$paint(rivers, 1L, 1L)$rename("river")))),
+    near_1km = list(scale = 1000, margin = 3e5, image = ee$Image$cat(list(ghs("GHS_SMOD_V2-0", y)$gte(21L)$rename("town"), protected$rename("protected"),
+      fire_days(y)$unmask(0L)$gt(0L)$rename("fire")))),
+    near_300m = list(scale = 300, margin = 3e5, image = mark(pasture(y)$gte(0.5))$rename("pasture")))
+  marks_asset <- \(s) sprintf("projects/manuscripts-december/assets/deforisk-congo/drivers_ee_marks_%s_%s", s, k)
+  for (s in names(marks)) if (!marks_asset(s) %in% listed_here) ee$batch$Export$image$toAsset(image = marks[[s]]$image$unmask(0L)$toByte(),
+    description = basename(marks_asset(s)), assetId = marks_asset(s), region = region$bounds()$buffer(marks[[s]]$margin)$bounds(), crs = lc_grid$crsCode,
+    scale = marks[[s]]$scale, maxPixels = 1e10)$start()
+  # Distance in metres from each centre to the nearest marked pixel, band by band, on the saved image's own grid
+  near <- \(s) {
+    saved_marks <- ee$Image(marks_asset(s))
+    ee$Image$cat(purrr::map(saved_marks$bandNames()$getInfo(), \(b) saved_marks$select(b)$fastDistanceTransform(1024L, "pixels", "squared_euclidean")$sqrt()$
+      multiply(marks[[s]]$scale)$rename(paste0(b, "_m"))))$reduceRegions(collection = centres_ee, reducer = ee$Reducer$first(), crs = lc_grid$crsCode, scale = marks[[s]]$scale)
+  }
+  runs <- list(
+    shares = \() shares$reduceRegions(collection = squares_ee, reducer = ee$Reducer$mean(), crs = lc_grid$crsCode, scale = 30, tileScale = 4L),
+    fires = \() fire_days(y)$unmask(0L)$updateMask(inside)$reduceRegions(collection = squares_ee, reducer = ee$Reducer$sum()$setOutputs(list("fire_days")), crs = lc_grid$crsCode, scale = 1000),
+    people = \() ee$Image$cat(list(ghs_pop(if (y == 2016L) 2010L else 2015L)$rename("people_before"), ghs_pop(if (y == 2016L) 2015L else 2020L)$rename("people_start")))$updateMask(inside)$reduceRegions(collection = squares_ee, reducer = ee$Reducer$sum(), crs = lc_grid$crsCode, scale = 100),
+    medians = \() medians$reduceRegions(collection = buffers_ee, reducer = ee$Reducer$median(), crs = lc_grid$crsCode, scale = 30, tileScale = 4L),
+    near_100m = \() near("near_100m"), near_300m = \() near("near_300m"), near_1km = \() near("near_1km"))
+  runs <- runs[!names(runs) %in% names(marks)[!purrr::map_lgl(names(marks), \(s) marks_asset(s) %in% saved)]]
+  for (r in names(runs)) if (!driver_assets[[k]][[r]] %in% listed_here) ee$batch$Export$table$toAsset(collection = runs[[r]](),
+    description = basename(driver_assets[[k]][[r]]), assetId = driver_assets[[k]][[r]])$start()
+}
+# Each period's seven finished tables are joined by cell into one CSV
+for (k in c("p1", "p2")) {
+  file <- sprintf("03.outputs/TBL/drivers-ee-%s.csv", k)
+  if (!file.exists(file) && all(driver_assets[[k]] %in% saved)) {
+    parts <- purrr::map(driver_assets[[k]], \(a) {
+      fetch(ee$FeatureCollection(a)$getDownloadURL("csv"), tmp <- tempfile(fileext = ".csv"))
+      dplyr::select(readr::read_csv(tmp, show_col_types = FALSE), -dplyr::any_of(c("system:index", ".geo"))) |>
+        # A one-band image reduced to one output names its column after the reducer, so the fire days and the pasture distance take their own names
+        dplyr::rename(dplyr::any_of(c(fire_days = "sum", pasture_m = "first")))
+    })
+    joined <- purrr::reduce(parts, dplyr::full_join, by = "cell")
+    readr::write_excel_csv(joined, file)
+  }
+}
+```
+
+```{r}
+#| label: pressure-layers
+#| echo: true
+#| output: false
+# The 100 m grid nests ten by ten pixels of the 10 m land cover maps from the same origin
+grid100 <- terra::rast(xmin = lc_grid$affineTransform$translateX, xmax = lc_grid$affineTransform$translateX + 100 * ceiling(lc_grid$dimensions$width / 10), ymin = lc_grid$affineTransform$translateY - 100 * ceiling(lc_grid$dimensions$height / 10), ymax = lc_grid$affineTransform$translateY, resolution = 100, crs = lc_grid$crsCode)
+cell_km2 <- prod(terra::res(grid100)) / 1e6
+# A layer is written to a -part.tif file and renamed when complete, so a stopped render builds it again
+save_rast <- function(x, file) {
+  dir.create(dirname(file), showWarnings = FALSE, recursive = TRUE)
+  terra::writeRaster(x, sub("\\.tif$", "-part.tif", file), overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
+  file.rename(sub("\\.tif$", "-part.tif", file), file)
+}
+# Population density in people per km², from counts summed onto the 100 m cells
+# Modelled gridded population estimates for the Kinshasa, Kongo-Central, Kwango, Kwilu, and Mai-Ndombe provinces in the Democratic Republic of the Congo, version 2.0, WorldPop
+# https://data.worldpop.org/repo/wopr/COD/population/v2.0/, https://doi.org/10.5258/SOTON/WP00669
+if (!file.exists("03.outputs/TIF/population_2018.tif")) save_rast(terra::project(terra::rast("/vsizip/02.inputs/worldpop/raw/COD_population_v2_0_gridded.zip/COD_population_v2_0_gridded/COD_population_v2_0_gridded.tif"), grid100, method = "sum") / cell_km2, "03.outputs/TIF/population_2018.tif")
+# Bottom-up gridded population estimates for Maï-Ndombe Province in the Democratic Republic of Congo, version 4.4, WorldPop
+# https://data.worldpop.org/repo/wopr/COD/population/v4.4/Province/Mai_Ndombe/, https://doi.org/10.5258/SOTON/WP00867
+if (!file.exists("03.outputs/TIF/population_2024.tif")) save_rast(terra::project(terra::rast("/vsizip/02.inputs/worldpop/raw/COD_Mai_Ndombe_province_population_v4.4_gridded.zip/COD_Mai_Ndombe_province_population_v4.4_gridded/COD_Mai_Ndombe_province_population_v4_4_gridded.tif"), grid100, method = "sum") / cell_km2, "03.outputs/TIF/population_2024.tif")
+```
+
+```{r}
+#| label: travel-time
+#| echo: true
+#| output: false
+# Hours to Kinshasa's urban centre by the fastest route over GRID3 roads and boat routes and the forest roads opened before 2021, on foot elsewhere
+# The 100 m grid covers the routes to Kinshasa and shares the origin of the pressure grid
+grid_reach <- terra::rast(terra::align(terra::ext(terra::project(terra::vect(terra::ext(reach[1], reach[3], reach[2], reach[4]), crs = "EPSG:4326"), lc_grid$crsCode)), grid100, snap = "out"), resolution = 100, crs = lc_grid$crsCode)
+# Global friction surface, walking only, 2019, Malaria Atlas Project, from Weiss et al. (2020)
+# https://developers.google.com/earth-engine/datasets/catalog/projects_malariaatlasproject_assets_accessibility_friction_surface_2019_v5_1_walking_only, https://doi.org/10.1038/s41591-020-1059-1
+walking <- ee$Image("projects/malariaatlasproject/assets/accessibility/friction_surface/2019_v5_1_walking_only")
+if (!file.exists("02.inputs/map/raw/friction_walking_2019.tif")) fetch(walking$getDownloadURL(list(region = ee$Geometry$Rectangle(reach), crs = "EPSG:4326", crs_transform = walking$projection()$getInfo()$transform, format = "GEO_TIFF")), "02.inputs/map/raw/friction_walking_2019.tif")
+# GHS-SMOD R2023A, degree of urbanisation settlement model, 2020, European Commission Joint Research Centre
+# https://developers.google.com/earth-engine/datasets/catalog/JRC_GHSL_P2023A_GHS_SMOD_V2-0, https://doi.org/10.2905/A0DF7A6F-49DE-46EA-9BDE-563437A6E2BA
+if (!file.exists("02.inputs/ghsl/raw/smod_2020.tif")) fetch(ee$ImageCollection("JRC/GHSL/P2023A/GHS_SMOD_V2-0")$filter(ee$Filter$eq("system:index", "2020"))$first()$getDownloadURL(list(region = ee$Geometry$Rectangle(reach), crs = "EPSG:4326", scale = 1000L, format = "GEO_TIFF")), "02.inputs/ghsl/raw/smod_2020.tif")
+# Friction in minutes per metre on any grid, the faster of the road and boat network and walking in each cell
+# Each GRID3 road and boat route keeps the speed GRID3 estimated for it, in km/h, and a road found only in the other three sources takes the median speed GRID3 gave its roads of class track
+# Boat routes beyond GRID3's water tracks, rivers with a mean flow of 300 m³/s or more and lakes of 10 km² or more
+# Free Flowing Rivers, HydroSHEDS, WWF, https://developers.google.com/earth-engine/datasets/catalog/WWF_HydroSHEDS_v1_FreeFlowingRivers
+# HydroLAKES version 1.0, https://gee-community-catalog.org/projects/hydrolakes/
+water_routes <- function() {
+  rivers <- terra::project(terra::vect("02.inputs/hydrosheds/raw/rivers.geojson"), lc_grid$crsCode)
+  list(rivers[rivers$DIS_AV_CMS >= 300, ], terra::project(terra::vect("02.inputs/hydrolakes/raw/lakes.geojson"), lc_grid$crsCode))
+}
+friction_on <- function(grid, walk_method) {
+  # GRID3 COD - Roads v1.0, Center for International Earth Science Information Network and GRID3
+  # https://data.grid3.org/datasets/b489c28df02247e3b227dc1adee1dad4/about, https://doi.org/10.7916/00gb-e164
+  roads <- terra::project(terra::vect("02.inputs/grid3/raw/roads_v1_0.gpkg"), lc_grid$crsCode)
+  roads$speed <- as.numeric(roads$speed_estimate)
+  track <- stats::median(roads$speed[roads$class == "track"], na.rm = TRUE)
+  # Congo Basin Forest Roads, January 2019 to December 2024, Slagter et al. (2024), opened before 2021
+  # https://gee-community-catalog.org/projects/forest_roads/, https://doi.org/10.1016/j.rse.2024.114380
+  forest_roads <- terra::vect("02.inputs/forestroads/raw/forest_roads_2019_2024.geojson")
+  # GRIP4 Global Roads Inventory Project, Africa, Meijer et al. (2018)
+  # https://gee-community-catalog.org/projects/grip/, https://doi.org/10.1088/1748-9326/aabd42
+  # Bing Maps mined roads, Middle Africa, release of 28 April 2025, Microsoft
+  # https://github.com/microsoft/RoadDetections
+  others <- list(forest_roads[forest_roads$Year < 2021, ], terra::vect("02.inputs/grip4/raw/grip4_africa.geojson"), terra::vect("02.inputs/msroads/raw/msroads_cod.gpkg"))
+  # GRID3 left out the Congo River and the Lukenie, so rivers with a mean flow of 300 m³/s or more and lakes of 10 km² or more are boat routes too,
+  # at the median speed GRID3 gave its water tracks, as Seamus set on 27 November 2026
+  boat <- stats::median(roads$speed[roads$class == "water track"], na.rm = TRUE)
+  speeds <- c(list(terra::rasterize(roads[!is.na(roads$speed) & roads$speed > 0, ], grid, field = "speed", fun = "max", touches = TRUE)), purrr::map(others, \(v) terra::rasterize(terra::project(v, lc_grid$crsCode), grid, touches = TRUE) * track),
+    purrr::map(water_routes(), \(v) terra::rasterize(v, grid, touches = TRUE) * boat))
+  min(60 / (max(terra::rast(speeds), na.rm = TRUE) * 1000), terra::project(terra::rast("02.inputs/map/raw/friction_walking_2019.tif"), grid, method = walk_method), na.rm = TRUE)
+}
+graph <- reticulate::import("skimage.graph")
+# Travel time to the nearest settlement of a given size runs scipy's Dijkstra search on a network built once from the 1 km grid, with each step to one of
+# the eight neighbours costing the mean friction of its two cells times the step's length, as MCP_Geometric counts it
+reticulate::py_run_string("
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import dijkstra
+def cost_graph(costs, step):
+    nr, nc = costs.shape
+    idx = np.arange(nr * nc).reshape(nr, nc)
+    flat = costs.ravel()
+    rows, cols, weights = [], [], []
+    for dr, dc in [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]:
+        a = idx[max(0, -dr):nr - max(0, dr), max(0, -dc):nc - max(0, dc)].ravel()
+        b = idx[max(0, dr):nr + min(0, dr) or None, max(0, dc):nc + min(0, dc) or None].ravel()
+        ok = np.isfinite(flat[a]) & np.isfinite(flat[b])
+        rows.append(a[ok]); cols.append(b[ok])
+        weights.append((flat[a][ok] + flat[b][ok]) / 2.0 * step * (np.sqrt(2.0) if dr and dc else 1.0))
+    return coo_matrix((np.concatenate(weights), (np.concatenate(rows), np.concatenate(cols))), shape=(nr * nc, nr * nc)).tocsr()
+def nearest_cost(network, shape, cells):
+    cost = dijkstra(network, indices=[int(r) * shape[1] + int(c) for r, c in cells], min_only=True)
+    cost[~np.isfinite(cost)] = np.nan
+    return cost.reshape(shape)
+")
+if (!file.exists("03.outputs/TIF/travel_time_kinshasa.tif")) {
+  # Kinshasa's urban centre is the largest patch of urban centre cells, class 30, inside Kinshasa province
+  # GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
+  # https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
+  kinshasa <- terra::vect(dplyr::filter(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE), NAME_1 == "Kinshasa"))
+  urban <- terra::as.polygons(terra::patches(terra::classify(terra::mask(terra::rast("02.inputs/ghsl/raw/smod_2020.tif"), kinshasa), cbind(30, 1), others = NA), directions = 8))
+  targets <- terra::rasterize(terra::project(urban[which.max(terra::expanse(urban)), ], lc_grid$crsCode), grid_reach, touches = TRUE)
+  costs <- terra::as.matrix(friction_on(grid_reach, "near"), wide = TRUE)
+  costs[is.na(costs)] <- Inf
+  # The least-cost route from every cell to the urban centre, over eight neighbours with diagonal steps weighted by their length
+  mcp <- graph$MCP_Geometric(reticulate::r_to_py(costs)$copy(), fully_connected = TRUE, sampling = terra::res(grid_reach))
+  minutes <- reticulate::py_to_r(mcp$find_costs(reticulate::r_to_py(lapply(asplit(which(!is.na(terra::as.matrix(targets, wide = TRUE)), arr.ind = TRUE) - 1L, 1), as.integer)))[[1]])
+  minutes[!is.finite(minutes)] <- NA
+  save_rast(terra::crop(terra::rast(minutes / 60, extent = terra::ext(grid_reach), crs = lc_grid$crsCode), grid100), "03.outputs/TIF/travel_time_kinshasa.tif")
+}
+```
+
+```{r}
+#| label: market-access
+#| echo: true
+#| output: false
+# Settlements and the route network for travel time to markets, on a 1 km grid, the resolution of Weiss et al. (2018), with the origin of the 100 m grid
+grid1k <- terra::aggregate(grid_reach, 10)
+gt1k <- c(1000, 0, terra::xmin(grid1k), 0, -1000, terra::ymax(grid1k))
+# High Resolution Settlement Layer, population, Facebook Connectivity Lab and CIESIN, served by the Earth Engine community catalog
+# https://gee-community-catalog.org/projects/hrsl/, https://dataforgood.fb.com/tools/population-density-maps/
+if (!file.exists("02.inputs/hrsl/raw/hrsl_1km.tif")) {
+  hrsl <- ee$ImageCollection("projects/sat-io/open-datasets/hrsl/hrslpop")$filterBounds(ee$Geometry$Rectangle(reach))
+  people <- hrsl$mosaic()$unmask(0)$setDefaultProjection(hrsl$first()$projection())$reduceResolution(ee$Reducer$sum()$unweighted(), maxPixels = 4000L)$reproject(crs = lc_grid$crsCode, crsTransform = gt1k)
+  # Earth Engine sums the 30 m cells onto 1 km only for small areas at a time, so the box is read in 16 tiles
+  tiles <- tidyr::expand_grid(i = 0:3, j = 0:3) |> dplyr::mutate(file = sprintf("02.inputs/hrsl/raw/tiles/hrsl_%d%d.tif", i, j))
+  step <- c(diff(reach[c(1, 3)]), diff(reach[c(2, 4)])) / 4
+  # Earth Engine sometimes refuses a tile and serves it on a later request, so each tile is asked for up to three times
+  purrr::pwalk(tiles, \(i, j, file) for (attempt in 1:3) {
+    got <- try(fetch(people$getDownloadURL(list(region = ee$Geometry$Rectangle(c(reach[1] + i * step[1], reach[2] + j * step[2], reach[1] + (i + 1) * step[1], reach[2] + (j + 1) * step[2])), crs = lc_grid$crsCode, crs_transform = gt1k, format = "GEO_TIFF")), file))
+    if (!inherits(got, "try-error")) break
+    Sys.sleep(60)
+  })
+  save_rast(terra::crop(terra::extend(terra::mosaic(terra::sprc(purrr::map(tiles$file, terra::rast)), fun = "max"), grid1k), grid1k), "02.inputs/hrsl/raw/hrsl_1km.tif")
+}
+# The settlements and the 1 km route network are built once, and only when a layer that reads them is missing
+settlement_net <- local({
+  built <- NULL
+  function() {
+    if (is.null(built)) {
+      # A settlement is a group of touching inhabited 1 km cells inside the Democratic Republic of the Congo, so Brazzaville is left out
+      # GADM version 4.1, level 1 boundaries of the Democratic Republic of the Congo
+      # https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_COD_1.json.zip
+      pop1k <- terra::mask(terra::rast("02.inputs/hrsl/raw/hrsl_1km.tif"), terra::project(terra::vect(sf::st_read("/vsizip/02.inputs/gadm/raw/gadm41_COD_1.json.zip", quiet = TRUE)), lc_grid$crsCode))
+      settlement <- terra::patches(terra::ifel(pop1k > 0, 1, NA), directions = 8)
+      towns <- tibble::tibble(id = terra::values(settlement)[, 1], people = terra::values(pop1k)[, 1], row = terra::rowFromCell(pop1k, seq_len(terra::ncell(pop1k))) - 1L, col = terra::colFromCell(pop1k, seq_len(terra::ncell(pop1k))) - 1L) |>
+        dplyr::filter(!is.na(id)) |>
+        dplyr::group_by(id) |>
+        dplyr::summarise(people = sum(people), starts = list(purrr::map2(as.integer(row), as.integer(col), c)))
+      costs <- terra::as.matrix(friction_on(grid1k, "average"), wide = TRUE)
+      costs[is.na(costs)] <- Inf
+      built <<- list(towns = towns, shape = dim(costs), network = reticulate::py$cost_graph(reticulate::r_to_py(costs)$copy(), terra::res(grid1k)[1]))
+    }
+    built
+  }
+})
+```
+
+```{r}
+#| label: market-hours
+#| echo: true
+#| output: false
+# Hours to the nearest settlement of 5,000 people or more, the urban cluster size of the Global Human Settlement model, kept at the 1 km grid of the route network
+if (!file.exists("03.outputs/TIF/market_hours_5000_1km.tif")) {
+  net <- settlement_net()
+  minutes <- reticulate::py_to_r(reticulate::py$nearest_cost(net$network, net$shape, unlist(net$towns$starts[net$towns$people >= 5000], recursive = FALSE)))
+  save_rast(terra::rast(minutes / 60, extent = terra::ext(grid1k), crs = lc_grid$crsCode), "03.outputs/TIF/market_hours_5000_1km.tif")
+}
+```
+
+```{r}
+#| label: drivers-local
+#| echo: true
+#| output: false
+# Drivers from files on disk, measured for every 5 km cell by the rules of drivers-ee. A distance runs from the cell's centre to the nearest feature in
+# metres, a density or a share counts only the part of the cell inside the province, and a surface is the median within 2,500 m of the centre.
+# A feature with a date counts from that date, and a feature without one counts in both periods
+cells_sf <- sf::st_as_sf(cells_tbl, coords = c("x", "y"), crs = lc_grid$crsCode, remove = FALSE)
+squares_sf <- sf::st_buffer(cells_sf, 2500, endCapStyle = "SQUARE")
+buffers_sf <- sf::st_buffer(cells_sf, 2500, nQuadSegs = 30)
+province_utm <- sf::st_transform(mai_ndombe, lc_grid$crsCode)
+inside_km2 <- cells_tbl$total / 1e4
+province_100 <- terra::rasterize(terra::vect(province_utm), grid100)
+parts_sf <- suppressWarnings(sf::st_intersection(squares_sf, sf::st_geometry(province_utm)))
+nearest_m <- \(features) {
+  if (nrow(features) == 0) return(rep(NA_real_, nrow(cells_sf)))
+  features <- sf::st_geometry(sf::st_transform(features, lc_grid$crsCode))
+  as.numeric(sf::st_distance(cells_sf, features[sf::st_nearest_feature(cells_sf, features)], by_element = TRUE))
+}
+per_km2 <- \(points) lengths(sf::st_intersects(parts_sf, sf::st_transform(points, lc_grid$crsCode)))[match(cells_tbl$cell, parts_sf$cell)] / inside_km2
+share_of <- \(polygons) {
+  covered <- suppressWarnings(sf::st_intersection(parts_sf, sf::st_union(sf::st_make_valid(sf::st_geometry(sf::st_transform(polygons, lc_grid$crsCode))))))
+  area <- numeric(nrow(cells_tbl))
+  area[match(covered$cell, cells_tbl$cell)] <- as.numeric(sf::st_area(covered))
+  area / (inside_km2 * 1e6)
+}
+surface_median <- \(r) exactextractr::exact_extract(r, sf::st_transform(buffers_sf, terra::crs(r)), "median", progress = FALSE)
+local_file <- "03.outputs/TBL/drivers-local.csv"
+if (!file.exists(local_file) && file.exists("02.inputs/grid3/raw/roads_v1_0.gpkg")) {
+  roads <- sf::st_transform(sf::st_read("02.inputs/grid3/raw/roads_v1_0.gpkg", quiet = TRUE), lc_grid$crsCode)
+  nearest_road <- sf::st_nearest_feature(cells_sf, roads)
+  # The roads are read into terra from the file, because converting every road from sf took longer than the rest of the chunk
+  road_length <- terra::mask(terra::rasterizeGeom(terra::project(terra::vect("02.inputs/grid3/raw/roads_v1_0.gpkg"), lc_grid$crsCode), grid100, "length"), province_100)
+  settlements <- sf::st_read("02.inputs/grid3/raw/settlement_names_v9_0.gpkg", quiet = TRUE)
+  # Relative Wealth Index, Meta Data for Good, tiles of 2.4 km, Chi et al. (2022)
+  # https://data.humdata.org/dataset/relative-wealth-index, https://doi.org/10.1073/pnas.2113658119
+  fetch("https://data.humdata.org/dataset/76f2a2ea-ba50-40f5-b79c-db95d668b843/resource/b5585f1a-9ef9-465e-a565-dbe53e9a69a0/download/cod_relative_wealth_index.csv",
+    "02.inputs/socioeconomic/raw/rwi/cod_relative_wealth_index.csv")
+  rwi <- sf::st_as_sf(readr::read_csv("02.inputs/socioeconomic/raw/rwi/cod_relative_wealth_index.csv", show_col_types = FALSE), coords = c("longitude", "latitude"), crs = 4326)
+  # UCDP Georeferenced Event Dataset, version 26.1, Uppsala Conflict Data Program, events in the country with their coordinates and dates
+  # https://ucdp.uu.se/downloads/, https://doi.org/10.1177/0022343313484347
+  fetch("https://ucdp.uu.se/downloads/ged/ged261-csv.zip", "02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip")
+  ged <- readr::read_csv(unz("02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip", grep("\\.csv$", unzip("02.inputs/socioeconomic/raw/ucdp/ged261-csv.zip", list = TRUE)$Name, value = TRUE)[1]),
+    show_col_types = FALSE, col_select = c("country", "year", "latitude", "longitude")) |> dplyr::filter(country == "DR Congo (Zaire)")
+  conflict <- \(y) per_km2(sf::st_as_sf(dplyr::filter(ged, year >= y - 5, year < y), coords = c("longitude", "latitude"), crs = 4326))
+  population <- \(f) exactextractr::exact_extract(terra::mask(terra::subst(terra::rast(f), NA, 0), province_100), squares_sf, "mean", progress = FALSE)
+  local <- dplyr::bind_rows(
+    p1 = tibble::tibble(cell = cells_tbl$cell, people_km2 = population("03.outputs/TIF/population_2018.tif"), conflict_km2 = conflict(2016)),
+    p2 = tibble::tibble(cell = cells_tbl$cell, people_km2 = population("03.outputs/TIF/population_2024.tif"), conflict_km2 = conflict(2021)), .id = "period") |>
+    dplyr::left_join(tibble::tibble(cell = cells_tbl$cell,
+      road_m = as.numeric(sf::st_distance(cells_sf, roads[nearest_road, ], by_element = TRUE)),
+      road_speed = as.numeric(roads$speed_estimate[nearest_road]),
+      road_km_km2 = exactextractr::exact_extract(road_length, squares_sf, "sum", progress = FALSE) / 1000 / inside_km2,
+      settlement_m = nearest_m(settlements), settlements_km2 = per_km2(settlements),
+      kinshasa_hours = surface_median(terra::rast("03.outputs/TIF/travel_time_kinshasa.tif")),
+      market_hours = surface_median(terra::rast("03.outputs/TIF/market_hours_5000_1km.tif")),
+      charcoal_share = territories$share[sf::st_nearest_feature(cells_sf, sf::st_transform(territories, lc_grid$crsCode))],
+      wealth = rwi$rwi[sf::st_nearest_feature(cells_sf, sf::st_transform(rwi, lc_grid$crsCode))]), by = "cell")
+  readr::write_excel_csv(local, local_file)
+}
+```
+
+```{r}
+#| label: drivers-sources
+#| echo: true
+#| output: false
+# Drivers from sources that were not yet on disk, measured by the rules of drivers-local
+# OpenStreetMap, the extracts for the Democratic Republic of the Congo of 1 January 2016 and 1 January 2021, Geofabrik
+# https://download.geofabrik.de/africa/congo-democratic-republic.html
+osm_files <- c(p1 = "02.inputs/osm/raw/congo-democratic-republic-160101.osm.pbf", p2 = "02.inputs/osm/raw/congo-democratic-republic-210101.osm.pbf")
+purrr::walk(osm_files, \(f) fetch(paste0("https://download.geofabrik.de/africa/congo-democratic-republic/", basename(f)), f))
+# GeoDAR, Georeferenced global Dams And Reservoirs, version 1.1, Wang et al. (2022)
+# https://doi.org/10.5281/zenodo.6163413
+fetch("https://zenodo.org/api/records/6163413/files/GeoDAR_v10_v11.zip/content", "02.inputs/geodar/raw/GeoDAR_v10_v11.zip")
+# An annual global terrestrial Human Footprint dataset, version 8, the maps of 2016 and 2021, Mu et al. (2022)
+# https://doi.org/10.6084/m9.figshare.16571064
+hfp_files <- c(p1 = "02.inputs/hfp/raw/hfp2016.zip", p2 = "02.inputs/hfp/raw/hfp2021.zip")
+fetch("https://ndownloader.figshare.com/files/30716555", hfp_files[["p1"]])
+fetch("https://ndownloader.figshare.com/files/47517026", hfp_files[["p2"]])
+# Gridded Livestock of the World 4, cattle per km² in 2020, Food and Agriculture Organization of the United Nations
+# https://data.apps.fao.org/catalog/iso/9d1e149b-d63f-4213-978b-317a8eb42d02
+fetch("https://storage.googleapis.com/fao-gismgr-glw4-2020-data/DATA/GLW4-2020/MAPSET/D-DA/GLW4-2020.D-DA.CTL.tif", "02.inputs/glw4/raw/GLW4-2020.D-DA.CTL.tif")
+# Global-scale mining polygons, version 2, Maus et al. (2022)
+# https://doi.org/10.1594/PANGAEA.942325
+fetch("https://download.pangaea.de/dataset/942325/files/global_mining_polygons_v2.gpkg", "02.inputs/mining/raw/global_mining_polygons_v2.gpkg")
+# Global oil palm extent and planting year from 1990 to 2021, version 1.2, Descals et al. (2024), the tiles of year of planting and their grid
+# https://doi.org/10.5281/zenodo.13379129
+fetch("https://zenodo.org/api/records/13379129/files/Grid_OilPalm2016-2021.zip/content", "02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip")
+fetch("https://zenodo.org/api/records/13379129/files/GlobalOilPalm_OP-YoP.zip/content", "02.inputs/oilpalm/raw/GlobalOilPalm_OP-YoP.zip")
+sources_file <- "03.outputs/TBL/drivers-sources.csv"
+if (!file.exists(sources_file)) {
+  # Railways in use, and the oil and gas pipelines and wells, from the OpenStreetMap extract at the start of each period
+  railways <- \(f) sf::st_read(f, query = "SELECT * FROM lines WHERE railway IN ('rail', 'narrow_gauge')", quiet = TRUE)
+  pipelines <- \(f) sf::st_read(f, query = "SELECT * FROM lines WHERE man_made = 'pipeline' AND (other_tags LIKE '%\"substance\"=>\"oil%' OR other_tags LIKE '%\"substance\"=>\"gas%' OR other_tags LIKE '%\"substance\"=>\"fuel%')", quiet = TRUE)
+  wells <- \(f) sf::st_read(f, query = "SELECT * FROM points WHERE man_made = 'petroleum_well'", quiet = TRUE)
+  # A global layer is first cut to Africa between 20° south and 15° north, so that every feature it keeps lies near enough for the UTM grid.
+  # The box is moved into the layer's own projection first, because GeoDAR is stored in a cylindrical equal-area projection in metres
+  africa <- \(x) sf::st_filter(sf::st_make_valid(x), sf::st_transform(sf::st_as_sfc(sf::st_bbox(c(xmin = 0, ymin = -20, xmax = 40, ymax = 15), crs = 4326)), sf::st_crs(x)))
+  reservoirs <- africa(sf::st_read(paste0("/vsizip/02.inputs/geodar/raw/GeoDAR_v10_v11.zip/", grep("v11.*reservoirs.*\\.shp$", unzip("02.inputs/geodar/raw/GeoDAR_v10_v11.zip", list = TRUE)$Name, value = TRUE)[1]), quiet = TRUE))
+  footprint <- \(z) surface_median(terra::rast(paste0("/vsizip/", z, "/", grep("\\.tif$", unzip(z, list = TRUE)$Name, value = TRUE)[1])))
+  mined <- sf::st_filter(sf::st_read("02.inputs/mining/raw/global_mining_polygons_v2.gpkg", quiet = TRUE), sf::st_transform(sf::st_as_sfc(sf::st_bbox(squares_sf)), 4326))
+  # Oil palm planted before the start of each period, as a share of the part of the cell inside the province, from the tiles whose grid squares meet the province.
+  # Each 10 m tile is marked 1 where planted and 0 elsewhere in one byte per pixel, averaged ten by ten in its own grid and then averaged onto the 100 m grid.
+  # The tile grid covers the globe, so it is tested in its own longitude and latitude, where distant squares do not collapse as they do in the UTM grid
+  palm_grid <- sf::st_read(paste0("/vsizip/02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip/", grep("\\.shp$", unzip("02.inputs/oilpalm/raw/Grid_OilPalm2016-2021.zip", list = TRUE)$Name, value = TRUE)[1]), quiet = TRUE)
+  palm_tiles <- sprintf("/vsizip/02.inputs/oilpalm/raw/GlobalOilPalm_OP-YoP.zip/GlobalOilPalm_OP-YoP_%s.tif", palm_grid$ID[lengths(sf::st_intersects(palm_grid, sf::st_transform(province_utm, sf::st_crs(palm_grid)))) > 0])
+  palm_share <- \(y) {
+    planted <- purrr::map(palm_tiles, \(t) terra::project(terra::aggregate(terra::app(terra::rast(t), \(v) as.integer(!is.na(v) & v > 0 & v < y), wopt = list(datatype = "INT1U")), 10, mean), grid100, method = "average"))
+    share <- terra::subst(if (length(planted) == 1) planted[[1]] else do.call(terra::mosaic, c(unname(planted), fun = "max")), NA, 0)
+    exactextractr::exact_extract(terra::mask(share, province_100), squares_sf, "mean", progress = FALSE)
+  }
+  sources <- purrr::imap(c(p1 = 2016L, p2 = 2021L), \(y, k) tibble::tibble(cell = cells_tbl$cell,
+    railway_m = nearest_m(railways(osm_files[[k]])), oil_gas_m = pmin(nearest_m(pipelines(osm_files[[k]])), nearest_m(wells(osm_files[[k]])), na.rm = TRUE),
+    footprint = footprint(hfp_files[[k]]), palm_share = if (length(palm_tiles) > 0) palm_share(y) else 0)) |>
+    dplyr::bind_rows(.id = "period") |>
+    dplyr::left_join(tibble::tibble(cell = cells_tbl$cell,
+      reservoir_m = nearest_m(reservoirs), cattle_km2 = surface_median(terra::rast("02.inputs/glw4/raw/GLW4-2020.D-DA.CTL.tif")),
+      mined_share = if (nrow(mined) > 0) share_of(mined) else 0), by = "cell")
+  readr::write_excel_csv(sources, sources_file)
+}
+```
+
+```{r}
+#| label: driver-table
+#| echo: true
+#| output: false
+# One row for every 5 km cell with forest at the start of each period, with its forest pixels, its cleared pixels and every driver. Each driver column is
+# named by the driver of the review it measures, and the review's count of studies for that driver decides which of two correlated drivers is kept
+review_drivers <- readr::read_csv("02.inputs/derived/review-model-drivers.csv", show_col_types = FALSE) |>
+  dplyr::summarise(studies = dplyr::n_distinct(key), rows = dplyr::n(), .by = driver)
+# The standard covariates of VMD0055 section 5.2.2 are the forest edge, settlements, slope and proximity to markets. Access to forests has no layer
+driver_columns <- tibble::tribble(
+  ~column, ~driver, ~standard,
+  "edge_m", "distance to forest edge", TRUE,
+  "settlement_m", "distance to settlements", TRUE,
+  "slope", "slope", TRUE,
+  "market_hours", "travel time to cities", TRUE,
+  "road_m", "distance to roads", FALSE,
+  "people_km2", "population density", FALSE,
+  "river_m", "distance to rivers", FALSE,
+  "town_m", "distance to towns and markets", FALSE,
+  "kinshasa_hours", "travel time to cities", FALSE,
+  "protected_share", "protected area share", FALSE,
+  "crop_m", "distance to cropland", FALSE,
+  "wealth", "wealth, income or GDP", FALSE,
+  "conflict_km2", "conflict events", FALSE,
+  "protected_m", "distance to protected areas", FALSE,
+  "fire_km2", "fire counts", FALSE,
+  "edge_density", "forest fragmentation or edge density", FALSE,
+  "road_km_km2", "road length per cell", FALSE,
+  "railway_m", "distance to railways", FALSE,
+  "settlements_km2", "settlement density", FALSE,
+  "charcoal_share", "woodfuel supply or demand", FALSE,
+  "crop_share", "cropland share", FALSE,
+  "forest_share", "forest cover share", FALSE,
+  "lights", "night lights", FALSE,
+  "pasture_share", "pasture share", FALSE,
+  "road_speed", "road condition or speed", FALSE,
+  "built_share", "built-up area share", FALSE,
+  "fire_m", "distance to fires", FALSE,
+  "oil_gas_m", "distance to oil and gas infrastructure", FALSE,
+  "pasture_m", "distance to pasture", FALSE,
+  "reservoir_m", "distance to reservoirs", FALSE,
+  "secondary_m", "distance to secondary forest", FALSE,
+  "footprint", "human footprint index", FALSE,
+  "cattle_km2", "livestock density", FALSE,
+  "mined_share", "mined area share", FALSE,
+  "degraded_share", "neighbouring degradation share", FALSE,
+  "palm_share", "plantation share", FALSE,
+  "people_change_km2", "population change", FALSE) |>
+  dplyr::left_join(review_drivers, by = "driver") |>
+  dplyr::mutate(dplyr::across(c(studies, rows), \(n) dplyr::coalesce(n, 0L)))
+model_file <- "03.outputs/TBL/model-cells.csv"
+driver_files <- c(sprintf("03.outputs/TBL/drivers-ee-%s.csv", c("p1", "p2")), "03.outputs/TBL/drivers-local.csv", "03.outputs/TBL/drivers-sources.csv")
+if (!file.exists(model_file) && all(file.exists(driver_files))) {
+  periods <- c(p1 = 2016L, p2 = 2021L)
+  cells_period <- purrr::map(rlang::set_names(names(periods)), \(k) dplyr::transmute(cells_tbl, cell, x, y, lon, lat, total,
+    forest = .data[[paste0("forest_", k)]], cleared = .data[[paste0("cleared_", k)]], edge_sum = .data[[paste0("edge_m_", k)]], sides = .data[[paste0("sides_", k)]])) |>
+    dplyr::bind_rows(.id = "period")
+  ee_tbl <- purrr::map(rlang::set_names(names(periods)), \(k) readr::read_csv(sprintf("03.outputs/TBL/drivers-ee-%s.csv", k), show_col_types = FALSE)) |>
+    dplyr::bind_rows(.id = "period")
+  model_cells <- cells_period |>
+    dplyr::left_join(ee_tbl, by = c("period", "cell")) |>
+    dplyr::left_join(readr::read_csv("03.outputs/TBL/drivers-local.csv", show_col_types = FALSE), by = c("period", "cell")) |>
+    dplyr::left_join(readr::read_csv("03.outputs/TBL/drivers-sources.csv", show_col_types = FALSE), by = c("period", "cell")) |>
+    dplyr::mutate(
+      # The mean distance of the cell's forest pixels from non-forest, the edge density of landscapemetrics in metres of forest edge per hectare, and the forest share
+      edge_m = edge_sum / forest, edge_density = 1000 * sides / total, forest_share = forest / total,
+      # Counts per km² of the cell inside the province, which holds total pixels of 100 m²
+      fire_km2 = fire_days / (total / 1e4), people_change_km2 = (people_start - people_before) / (total / 1e4)) |>
+    dplyr::filter(forest > 0)
+  readr::write_excel_csv(model_cells, model_file)
+}
+```
+
+```{r}
+#| label: driver-screen
+#| echo: true
+#| output: false
+# Jaffé et al. (2021) kept predictors correlated at r < 0.6. Of every pair of drivers correlated at |r| of 0.6 or more across the 2016 cells, the driver that more
+# studies of the review used was kept, as Seamus chose on 27 December 2026. A tie went to the driver with more charted variables, then to a standard covariate.
+# A driver with no spread across the cells, or with no value in any cell, could not be scaled and was left out. A cell missing a value of any other driver
+# was then left out in both periods, as Spatial_CV_FullModel_v2.R of Jaffé et al. (2021) left such cells out with na.omit
+if (file.exists(model_file)) {
+  model_cells <- readr::read_csv(model_file, show_col_types = FALSE)
+  fit_cells <- dplyr::filter(model_cells, period == "p1")
+  candidates <- dplyr::filter(driver_columns, column %in% names(fit_cells)) |>
+    dplyr::mutate(missing = purrr::map_int(column, \(v) sum(is.na(fit_cells[[v]]))), spread = purrr::map_dbl(column, \(v) stats::sd(fit_cells[[v]], na.rm = TRUE)))
+  usable <- dplyr::filter(candidates, spread > 0) |> dplyr::arrange(dplyr::desc(studies), dplyr::desc(rows), dplyr::desc(standard), column)
+  model_cells <- model_cells[stats::complete.cases(model_cells[usable$column]), ]
+  fit_cells <- dplyr::filter(model_cells, period == "p1")
+  standard_set <- usable$column[usable$standard]
+  r <- abs(stats::cor(fit_cells[usable$column]))
+  # A driver is kept unless a driver kept before it correlates with it at 0.6 or more, and a driver left out records the earlier kept driver it
+  # correlated with most, so the reason given is the one that removed it
+  kept <- character(0)
+  partner <- rlang::set_names(rep(NA_character_, nrow(usable)), usable$column)
+  for (v in usable$column) {
+    above <- kept[r[v, kept] >= 0.6]
+    if (length(above) == 0) kept <- c(kept, v) else partner[[v]] <- above[which.max(r[v, above])]
+  }
+  # The kept column comes last, because inside mutate it would hide the vector of kept drivers from the columns before it
+  screen <- dplyr::mutate(usable, partner = unname(partner[column]),
+    r = purrr::map2_dbl(column, partner, \(v, p) if (is.na(p)) NA_real_ else r[v, p]), kept = column %in% kept)
+  readr::write_excel_csv(dplyr::bind_rows(screen, dplyr::filter(candidates, !column %in% usable$column)), "03.outputs/TBL/driver-screen.csv")
+}
+```
+
+Candidate drivers were the variables that publications in the literature review had used and that open data could map for Mai Ndombe, as @jaffe2021forecasting chose theirs (@tbl-drivers). The standard set joined distance to the forest edge, the variable of the VT0007 benchmark, with three location drivers that VMD0055 named [@verra2024vmd0055; @verra2024vt0007]. These were distance to settlements, slope and travel time to markets, measured to the nearest settlement of 5,000 people or more. VMD0055 also named access to forests, which no layer in this study measured.
+
+Each driver was measured for every cell the way @jaffe2021forecasting measured drivers of its kind. A share was the mean over the cell's pixels inside the province, and a count or a length was divided by that area in km². A distance ran from the cell's centre to the nearest feature. A mapped quantity, such as slope or night lights, took its median within 2,500 m of the centre. Distance to the forest edge was the mean distance of the cell's 10 m forest pixels from non-forest.
+
+A driver that changed over time was read for the first year of each period, or for the five years before it. A driver mapped only once served both periods. Roads and settlements were mapped once, the roads in 2025, so both periods used the same layers. Travel times were built over roads, forest roads opened before 2021 [@slagter2024monitoring], boat routes and walking speeds [@weiss2020global]. Travel time to Kinshasa ended at the city's urban centre in the Global Human Settlement Layer of 2020.
+
+Pixels that the pasture map did not predict counted as no pasture, as the code of @jaffe2021forecasting set a missing pasture share to zero. A driver with no spread across the cells, or with no value in any cell, was left out. A cell missing a value of any other driver was then left out, as the code of @jaffe2021forecasting left out incomplete cells. Of `r nrow(candidates)` candidate drivers, `r nrow(usable)` entered the screen, and `r prettyNum(nrow(fit_cells), big.mark = ",")` cells entered the fit.
+
+## Driver screen
+
+@jaffe2021forecasting kept predictors correlated at *r* below 0.6. Of each pair of drivers with an absolute Pearson correlation of 0.6 or more across the 2016 cells, the driver used by more publications was kept. A tie went to the driver entered more often across those publications, then to a driver of the standard set.
+
+```{r}
+#| label: tbl-drivers
+#| tbl-cap: !expr paste0("Possible drivers of forest loss considered for the risk model of Mai Ndombe, each measured for every 5 km grid cell. The Pub.# column gave the number of the ", dplyr::n_distinct(readr::read_csv("02.inputs/derived/review-model-drivers.csv", show_col_types = FALSE)$key), " publications in the literature review that used each driver. The Verra column marked the ", in_words(sum(driver_columns$standard)), " drivers of the standard set, named in Verra's methods for risk maps. Of any two drivers with an absolute Pearson correlation, *r*, of 0.6 or more across the cells of 2016, the one more publications used was kept. CIESIN, Center for Integrated Earth System Information; FAO, Food and Agriculture Organization of the United Nations; LANCE FIRMS, Land Atmosphere Near real-time Capability for EOS Fire Information for Resource Management System.")
+#| echo: true
+# What each driver measured for a 5 km cell, its unit and its source, as drivers-ee, drivers-local, drivers-sources and driver-table built it. Each source is
+# cited in APA from the dataset's own registry record, with the long names of CIESIN, FAO and LANCE FIRMS shortened in the table and given in full in the caption
+driver_notes <- tibble::tribble(
+  ~column, ~Driver, ~Measure, ~Unit, ~Source,
+  "road_m", "Distance to roads", "Cell centre to nearest road, track, path or boat route, 2025 map", "m", "CIESIN [-@grid3roads]",
+  "people_km2", "Population density", "Mean over the cell, 2018 or 2024 map", "people km⁻²", "@boo2020modelled, @worldpop2025bottomupb",
+  "river_m", "Distance to rivers", "Cell centre to nearest river reach", "m", "@grill2019mapping",
+  "town_m", "Distance to towns", "Cell centre to nearest urban area, 2015 or 2020", "m", "@ghsl2023smod",
+  "settlement_m", "Distance to settlements", "Cell centre to nearest named settlement or camp", "m", "CIESIN et al. [-@grid3names]",
+  "market_hours", "Travel time to markets", "Median within 2,500 m of the cell centre, to the nearest settlement of 5,000 people or more", "h", "Facebook Connectivity Lab and CIESIN [-@hrsl2016high], CIESIN [-@grid3roads], @weiss2020global",
+  "kinshasa_hours", "Travel time to Kinshasa", "Median within 2,500 m of the cell centre, to Kinshasa's urban centre", "h", "@ghsl2023smod, CIESIN [-@grid3roads], @weiss2020global",
+  "edge_m", "Distance to forest edge", "Mean distance of the cell's 10 m forest pixels from non-forest, 2016 or 2021", "m", "This study",
+  "protected_share", "Protected area share", "Share of the cell in protected areas designated by 2016 or 2021", "0–1", "@unepwcmc2026wdpa",
+  "crop_m", "Distance to cropland", "Cell centre to nearest cropland pixel, 2016 or 2021", "m", "@brown2022dynamic",
+  "wealth", "Wealth", "Relative Wealth Index of the 2.4 km tile nearest the cell centre", "index", "@chi2022microestimates",
+  "edge_density", "Forest edge density", "Forest edge length per hectare of the cell, 2016 or 2021", "m ha⁻¹", "This study",
+  "fire_km2", "Fire days", "Days with a fire detected, 2011 to 2015 or 2016 to 2020", "days km⁻²", "Giglio and LANCE FIRMS [-@giglio2016modis]",
+  "protected_m", "Distance to protected areas", "Cell centre to nearest protected area designated by 2016 or 2021", "m", "@unepwcmc2026wdpa",
+  "road_km_km2", "Road density", "Length of roads, tracks, paths and boat routes in the cell, 2025 map", "km km⁻²", "CIESIN [-@grid3roads]",
+  "railway_m", "Distance to railways", "Cell centre to nearest railway in use, 2016 or 2021", "m", "OpenStreetMap contributors [-@osm2016extract; -@osm2021extract]",
+  "settlements_km2", "Settlement density", "Named settlements and camps in the cell", "settlements km⁻²", "CIESIN et al. [-@grid3names]",
+  "charcoal_share", "Charcoal supply", "Territory's share of Kinshasa's charcoal supply in a 2020 market survey", "%", "@dubiez2021rapport",
+  "crop_share", "Cropland share", "Share of the cell in cropland, 2016 or 2021", "0–1", "@brown2022dynamic",
+  "forest_share", "Forest share", "Share of the cell in forest, 2016 or 2021", "0–1", "This study",
+  "lights", "Night lights", "Radiance in 2016 or 2021, median within 2,500 m of the cell centre", "nW cm⁻² sr⁻¹", "@elvidge2021annual",
+  "pasture_share", "Pasture share", "Mean probability of cultivated grassland over the cell, 2016 or 2021", "0–1", "@parente2024global",
+  "road_speed", "Road speed", "Estimated speed of the nearest road, track, path or boat route, 2025 map", "km h⁻¹", "CIESIN [-@grid3roads]",
+  "built_share", "Built-up share", "Share of the cell built up, 2015 or 2020", "0–1", "@pesaresi2023ghsbuilt",
+  "cattle_km2", "Cattle density", "Median within 2,500 m of the cell centre, 2020", "head km⁻²", "FAO [-@fao2024gridded]",
+  "degraded_share", "Degraded forest share", "Share of the cell in degraded forest, December 2015 or 2020", "0–1", "@vancutsem2021long",
+  "fire_m", "Distance to fires", "Cell centre to nearest 1 km pixel with a fire, 2011 to 2015 or 2016 to 2020", "m", "Giglio and LANCE FIRMS [-@giglio2016modis]",
+  "footprint", "Human footprint", "Median within 2,500 m of the cell centre, 2016 or 2021", "index, 0–50", "@mu2025annual",
+  "palm_share", "Oil palm share", "Share of the cell planted with oil palm before 2016 or 2021", "0–1", "@descals2024global",
+  "pasture_m", "Distance to pasture", "Cell centre to nearest cultivated grassland of probability 0.5 or more, 2016 or 2021", "m", "@parente2024global",
+  "people_change_km2", "Population change", "Change from 2010 to 2015 or 2015 to 2020", "people km⁻²", "@schiavina2023ghspop",
+  "reservoir_m", "Distance to reservoirs", "Cell centre to nearest reservoir", "m", "@wang2022geodar",
+  "secondary_m", "Distance to secondary forest", "Cell centre to nearest regrowing forest, December 2015 or 2020", "m", "@vancutsem2021long",
+  "slope", "Slope", "Median within 2,500 m of the cell centre", "degrees", "@farr2007shuttle",
+  "conflict_km2", "Conflict events", "Events from 2011 to 2015 or 2016 to 2020", "events km⁻²", "@sundberg2013introducing",
+  "mined_share", "Mined area share", "Share of the cell in mapped mines", "0–1", "@maus2022global",
+  "oil_gas_m", "Distance to oil and gas", "Cell centre to nearest oil or gas pipeline or well, 2016 or 2021", "m", "OpenStreetMap contributors [-@osm2016extract; -@osm2021extract]")
+if (file.exists("03.outputs/TBL/driver-screen.csv")) {
+  screen_csv <- readr::read_csv("03.outputs/TBL/driver-screen.csv", show_col_types = FALSE)
+  # Every driver of the screen has one row of notes, so a driver added to driver-table stops the render until it is described here
+  stopifnot(setequal(screen_csv$column, driver_notes$column))
+  # The rows follow the order in which the screen took the drivers, most publications first, and the drivers that never entered the screen come last
+  drivers_tbl <- dplyr::left_join(screen_csv, driver_notes, by = "column") |>
+    dplyr::arrange(is.na(kept), dplyr::desc(studies), dplyr::desc(rows), dplyr::desc(standard), column) |>
+    dplyr::transmute(Driver, Measure, Unit, Source, `Pub.#` = as.integer(studies), Verra = dplyr::if_else(standard, "Yes", ""),
+      Kept = dplyr::case_when(
+        kept ~ "Yes",
+        !is.na(partner) ~ sprintf("No, *r* = %.2f with %s", r, sub("^(.)", "\\L\\1", Driver[match(partner, column)], perl = TRUE)),
+        is.na(spread) ~ "No, no value in any cell",
+        .default = "No, same value in every cell"))
+  readr::write_excel_csv(drivers_tbl, "03.outputs/TBL/tbl-drivers.csv")
+  fmt_tbl(drivers_tbl, md = c("Source", "Kept"))
+}
+```
+
+## Spatial model
+
+Following @jaffe2021forecasting, pixels of forest loss were modelled as binomial, out of the forest pixels of each cell, with INLA in the R-INLA package [@rue2009approximate; @lindgren2015bayesian]. A spatial random effect took up the forest loss that nearby cells shared and the drivers did not explain. The random effect was a Matérn surface, whose correlation fell smoothly with distance, estimated on a triangular mesh by the stochastic partial differential equation approach [@lindgren2011explicit]. The mesh followed the code of @jaffe2021forecasting for 5 km cells, with triangle edges up to 0.05 degrees inside the province and 1 degree outside.
+
+An effect for each cell took up the extra variation between cells, the over-dispersion that @jaffe2021forecasting modelled the same way. Edge density entered as a smooth curve, a second-order random walk, because @jaffe2021forecasting found it "the only predictor showing a non-linear effect on deforestation". The curve's precision took a penalised complexity prior with P(σ \> 1) = 0.05. Every other driver entered as a straight line, centred and scaled by its 2016 mean and standard deviation. The 2021 drivers were scaled by the same 2016 values, so a change in a driver between the periods changed the forecast.
+
+## Driver selection
+
+Drivers were selected by backward elimination on spatial cross-validation, as in @jaffe2021forecasting. The cells were grouped into five spatial blocks by k-means clustering of their longitude and latitude [@jaffe2021forecasting]. Each block was held out in turn and the model was fitted to the other four. The root mean square error (RMSE) then compared the observed and fitted shares of the held-out cells. These fits used the faster settings that the code of @jaffe2021forecasting used for cross-validation, empirical Bayes integration with a Gaussian approximation.
+
+Each round compared the model of every remaining driver with the models that each left one driver out. The driver whose removal lowered the RMSE most was dropped, and the rounds stopped when no removal lowered it [@jaffe2021forecasting]. Overfitting was measured as the RMSE ratio, the RMSE of the held-out blocks over that of the training blocks, and a model above 1.1 was rejected [@murphy2026spatial]. Systematic bias was measured as Theil's U bias, the share of the squared error due to the difference between the mean fitted and mean observed share. A driver's importance was the rise in RMSE when it was left out of the final model, as in Figure 1 of @jaffe2021forecasting.
+
+```{r}
+#| label: inla-cv
+#| echo: true
+#| output: false
+# Binomial INLA model with a spatial random effect and an effect for each cell, as section 2.2 of Jaffé et al. (2021) and Spatial_CV_FullModel_v2.R and
+# Utilities_Deforestation_modutil_v4.R of https://github.com/rojaff/AmazonDeforestation. The response is the cleared pixels out of the forest pixels at the start
+# of the period. Drivers are centred and scaled by their 2016 mean and standard deviation, and the 2021 drivers by the same, as Seamus chose on 27 December 2026.
+# The selection takes about a day on an 8 GB machine, so a render run with SKIP_INLA=true leaves it out, and the maps and tests after it, while no text
+# reports their results
+if (exists("kept") && !identical(Sys.getenv("SKIP_INLA"), "true")) {
+  scale_2016 <- \(d) dplyr::mutate(d, dplyr::across(dplyr::all_of(union(kept, standard_set)),
+    \(v) (v - mean(fit_cells[[dplyr::cur_column()]])) / stats::sd(fit_cells[[dplyr::cur_column()]])))
+  fit_data <- scale_2016(fit_cells)
+  pred_data <- scale_2016(dplyr::filter(model_cells, period == "p2"))
+  cell_levels <- sort(union(fit_data$cell, pred_data$cell))
+  fit_data$grid.ID <- factor(fit_data$cell, levels = cell_levels)
+  pred_data$grid.ID <- factor(pred_data$cell, levels = cell_levels)
+  # The mesh of Jaffé's 5 km cells for Altamira, in Subset_CV_Subset_CV.R, on longitude and latitude
+  mesh <- INLA::inla.mesh.2d(loc = as.matrix(fit_data[, c("lon", "lat")]), max.edge = c(0.05, 1), cutoff = 0.05, offset = c(-0.2, -0.2))
+  spde <- INLA::inla.spde2.matern(mesh, alpha = 2)
+  field <- INLA::inla.spde.make.index("field", n.spde = mesh$n)
+  A_fit <- INLA::inla.spde.make.A(mesh, loc = as.matrix(fit_data[, c("lon", "lat")]))
+  A_pred <- INLA::inla.spde.make.A(mesh, loc = as.matrix(pred_data[, c("lon", "lat")]))
+  hyper_prec <- list(theta = list(prior = "pc.prec", param = c(1, 0.05)))
+  # INLA runs one thread per core by default, eight on this Mac. With two or more threads, its search for the hyperparameters ended on these cells at
+  # different and far less likely values from one run to the next. One thread repeated exactly, reached the more likely values and needed the least memory
+  threads <- "1:1"
+  # INLA 24.12.11 fits in its compact mode by default, whose variational Bayes correction of the means diverged in these fits. Jaffé et al. (2021) ran INLA
+  # before version 22.11.22, whose default was the classic mode without that correction, so the classic mode is used here
+  inla_mode <- "classic"
+  # Jaffé's formula calls inla.group by name, which only an attached INLA provides, so the name is bound here
+  inla.group <- INLA::inla.group
+  # Edge density entered as a second-order random walk, the one curved effect Jaffé et al. (2021) found, and every other driver as a straight line
+  term_of <- \(v) if (v == "edge_density") "f(inla.group(edge_density), model = 'rw2', hyper = hyper_prec, scale.model = TRUE)" else v
+  formula_of <- \(vars) stats::as.formula(paste("y ~ -1 + Intercept +", paste(c(purrr::map_chr(vars, term_of), "f(field, model = spde)", "f(grid.ID, model = 'iid')"), collapse = " + ")))
+  # Five spatial blocks by k-means on longitude and latitude, with the seed of inla.spatial.cv
+  set.seed(123456)
+  fold <- stats::kmeans(as.matrix(fit_data[, c("lon", "lat")]), centers = 5)$cluster
+  share <- fit_data$cleared / fit_data$forest
+  # inla.spatial.cv sets each block's response to missing in turn, fits the rest with the fast settings and compares the block's fitted share with its
+  # observed share. The RMSE ratio divides that test error by the error on the other four blocks, and Theil's U bias is the share of the test error due to bias
+  cv_inla <- function(vars) {
+    test <- numeric(nrow(fit_data))
+    train <- numeric(0)
+    for (i in 1:5) {
+      y <- fit_data$cleared
+      y[fold == i] <- NA
+      stk <- INLA::inla.stack(tag = "estimation", data = list(y = y, Ntrials = fit_data$forest), A = list(A_fit, 1),
+        effects = list(field = field, data.frame(Intercept = 1, fit_data[c(vars, "grid.ID")])))
+      m <- INLA::inla(formula_of(vars), family = "binomial", data = INLA::inla.stack.data(stk, spde = spde), Ntrials = Ntrials,
+        control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)), control.inla = list(int.strategy = "eb", strategy = "gaussian"),
+        num.threads = threads, inla.mode = inla_mode)
+      fitted <- m$summary.fitted.values[seq_len(nrow(fit_data)), "mean"]
+      test[fold == i] <- fitted[fold == i]
+      train <- c(train, (fitted - share)[fold != i])
+    }
+    tibble::tibble(rmse = sqrt(mean((test - share)^2)), rmse_train = sqrt(mean(train^2)), ratio = rmse / rmse_train,
+      theil_bias = (mean(test) - mean(share))^2 / mean((test - share)^2))
+  }
+  # Each cross-validation is written to a CSV as it finishes, so a stopped render resumes where it stopped
+  cv_file <- "03.outputs/TBL/inla-cv.csv"
+  cv_done <- if (file.exists(cv_file)) readr::read_csv(cv_file, show_col_types = FALSE) else NULL
+  cv_row <- function(round, dropped, vars) {
+    key <- paste(sort(vars), collapse = " ")
+    if (!is.null(cv_done) && key %in% cv_done$drivers) return(dplyr::filter(cv_done, drivers == key)[1, ])
+    row <- dplyr::bind_cols(tibble::tibble(round = round, dropped = dropped, drivers = key), cv_inla(vars))
+    cv_done <<- dplyr::bind_rows(cv_done, row)
+    readr::write_excel_csv(cv_done, cv_file)
+    row
+  }
+  # Backward elimination as inla.spatial.step. Each round compares the model of every driver left with the models that each drop one, drops the driver whose
+  # removal gives the lowest RMSE if that beats the model of every driver left, and stops when no removal lowers it
+  selected <- kept
+  round <- 1L
+  repeat {
+    full <- cv_row(round, "none", selected)
+    drops <- purrr::map(selected, \(v) cv_row(round, v, setdiff(selected, v))) |> dplyr::bind_rows()
+    if (min(drops$rmse) >= full$rmse) break
+    selected <- setdiff(selected, selected[which.min(drops$rmse)])
+    round <- round + 1L
+  }
+  # The last round's change in RMSE when each kept driver was left out, the right panel of Jaffé's Figure 1
+  importance <- tibble::tibble(column = selected, rmse_change = drops$rmse - full$rmse)
+  standard_cv <- cv_row(0L, "standard set", standard_set)
+}
+```
+
+## Alternative maps
+
+VT0007 required that "At least two alternative models must be tested with the goal of developing a more skillful model" [@verra2024vt0007]. Alternative 1 entered the `r in_words(length(standard_set))` standard drivers. Alternative 2 entered the drivers kept by backward elimination from the full list. Each was fitted once to the cells of 2016 to 2021 with the default settings of INLA. In the same run, the model predicted the cells of 2021, whose response was left blank, as @jaffe2021forecasting joined their estimation and prediction data. Each cell's own effect entered its forecast, because both parts shared the cell's index.
+
+```{r}
+#| label: inla-maps
+#| echo: true
+#| output: false
+# Each alternative is fitted once with the default settings to the 2016 to 2021 cells and predicted for the 2021 cells, in one model with an estimation stack and a
+# prediction stack whose response is missing, as Predictions_v6.R. Each cell's own effect carries into its forecast, because both stacks share the cell's index
+fit_map <- function(vars) {
+  stk <- INLA::inla.stack(
+    INLA::inla.stack(tag = "estimation", data = list(y = fit_data$cleared, Ntrials = fit_data$forest), A = list(A_fit, 1),
+      effects = list(field = field, data.frame(Intercept = 1, fit_data[c(vars, "grid.ID")]))),
+    INLA::inla.stack(tag = "prediction", data = list(y = NA, Ntrials = pred_data$forest), A = list(A_pred, 1),
+      effects = list(field = field, data.frame(Intercept = 1, pred_data[c(vars, "grid.ID")]))))
+  m <- INLA::inla(formula_of(vars), family = "binomial", data = INLA::inla.stack.data(stk, spde = spde), Ntrials = Ntrials,
+    control.predictor = list(compute = TRUE, link = 1, A = INLA::inla.stack.A(stk)), num.threads = threads, inla.mode = inla_mode)
+  list(fixed = tibble::rownames_to_column(m$summary.fixed[, c("mean", "0.025quant", "0.975quant")], "column"),
+    fit = m$summary.fitted.values[INLA::inla.stack.index(stk, "estimation")$data, "mean"],
+    prediction = m$summary.fitted.values[INLA::inla.stack.index(stk, "prediction")$data, "mean"])
+}
+maps_file <- "03.outputs/TBL/risk-cells.csv"
+effects_file <- "03.outputs/TBL/inla-effects.csv"
+if (exists("selected") && !file.exists(maps_file)) {
+  alternatives <- list(standard = standard_set, full = selected)
+  maps <- purrr::map(alternatives, fit_map)
+  readr::write_excel_csv(purrr::map(maps, "fixed") |> dplyr::bind_rows(.id = "model"), effects_file)
+  readr::write_excel_csv(dplyr::bind_rows(
+    purrr::map(maps, \(m) dplyr::mutate(fit_data[c("cell", "x", "y")], period = "p1", risk = m$fit)) |> dplyr::bind_rows(.id = "model"),
+    purrr::map(maps, \(m) dplyr::mutate(pred_data[c("cell", "x", "y")], period = "p2", risk = m$prediction)) |> dplyr::bind_rows(.id = "model")), maps_file)
+}
+```
+
+## Benchmark tests
+
+The benchmark of VT0007 ranked forest by a single variable, "Euclidean distance to forest edge" [@verra2024vt0007]. Distance to the forest edge was measured at 10 m in Earth Engine, from each forest pixel to the nearest non-forest pixel at the start of each period. Forest in 2021 counted only where the 2016 map was forest too.
+
+The negligible risk threshold was "The distance from forest edge at which 99.5 percent of the deforestation experienced over the historical reference period has occurred" [@verra2024vt0007]. The threshold was read from a histogram of the pixels of forest loss from 2016 to 2026, in bins of 10 m, as in the UDef-ARP software of Clark Labs. Forest within the threshold was split into 29 classes in a geometric series, narrow near the edge and wide near the threshold. Forest beyond it formed class 1, so the benchmark had 30 classes [@verra2024vt0007]. Both periods used the same class limits, and the 2021 classes were measured from non-forest in 2021.
+
+Each class was crossed with the `r nrow(divisions)` territories and towns of Mai Ndombe, the administrative divisions one level below the province, to form modelling regions [@verra2024vt0007]. The relative frequency of a region was the share of its 2016 forest lost from 2016 to 2021. Fitted forest loss in a pixel was its region's relative frequency times 0.01 ha, the area of a 10 m pixel. For the prediction, each region of 2021 took its relative frequency of 2016 to 2021. These were scaled to the forest loss observed from 2021 to 2026, with no pixel above 0.01 ha. A region of 2021 with no forest in 2016 took the frequency of its class across all divisions.
+
+Both tests compared actual and modelled forest loss in a coarse grid of Thiessen polygons, the areas nearer to one point of a regular lattice than to any other. VT0007 set their size at the median size of REDD projects in the jurisdiction, or at 100,000 ha where that was unknown, and 100,000 ha was used [@verra2024vt0007]. Polygons at the border were removed, as VT0007 directed and as UDef-ARP implemented it, which left `r nrow(coarse)` polygons. Each test's error was the median absolute error (MedAE), in hectares, between the actual and modelled forest loss of those polygons [@verra2024vt0007].
+
+Each alternative map was rescaled to 1 to 2 and cut into 30 geometric classes, as VT0007 recommended, and every forest pixel took the class of its 5 km cell. The classes then ran through the same steps and tests as the benchmark's. An alternative qualified only if its MedAE was below the benchmark's in both tests [@verra2024vt0007].
+
+```{r}
+#| label: vt0007-alternatives
+#| echo: true
+#| output: false
+# VT0007 section 5.4. Each map is rescaled to 1 to 2 and cut into 30 classes, and the classes run through the fit test and the prediction test of section 5.5
+# exactly as the benchmark's did. An alternative qualifies if its median absolute error is below the benchmark's in both tests
+if (file.exists(maps_file) && exists("counts")) {
+  risk_cells <- grid_index(readr::read_csv(maps_file, show_col_types = FALSE))
+  by_cell <- purrr::map(counts, \(d) dplyr::summarise(d, forest = sum(forest), cleared = sum(cleared), .by = c(ix, iy, division, coarse)))
+  classed <- function(m, k) {
+    classes <- dplyr::filter(risk_cells, model == m, period == k) |> dplyr::mutate(class = geometric_class(risk))
+    dplyr::inner_join(by_cell[[k]], dplyr::select(classes, ix, iy, class), by = c("ix", "iy"))
+  }
+  alternative_tests <- purrr::map(c(standard = "standard", full = "full"), \(m) vt0007_test(classed(m, "p1"), classed(m, "p2")))
+  vt0007_results <- tibble::tibble(model = c("benchmark", names(alternative_tests)),
+    medae_fit = c(benchmark$medae_fit, purrr::map_dbl(alternative_tests, "medae_fit")),
+    medae_prediction = c(benchmark$medae_prediction, purrr::map_dbl(alternative_tests, "medae_prediction"))) |>
+    dplyr::mutate(qualifies = model != "benchmark" & medae_fit < medae_fit[1] & medae_prediction < medae_prediction[1])
+  readr::write_excel_csv(vt0007_results, "03.outputs/TBL/vt0007-tests.csv")
+}
+```
+## Benchmark comparison
+
+Placeholder. The comparison with Verra's deforestation risk maps for Mai Ndombe and Equateur provinces [@verra2026jurisdictional] is waiting on access to the maps and on Verra's terms for their published use. In the meantime, the national forest reference emission level of the Democratic Republic of the Congo is being considered as a benchmark [@unfccc2018report]. Its deforestation areas for 2000 to 2014 came from reference samples [@unfccc2018report].
+
+# Results
+
+## Forest loss
+
+From 2016 to 2026, forest in Mai Ndombe fell from `r prettyNum(round(forest_change[["Forest (km²)"]][1]), big.mark = ",")` km², `r num(forest_change[["Share of province (%)"]][1], 1)` per cent of the province, to `r prettyNum(round(forest_change[["Forest (km²)"]][3]), big.mark = ",")` km², `r num(forest_change[["Share of province (%)"]][3], 1)` per cent (@tbl-forest-change). The 10 m maps of this study showed `r ref_km2("p1", "ours")` km² of forest loss from 2016 to 2021 and `r ref_km2("p2", "ours")` km² from 2021 to 2026.
+
+Each of the three products recorded less loss inside the same forest (@tbl-reference-change). Tropical Moist Forest recorded `r ref_km2("p1", "tmf")` km² from 2016 to 2021, Esri and Impact Observatory `r ref_km2("p1", "io")` km² from 2017 to 2021, and Dynamic World `r ref_km2("p1", "dw")` km². At least two products agreed on `r ref_km2("p1", "agree2")` km², the loss the risk model was fitted to, and all three agreed on `r ref_km2("p1", "agree3")` km². From 2021 to 2026, at least two agreed on `r ref_km2("p2", "agree2")` km² and all three on `r ref_km2("p2", "agree3")` km².
+
+```{r}
+#| label: fig-forest-loss
+#| fig-cap: "Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period."
+#| echo: true
+#| fig-width: 6.25
+#| fig-height: 7.7
+#| out-width: "6.25in"
+# The share of each 5 km cell's forest at the start of each period that at least two of the three products marked as lost, the response the INLA
+# models were fitted to, from cell-counts. Cell centres are put back on the 5 km grid, because centres carried through the export can differ by a
+# fraction of a metre
+loss_cells <- readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE) |>
+  dplyr::mutate(x = round((x - 2500) / 5000) * 5000 + 2500, y = round((y - 2500) / 5000) * 5000 + 2500)
+loss_raster <- \(k) terra::rast(data.frame(x = loss_cells$x / 1000, y = loss_cells$y / 1000, lost = 100 * loss_cells[[paste0("cleared_", k)]] / loss_cells[[paste0("forest_", k)]]),
+  type = "xyz", crs = map_crs$wkt)
+loss_scale <- tmap::tm_scale_intervals(breaks = c(0, 1e-9, 0.1, 1, 5, 10, 100), values = c("#d9f0d3", grDevices::hcl.colors(5, "YlOrBr", rev = TRUE)),
+  labels = c("None", "Up to 0.1", "0.1 to 1", "1 to 5", "5 to 10", "Over 10"))
+loss_map <- function(k, title, frame, key) {
+  cod <- dplyr::filter(map_countries, ADM0_A3 == "COD")
+  locator <- tmap::tm_shape(map_countries, bbox = sf::st_bbox(sf::st_buffer(sf::st_as_sfc(sf::st_bbox(cod)), 100))) + tmap::tm_polygons(fill = "grey95", col = "grey60", lwd = 0.3) +
+    tmap::tm_shape(cod) + tmap::tm_polygons(fill = "grey80", col = "grey30", lwd = 0.4) +
+    tmap::tm_shape(province_line) + tmap::tm_polygons(fill = "red", col = "red", lwd = 0.3) +
+    tmap::tm_shape(sf::st_as_sfc(frame)) + tmap::tm_borders(col = "black", lwd = 0.7)
+  # Towns closer than 15 km to the frame and lake names closer than 40 km are left out, so no label is cut by it
+  inside <- purrr::map(c(towns = -15, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
+  m <- tmap::tm_shape(map_relief, bbox = frame) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
+    tmap::tm_shape(loss_raster(k)) + tmap::tm_raster(col = "lost", col.scale = loss_scale,
+      col.legend = if (key) tmap::tm_legend(title = "Forest lost (%)", group_id = "key") else tmap::tm_legend_hide()) +
+    tmap::tm_shape(map_lakes) + tmap::tm_polygons(fill = "turquoise", col = "turquoise4", lwd = 0.3) +
+    tmap::tm_shape(map_rivers) + tmap::tm_lines(col = "turquoise3", lwd = 0.7) +
+    tmap::tm_shape(map_provinces) + tmap::tm_borders(col = "grey35", lwd = 0.4, lty = "dashed") +
+    tmap::tm_shape(map_countries) + tmap::tm_borders(col = "grey20", lwd = 0.9) +
+    tmap::tm_shape(province_line) + tmap::tm_borders(col = "red", lwd = 1.5) +
+    tmap::tm_shape(sf::st_filter(dplyr::filter(map_lakes, !is.na(label)), inside$lakes)) + tmap::tm_labels("label", size = 0.5, col = "turquoise4", fontface = "italic", ymod = -1.6) +
+    tmap::tm_shape(sf::st_filter(map_towns, inside$towns)) + tmap::tm_dots(size = 0.08, fill = "black") +
+    tmap::tm_labels("NAME", size = 0.5, col = "grey5", bgcol = "white", bgcol_alpha = 0.6, xmod = 0.4, options = tmap::opt_tm_labels(just = "left", point.label = FALSE, remove_overlap = TRUE)) +
+    tmap::tm_grid(lines = TRUE, lwd = 0.2, labels.size = 0.5) +
+    tmap::tm_title(title, size = 0.8, position = tmap::tm_pos_in("right", "top")) +
+    tmap::tm_scalebar(breaks = c(0, 50), text.size = 0.45, allow_clipping = TRUE, group_id = "key") +
+    tmap::tm_credits(paste0("1:", format(map_scale, big.mark = ",", scientific = FALSE), "\nGrid in km\n", lc_grid$crsCode), size = 0.45, col = "grey20", group_id = "key") +
+    tmap::tm_components("key", position = tmap::tm_pos_in("left", "top"), stack = "vertical", frame_combine = TRUE, bg.color = "white") +
+    tmap::tm_layout(frame = TRUE, asp = 0, inner.margins = 0, outer.margins = c(0.06, 0.05, 0.005, 0.01), legend.text.size = 0.45, legend.title.size = 0.55, component.autoscale = FALSE)
+  if (key) m <- m + tmap::tm_inset(locator, height = 4, width = 4, group_id = "key") +
+    tmap::tm_compass(type = "4star", size = 1.5, color.dark = "gray60", text.color = "gray60", position = tmap::tm_pos_in("right", "top"))
+  m
+}
+# Each map fills its slot and is saved at its print size, its frame measured from the saved image, and the frame set again to that size at 1:5,000,000,
+# until the scale across and down agrees with 1:5,000,000 within one per cent in both maps. The frame is the black line at least 60 per cent as long as the image
+panel_files <- file.path(tempdir(), c("forest-loss-p1.png", "forest-loss-p2.png"))
+frame <- frame_at(diff(province_box[c("xmin", "xmax")]) + 180, diff(province_box[c("ymin", "ymax")]) + 50)
+for (i in 1:4) {
+  for (j in 1:2) tmap::tmap_save(loss_map(c("p1", "p2")[j], c("2016 to 2021", "2021 to 2026")[j], frame, j == 1), panel_files[j],
+    width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
+  size <- sapply(panel_files, frame_inches)
+  measured <- 1000 * c(across = frame[["xmax"]] - frame[["xmin"]], down = frame[["ymax"]] - frame[["ymin"]]) / (size * 0.0254)
+  if (all(abs(measured / map_scale - 1) < 0.01)) break
+  frame <- frame_at(size[["across", 1]] * 0.0254 * map_scale / 1000, size[["down", 1]] * 0.0254 * map_scale / 1000)
+}
+# The frame must hold the whole province and leave at least 100 km to its west for the key
+stopifnot(all(abs(measured / map_scale - 1) < 0.01), frame[["xmin"]] <= province_box[["xmin"]] - 100, frame[["ymin"]] <= province_box[["ymin"]],
+  frame[["ymax"]] >= province_box[["ymax"]])
+# The two maps are stacked in slots of exactly their saved size, so the printed scale stays 1:5,000,000
+figure <- cowplot::ggdraw() + cowplot::draw_image(panel_files[1], x = 0, y = 0.5, width = 1, height = 0.5) +
+  cowplot::draw_image(panel_files[2], x = 0, y = 0, width = 1, height = 0.5) +
+  ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+figure
+```
+
+## Edge benchmark
+
+From 2016 to 2026, 99.5 per cent of the forest loss in Mai Ndombe fell within `r prettyNum(nrt, big.mark = ",")` m of non-forest, the negligible risk threshold of VT0007. The benchmark was tested over `r nrow(benchmark$fit)` coarse cells of 100,000 ha. Its median absolute error was `r num(benchmark$medae_fit, 1)` ha in the fit test of 2016 to 2021, and `r num(benchmark$medae_prediction, 1)` ha in the prediction test of 2021 to 2026.
+
+## Driver screen
+
+Of the `r nrow(candidates)` candidate drivers, `r nrow(usable)` varied between cells and entered the screen (@tbl-drivers). The screen dropped `r nrow(usable) - length(kept)` that correlated at |*r*| of 0.6 or more with a driver used by more studies, and kept `r length(kept)`. Distance to roads, used by `r screen$studies[screen$column == "road_m"]` studies, was kept over `r in_words(sum(screen$standard & screen$partner %in% "road_m"))` drivers of the standard set. These were distance to settlements (*r* = `r num(screen$r[screen$column == "settlement_m"], 2)`) and travel time to settlements of 5,000 or more people (*r* = `r num(screen$r[screen$column == "market_hours"], 2)`).
+
+Placeholder. The results of the driver selection, the two alternative maps and the VT0007 tests go here once the INLA models have run.
+
+# Discussion
+
+Placeholder. The Discussion is drafted from the results.
+
+# Conclusions
+
+Placeholder. The Conclusions are drafted from the results.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

@@ -1,6 +1,6 @@
-# Do drivers beyond Verra's standard covariates improve jurisdictional deforestation risk maps?
+# Testing additional drivers against Verra's standard covariates in deforestation risk maps for Mai Ndombe, Democratic Republic of the Congo
 
-*Bayesian spatial models of forest loss tested against the forest-edge benchmark in Mai Ndombe, Democratic Republic of the Congo*
+
 
 ## Abstract
 
