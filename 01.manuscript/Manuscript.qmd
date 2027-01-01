@@ -1570,7 +1570,80 @@ From 2016 to 2026, 99.5 per cent of the forest loss in Mai Ndombe fell within `r
 
 Of the `r nrow(candidates)` candidate drivers, `r nrow(usable)` varied between cells and entered the screen (@tbl-drivers). The screen dropped `r nrow(usable) - length(kept)` that correlated at |*r*| of 0.6 or more with a driver used by more studies, and kept `r length(kept)`. Distance to roads, used by `r screen$studies[screen$column == "road_m"]` studies, was kept over `r in_words(sum(screen$standard & screen$partner %in% "road_m"))` drivers of the standard set. These were distance to settlements (*r* = `r num(screen$r[screen$column == "settlement_m"], 2)`) and travel time to settlements of 5,000 or more people (*r* = `r num(screen$r[screen$column == "market_hours"], 2)`).
 
-Placeholder. The results of the driver selection, the two alternative maps and the VT0007 tests go here once the INLA models have run.
+## Driver selection
+
+```{r}
+#| label: selection-results
+#| echo: true
+#| output: false
+# The driver selection, the fitted effects and the VT0007 tests, read from the tables that inla-cv, inla-maps and vt0007-alternatives wrote, so a render
+# with SKIP_INLA=true still prints them. Each claim the prose makes about their order is checked here, so the render stops if a later run changes it
+sel_cv <- readr::read_csv("03.outputs/TBL/inla-cv.csv", show_col_types = FALSE)
+sel_full <- dplyr::filter(sel_cv, round == max(round), dropped == "none")
+sel_drops <- dplyr::filter(sel_cv, round == max(round), dropped != "none") |> dplyr::mutate(rise = rmse - sel_full$rmse) |> dplyr::arrange(dplyr::desc(rise))
+sel_standard <- dplyr::filter(sel_cv, dropped == "standard set")
+sel_kept <- strsplit(sel_full$drivers, " ")[[1]]
+sel_effects <- readr::read_csv("03.outputs/TBL/inla-effects.csv", show_col_types = FALSE) |>
+  dplyr::rename(lower = `0.025quant`, upper = `0.975quant`) |> dplyr::filter(column != "Intercept")
+sel_vt <- readr::read_csv("03.outputs/TBL/vt0007-tests.csv", show_col_types = FALSE)
+name_of <- \(v) tolower(driver_notes$Driver[match(v, driver_notes$column)])
+cap <- \(s) paste0(toupper(substr(s, 1, 1)), substring(s, 2))
+eff <- \(m, v) with(dplyr::filter(sel_effects, model == m, column == v), paste0(num(mean, 2), " (", num(lower, 2), " to ", num(upper, 2), ")"))
+full_eff <- dplyr::filter(sel_effects, model == "full") |> dplyr::arrange(mean)
+std_eff <- dplyr::filter(sel_effects, model == "standard") |> dplyr::arrange(abs(mean))
+vt <- \(m, k) sel_vt[[k]][sel_vt$model == m]
+cut_pct <- 100 * (1 - sel_vt$medae_prediction[-1] / vt("benchmark", "medae_prediction"))
+stopifnot(all(sel_drops$rise > 0), full_eff$column[1] == "road_m", full_eff$column[2] == "edge_m", full_eff$column[3] == "town_m",
+  identical(rev(full_eff$column)[1:2], c("degraded_share", "fire_km2")), all(std_eff$lower > 0 | std_eff$upper < 0),
+  rev(std_eff$column)[1] == "market_hours", std_eff$column[1] == "slope", sel_full$ratio > 1.1, sel_standard$ratio > 1.1,
+  all(sel_vt$qualifies[-1]), round(vt("standard", "medae_fit"), 1) == round(vt("full", "medae_fit"), 1), length(unique(round(cut_pct))) == 1)
+```
+
+Backward elimination kept all `r length(sel_kept)` drivers that passed the screen (@fig-selection). The model of all `r length(sel_kept)` drivers had a held-out RMSE of `r num(sel_full$rmse, 3)`, and leaving out any one driver raised it. The rise ranged from `r num(min(sel_drops$rise), 3)` without `r name_of(sel_drops$dropped[nrow(sel_drops)])` to `r num(max(sel_drops$rise), 3)` without `r name_of(sel_drops$dropped[1])`. `r cap(name_of(sel_drops$dropped[2]))`, `r name_of(sel_drops$dropped[3])` and `r name_of(sel_drops$dropped[4])` followed, at `r num(sel_drops$rise[2], 3)`, `r num(sel_drops$rise[3], 3)` and `r num(sel_drops$rise[4], 3)`.
+
+In the full set, forest loss fell most steeply with `r name_of("road_m")`, at `r num(full_eff$mean[1], 2)` per standard deviation on the logit scale (95 per cent credible interval `r num(full_eff$lower[1], 2)` to `r num(full_eff$upper[1], 2)`). It also fell with `r name_of("edge_m")`, `r eff("full", "edge_m")`, and `r name_of("town_m")`, `r eff("full", "town_m")`. It rose with `r name_of("degraded_share")`, `r eff("full", "degraded_share")`, and `r name_of("fire_km2")`, `r eff("full", "fire_km2")`. The intervals of `r in_words(sum(full_eff$lower < 0 & full_eff$upper > 0))` drivers included zero.
+
+In the standard set, all `r in_words(nrow(std_eff))` intervals excluded zero. `r cap(name_of("market_hours"))` had the largest effect, `r eff("standard", "market_hours")`, and `r name_of("slope")` the smallest, `r eff("standard", "slope")`. The standard set's held-out RMSE of `r num(sel_standard$rmse, 3)` was `r num(sel_standard$rmse / sel_full$rmse, 1)` times the full set's. The RMSE ratio was `r num(sel_full$ratio, 1)` for the full set and `r num(sel_standard$ratio, 1)` for the standard set, both above the threshold of 1.1. Theil's U bias was `r num(sel_full$theil_bias, 3)` and `r num(sel_standard$theil_bias, 3)`.
+
+```{r}
+#| label: fig-selection
+#| fig-cap: "Posterior means and 95 per cent credible intervals of the standardised effects of the full set, left, and the change in held-out RMSE when each driver was left out, right. Forest edge density entered as a curve, so it appears only on the right."
+#| fig-width: 6.25
+#| fig-height: 4.2
+#| echo: true
+# Both panels list the drivers in the same order, from the largest rise in held-out RMSE at the top, as Figure 1 of Jaffé et al. (2021) paired them
+levels_sel <- rev(sel_drops$dropped)
+labels_sel <- setNames(driver_notes$Driver[match(levels_sel, driver_notes$column)], levels_sel)
+effects_panel <- ggplot2::ggplot(dplyr::mutate(dplyr::filter(sel_effects, model == "full"), column = factor(column, levels = levels_sel)), ggplot2::aes(mean, column)) +
+  ggplot2::geom_vline(xintercept = 0, colour = "grey60", linewidth = 0.3) +
+  ggplot2::geom_pointrange(ggplot2::aes(xmin = lower, xmax = upper), size = 0.15, linewidth = 0.4) +
+  ggplot2::scale_y_discrete(labels = labels_sel, drop = FALSE) +
+  ggplot2::labs(x = "Effect per standard deviation, logit scale", y = NULL) +
+  ggplot2::theme_classic(base_size = 9)
+rise_panel <- ggplot2::ggplot(dplyr::mutate(sel_drops, dropped = factor(dropped, levels = levels_sel)), ggplot2::aes(rise, dropped)) +
+  ggplot2::geom_col(fill = "grey30", width = 0.6) +
+  ggplot2::scale_y_discrete(labels = NULL, drop = FALSE) +
+  ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.05))) +
+  ggplot2::labs(x = "Rise in held-out RMSE", y = NULL) +
+  ggplot2::theme_classic(base_size = 9) + ggplot2::theme(axis.ticks.y = ggplot2::element_blank())
+patchwork::wrap_plots(effects_panel, rise_panel, widths = c(1.5, 1))
+```
+
+## Benchmark tests
+
+Both alternatives qualified under VT0007 (@tbl-vt0007). In the fit test of 2016 to 2021, both had a MedAE of `r num(vt("full", "medae_fit"), 1)` ha per coarse polygon, against `r num(vt("benchmark", "medae_fit"), 1)` ha for the benchmark. In the prediction test of 2021 to 2026, the standard set gave `r num(vt("standard", "medae_prediction"), 1)` ha and the full set `r num(vt("full", "medae_prediction"), 1)` ha, against `r num(vt("benchmark", "medae_prediction"), 1)` ha. The `r in_words(nrow(std_eff))` standard drivers therefore located forest loss as well as all `r length(sel_kept)` drivers, and both cut the benchmark's prediction error by `r num(mean(cut_pct), 0)` per cent.
+
+```{r}
+#| label: tbl-vt0007
+#| tbl-cap: !expr paste0("Median absolute error of forest loss in the ", nrow(coarse), " coarse polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021 and the prediction test of 2021 to 2026.")
+#| echo: true
+# The rows of vt0007-tests.csv, written by vt0007-alternatives
+sel_vt |>
+  dplyr::transmute(Map = c(benchmark = "Benchmark", standard = "Standard set", full = "Full set")[model],
+    `Fit test (ha)` = round(medae_fit, 1), `Prediction test (ha)` = round(medae_prediction, 1),
+    Qualified = dplyr::if_else(model == "benchmark", "", dplyr::if_else(qualifies, "Yes", "No"))) |>
+  fmt_tbl()
+```
 
 # Discussion
 

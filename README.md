@@ -106,3 +106,25 @@ Placeholder. The abstract is drafted from the results.
 ![Fig. 2](03.outputs/PNG/fig-forest-loss.png)
 
 *Fig. 2 Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period.*
+
+![Fig. 3](03.outputs/PNG/fig-selection.png)
+
+*Fig. 3 Posterior means and 95 per cent credible intervals of the standardised effects of the full set, left, and the change in held-out RMSE when each driver was left out, right. Forest edge density entered as a curve, so it appears only on the right.*
+
+*Table 4 Median absolute error of forest loss in the 98 coarse polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021 and the prediction test of 2021 to 2026.*
+
+<table>
+<thead>
+<tr>
+<th align="left">Map</th>
+<th align="right">Fit test (ha)</th>
+<th align="right">Prediction test (ha)</th>
+<th align="left">Qualified</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="left">Benchmark</td><td align="right">85.9</td><td align="right">63.0</td><td align="left"></td></tr>
+<tr><td align="left">Standard set</td><td align="right">50.3</td><td align="right">42.7</td><td align="left">Yes</td></tr>
+<tr><td align="left">Full set</td><td align="right">50.3</td><td align="right">43.0</td><td align="left">Yes</td></tr>
+</tbody>
+</table>
