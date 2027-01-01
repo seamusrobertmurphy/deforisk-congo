@@ -1418,13 +1418,13 @@ if (exists("kept") && !identical(Sys.getenv("SKIP_INLA"), "true")) {
 
 ## Alternative maps
 
-VT0007 required that "At least two alternative models must be tested with the goal of developing a more skillful model" [@verra2024vt0007]. Alternative 1 entered the `r in_words(length(standard_set))` standard drivers. Alternative 2 entered the drivers kept by backward elimination from the full list. Each was fitted once to the cells of 2016 to 2021 with the default settings of INLA. In the same run, the model predicted the cells of 2021, whose response was left blank, as @jaffe2021forecasting joined their estimation and prediction data. Each cell's own effect entered its forecast, because both parts shared the cell's index.
+VT0007 required that "At least two alternative models must be tested with the goal of developing a more skillful model" [@verra2024vt0007]. Alternative 1 entered the `r in_words(length(standard_set))` standard drivers. Alternative 2 entered the drivers kept by backward elimination from the full list. Each was fitted once to the cells of 2016 to 2021 with INLA's default integration settings, in its classic mode on one thread. In the same run, the model predicted the cells of 2021, whose response was left blank, as @jaffe2021forecasting joined their estimation and prediction data. Each cell's own effect entered its forecast, because both parts shared the cell's index.
 
 ```{r}
 #| label: inla-maps
 #| echo: true
 #| output: false
-# Each alternative is fitted once with the default settings to the 2016 to 2021 cells and predicted for the 2021 cells, in one model with an estimation stack and a
+# Each alternative is fitted once with INLA's default integration settings, in the classic mode on one thread set in inla-cv, to the 2016 to 2021 cells and predicted for the 2021 cells, in one model with an estimation stack and a
 # prediction stack whose response is missing, as Predictions_v6.R. Each cell's own effect carries into its forecast, because both stacks share the cell's index
 fit_map <- function(vars) {
   stk <- INLA::inla.stack(
