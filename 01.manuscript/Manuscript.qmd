@@ -1718,7 +1718,7 @@ The roads and settlements were single maps, the roads dated 2025, so they could 
 
 # Conclusions
 
-Placeholder. The Conclusions are drafted from the results.
+This study applied the modelling approach of @jaffe2021forecasting to Mai Ndombe province and tested its risk maps with Verra's own tool, VT0007. In the prediction test of 2021 to 2026, maps built from Verra's `r in_words(nrow(std_eff))` standard covariates and from `r length(sel_kept)` drivers both reduced the forest edge benchmark's error by `r num(mean(cut_pct), 0)` per cent. The `r length(sel_kept) - nrow(std_eff)` additional drivers halved the error on 5 km cells left out of the fit, but they did not improve the forecast in VT0007's test areas of 100,000 ha. For Mai Ndombe, the standard covariates were therefore enough to pass Verra's tests, and the additional drivers improved only the prediction of single cells. Forest loss followed access, in that it fell most steeply with distance to roads and rose with the share of degraded forest in a cell. The road map was a single map dated 2025, so a road map dated for each period remained the first improvement for either model. Every model exceeded the overfitting threshold of 1.1, because each cell's own random effect brought the training error close to zero. Whether these results held outside Mai Ndombe was not tested. The comparison with Verra's own risk map for the province was still waiting on access to that map.
 
 # References {.unnumbered}
 
