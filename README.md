@@ -6,6 +6,10 @@
 
 In Mai Ndombe province, Democratic Republic of the Congo, a deforestation risk map built from Verra’s four standard covariates predicted forest loss as accurately as a map built from 20 drivers. Verra’s 2024 rules for carbon credits use such a map to divide a jurisdiction’s expected deforestation among its projects. Few studies have tested whether additional drivers improve the map against the rules’ own benchmark, distance to the forest edge. This study mapped forest loss at 10 m across the province from 2016 to 2021 and from 2021 to 2026, and summed it in 5 km grid cells (n = 5,336). Bayesian spatial models of the share of forest lost in each cell were fitted by integrated nested Laplace approximation, with either the four standard covariates or 20 drivers from published studies. Backward elimination under spatial cross-validation tested whether any of the 20 could be dropped. Both maps then took the two tests of Verra’s tool VT0007, of fit to 2016 to 2021 and of prediction for 2021 to 2026. No driver could be dropped, because removing any one raised the error on cells left out of the fit. Forest loss fell most steeply with distance to roads (−2.34 per standard deviation, 95 per cent credible interval −2.62 to −2.06). On the cells left out, the 20 drivers had half the root mean square error of the standard covariates (0.088 against 0.178). In Verra’s prediction test, however, the two maps performed alike, with median absolute errors of 43.0 ha and 42.7 ha against 63.0 ha for the benchmark. Both reduced the benchmark’s error by 32 per cent. Every model exceeded the overfitting threshold of 1.1 for the ratio of test error to training error. The standard covariates were therefore enough to pass Verra’s tests in Mai Ndombe, and the 16 additional drivers improved the prediction of single cells only.
 
+![Fig. 1](03.outputs/PNG/fig-landscape.png)
+
+*Fig. 1 The landscape of Mai Ndombe province, at 1:5,000,000. Above, elevation over shaded relief. Below, the share of each 500 m square that was forest in 2016, with roads, tracks and paths in grey, boat routes in dashed blue and named settlements and camps in purple. Turquoise marks rivers and lakes. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries.*
+
 *Table 1 Forest area, Mai Ndombe, 2016, 2021 and 2026, from the 10 m maps.*
 
 <table>
@@ -44,9 +48,9 @@ In Mai Ndombe province, Democratic Republic of the Congo, a deforestation risk m
 </tbody>
 </table>
 
-![Fig. 1](03.outputs/PNG/fig-study-area.png)
+![Fig. 2](03.outputs/PNG/fig-study-area.png)
 
-*Fig. 1 Mai Ndombe province, in the west of the Democratic Republic of the Congo, at 1:5,000,000. Each 5 km cell shows the share of its area inside the province that was forest in 2016. Red line, Mai Ndombe province; dotted lines, its territories; dashed lines, provinces; solid lines, countries. Turquoise marks rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. The inset places the province, in red, in the Democratic Republic of the Congo.*
+*Fig. 2 Mai Ndombe province, in the west of the Democratic Republic of the Congo, at 1:5,000,000. Each 5 km cell shows the share of its area inside the province that was forest in 2016. Red line, Mai Ndombe province; dotted lines, its territories; dashed lines, provinces; solid lines, countries. Turquoise marks rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. The inset places the province, in red, in the Democratic Republic of the Congo.*
 
 *Table 3 Possible drivers of forest loss considered for the risk model of Mai Ndombe, each measured for every 5 km grid cell. The Pub.# column gave the number of the 89 publications in the literature review that used each driver. The Verra column marked the four drivers of the standard set, named in Verra’s methods for risk maps. Of any two drivers with an absolute Pearson correlation, r, of 0.6 or more across the cells of 2016, the one more publications used was kept. CIESIN, Center for Integrated Earth System Information; FAO, Food and Agriculture Organization of the United Nations; LANCE FIRMS, Land Atmosphere Near real-time Capability for EOS Fire Information for Resource Management System.*
 
@@ -103,17 +107,17 @@ In Mai Ndombe province, Democratic Republic of the Congo, a deforestation risk m
 </tbody>
 </table>
 
-![Fig. 2](03.outputs/PNG/fig-workflow.png)
+![Fig. 3](03.outputs/PNG/fig-workflow.png)
 
-*Fig. 2 Steps of the study, from the satellite images to the two tests of VT0007. The benchmark and both alternative maps ran through the same classes and tests.*
+*Fig. 3 Steps of the study, from the satellite images to the two tests of VT0007. The benchmark and both alternative maps ran through the same classes and tests.*
 
-![Fig. 3](03.outputs/PNG/fig-forest-loss.png)
+![Fig. 4](03.outputs/PNG/fig-forest-loss.png)
 
-*Fig. 3 Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period.*
+*Fig. 4 Forest loss in the 5 km cells of Mai Ndombe, from 2016 to 2021, above, and from 2021 to 2026, below, at 1:5,000,000. Each cell shows the share of its forest at the start of the period that at least two of the three products marked as lost. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries; turquoise, rivers with a mean discharge of 100 m³/s or more and lakes of 10 km² or more. Cells without colour held no forest at the start of the period.*
 
-![Fig. 4](03.outputs/PNG/fig-selection.png)
+![Fig. 5](03.outputs/PNG/fig-selection.png)
 
-*Fig. 4 Posterior means and 95 per cent credible intervals of the standardised effects of the full set, left, and the change in held-out RMSE when each driver was left out, right. Forest edge density entered as a curve, so it appears only on the right.*
+*Fig. 5 Posterior means and 95 per cent credible intervals of the standardised effects of the full set, left, and the change in held-out RMSE when each driver was left out, right. Forest edge density entered as a curve, so it appears only on the right.*
 
 *Table 4 Median absolute error of forest loss in the 98 coarse polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021 and the prediction test of 2021 to 2026.*
 
@@ -133,10 +137,10 @@ In Mai Ndombe province, Democratic Republic of the Congo, a deforestation risk m
 </tbody>
 </table>
 
-![Fig. 5](03.outputs/PNG/fig-risk-maps.png)
+![Fig. 6](03.outputs/PNG/fig-risk-maps.png)
 
-*Fig. 5 Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in Fig. 3.*
+*Fig. 6 Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in Fig. 4.*
 
-![Fig. 6](03.outputs/PNG/fig-vt0007-polygons.png)
+![Fig. 7](03.outputs/PNG/fig-vt0007-polygons.png)
 
-*Fig. 6 Modelled against actual forest loss in the 98 polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021, above, and the prediction test of 2021 to 2026, below. Both axes are on a square root scale, and a point on the line was modelled exactly.*
+*Fig. 7 Modelled against actual forest loss in the 98 polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021, above, and the prediction test of 2021 to 2026, below. Both axes are on a square root scale, and a point on the line was modelled exactly.*

@@ -206,7 +206,18 @@ area_km2 <- c(country = sum(as.numeric(sf::st_area(sf::st_transform(sf::st_read(
   mai_ndombe = as.numeric(sf::st_area(sf::st_transform(mai_ndombe, "ESRI:102022")))) / 1e6
 ```
 
-Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.mark = ",")` km² in the west of the Democratic Republic of the Congo (@fig-study-area), in `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Territoire"))` territories and `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Ville"))` towns [@gadm2022gadm]. The study treated 2016 to 2021 as the calibration period of VT0007, over which a risk map was fitted. The years 2021 to 2026 formed its confirmation period, over which the map was tested [@verra2024vt0007].
+Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.mark = ",")` km² in the west of the Democratic Republic of the Congo (@fig-landscape), in `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Territoire"))` territories and `r in_words(sum(level2$NAME_1 == "Mai-Ndombe" & level2$TYPE_2 == "Ville"))` towns [@gadm2022gadm]. The study treated 2016 to 2021 as the calibration period of VT0007, over which a risk map was fitted. The years 2021 to 2026 formed its confirmation period, over which the map was tested [@verra2024vt0007].
+
+```{r}
+#| label: fig-landscape
+#| fig-cap: "The landscape of Mai Ndombe province, at 1:5,000,000. Above, elevation over shaded relief. Below, the share of each 500 m square that was forest in 2016, with roads, tracks and paths in grey, boat routes in dashed blue and named settlements and camps in purple. Turquoise marks rivers and lakes. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries."
+#| echo: true
+#| out-width: "6.25in"
+# The two maps that landscape-map draws in the Grid cells section, where their layers are built. That chunk saves them before the rendered copy reads
+# this file, so the figure is always the one this render drew. The caption stays short, because the figure fills the page and a longer one pushed it
+# past the page's foot, where the PDF never finished
+knitr::include_graphics("../03.outputs/PNG/fig-landscape-1.png", error = FALSE)
+```
 
 ## Training samples
 
@@ -501,7 +512,7 @@ if (!file.exists("03.outputs/TBL/cells-5km.csv") && cells_asset %in% saved) {
 }
 ```
 
-Forest loss was counted in square cells of 5 km, the smallest grid of @jaffe2021forecasting. Each cell had two counts, its 10 m forest pixels at the start of each period and those lost during it. The response was the share of a cell's forest that was lost, the pixels of forest loss out of the forest pixels. @jaffe2021forecasting divided by every pixel in the cell, but dividing by forest pixels ranked cells by the risk each forest pixel faced. VT0007 used a risk map in that way. Every cell with forest in 2016 was a candidate for the fit, with or without forest loss, `r prettyNum(sum(readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE)$forest_p1 > 0), big.mark = ",")` cells in all.
+Forest loss was counted in square cells of 5 km, the smallest grid of @jaffe2021forecasting. Each cell had two counts, its 10 m forest pixels at the start of each period and those lost during it. The response was the share of a cell's forest that was lost, the pixels of forest loss out of the forest pixels. @jaffe2021forecasting divided by every pixel in the cell, but dividing by forest pixels ranked cells by the risk each forest pixel faced. VT0007 used a risk map in that way. Every cell with forest in 2016 was a candidate for the fit, with or without forest loss, `r prettyNum(sum(readr::read_csv("03.outputs/TBL/cells-5km.csv", show_col_types = FALSE)$forest_p1 > 0), big.mark = ",")` cells in all (@fig-study-area).
 
 ```{r}
 #| label: map-backdrop
@@ -625,6 +636,115 @@ for (i in 1:4) {
 stopifnot(all(abs(measured / map_scale - 1) < 0.01), frame[["xmin"]] <= province_box[["xmin"]] - 100, frame[["ymin"]] <= province_box[["ymin"]],
   frame[["ymax"]] >= province_box[["ymax"]])
 cowplot::ggdraw() + cowplot::draw_image(study_file) + ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
+```
+
+```{r}
+#| label: landscape-map
+#| echo: true
+#| output: false
+# The two maps of fig-landscape, which the Study area section shows. They are drawn here, because they need the layers of map-backdrop, the forest map
+# of forest-maps and the frame of fig-study-area, and are saved where fig-landscape reads them
+# NASA SRTM Digital Elevation 30m, read at 500 m by map-backdrop
+# https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003, https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1_NC.003
+elevation <- to_km(terra::rast("02.inputs/srtm/raw/srtm_500m.tif"))
+names(elevation) <- "elevation"
+elevation_scale <- tmap::tm_scale_intervals(breaks = c(-Inf, 300, 350, 400, 500, 700, Inf), values = c("#e6efd5", "#f6f2c4", "#efdc9e", "#dfbd7a", "#c4985d", "#9a6e44"),
+  labels = c("Under 300", "300 to 350", "350 to 400", "400 to 500", "500 to 700", "Over 700"))
+# The share of each 500 m square's 10 m pixels that were forest in 2016, from the forest map of forest-maps, with 255 outside the province
+forest_file <- "03.outputs/TIF/forest_2016_500m.tif"
+province_m <- sf::st_bbox(sf::st_transform(mai_ndombe, lc_grid$crsCode))
+if (!file.exists(forest_file)) {
+  # Earth Engine serves at most 2³¹ pixels of the 10 m map in one request, so the province is read in tiles of 250 km, each kept as a file, and the tiles joined
+  forest_share <- trees[["2016"]]$reduceResolution(ee$Reducer$mean(), FALSE, 4096L)$multiply(100L)$round()$toByte()$unmask(255L)
+  tiles <- tidyr::expand_grid(x = seq(floor(province_m[["xmin"]] / 500) * 500, province_m[["xmax"]], 250000), y = seq(ceiling(province_m[["ymax"]] / 500) * 500, province_m[["ymin"]], -250000))
+  tile_files <- purrr::pmap_chr(tiles, \(x, y) {
+    tile <- sprintf("03.outputs/TIF/forest_2016_500m/tile_%d_%d.tif", x, y)
+    if (!file.exists(tile)) fetch(forest_share$getDownloadURL(list(region = ee$Geometry$Rectangle(c(x, y - 250000, x + 250000, y), lc_grid$crsCode, FALSE), crs = lc_grid$crsCode,
+      crs_transform = c(500, 0, x, 0, -500, y), format = "GEO_TIFF")), tile)
+    tile
+  })
+  terra::writeRaster(terra::merge(terra::sprc(tile_files)), forest_file, datatype = "INT1U")
+}
+forest_500m <- to_km(terra::classify(terra::rast(forest_file), cbind(255, NA)))
+names(forest_500m) <- "forest"
+# Paler greens than those of fig-study-area, so that roads and settlements read over the forest
+landscape_scale <- tmap::tm_scale_intervals(breaks = c(0, 1e-9, 25, 50, 75, 100), values = c("#f3eddc", "#e3efcf", "#c9e2b3", "#a9d18e", "#86bf73"),
+  labels = c("None", "Up to 25", "25 to 50", "50 to 75", "Over 75"))
+# GRID3 COD - Roads v1.0, Center for International Earth Science Information Network and GRID3, the lines inside the frame. Boat routes are the class
+# water track, and every other class is drawn as one line, as the distance to roads of drivers-local counted them
+# https://data.grid3.org/datasets/b489c28df02247e3b227dc1adee1dad4/about, https://doi.org/10.7916/00gb-e164
+roads_file <- "02.inputs/grid3/raw/roads_v1_0.gpkg"
+frame_wkt <- sf::st_as_text(sf::st_as_sfc(sf::st_bbox(sf::st_transform(sf::st_as_sfc(frame), 4326))))
+map_roads <- sf::st_read(roads_file, query = paste0("select class, geom from \"", sf::st_layers(roads_file)$name[1], "\""), wkt_filter = frame_wkt, quiet = TRUE) |>
+  dplyr::group_by(boat = dplyr::coalesce(class, "") == "water track") |> dplyr::summarise(do_union = FALSE) |> to_km() |> sf::st_simplify(dTolerance = 0.1)
+# GRID3 COD - Settlement Names v9.0, Center for International Earth Science Information Network and GRID3, the named settlements and camps inside the province
+# https://data.grid3.org/datasets/f4a459a34e43476a9a9671c4095bddd9/about, https://doi.org/10.7916/77t0-h465
+map_settlements <- sf::st_read("02.inputs/grid3/raw/settlement_names_v9_0.gpkg", quiet = TRUE) |> sf::st_filter(mai_ndombe) |> to_km()
+# Natural Earth, rivers and lake centrelines at 1:10 million, for the names of the rivers, each placed at the middle of its longest reach inside the frame
+# https://www.naturalearthdata.com/downloads/10m-physical-vectors/
+fetch("https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip", "02.inputs/naturalearth/raw/ne_10m_rivers_lake_centerlines.zip")
+river_reaches <- sf::st_read("/vsizip/02.inputs/naturalearth/raw/ne_10m_rivers_lake_centerlines.zip", wkt_filter = frame_wkt, quiet = TRUE) |>
+  dplyr::filter(featurecla == "River", !is.na(name)) |> dplyr::select(name) |> to_km() |> sf::st_intersection(sf::st_buffer(sf::st_as_sfc(frame), -40)) |>
+  sf::st_cast("MULTILINESTRING") |> sf::st_cast("LINESTRING")
+river_reaches <- dplyr::slice_max(dplyr::group_by(dplyr::mutate(river_reaches, km = as.numeric(sf::st_length(river_reaches))), name), km, n = 1, with_ties = FALSE) |> dplyr::ungroup()
+river_names <- sf::st_set_geometry(river_reaches, sf::st_cast(sf::st_line_sample(sf::st_geometry(river_reaches), sample = 0.5), "POINT"))
+# The name of each neighbouring province, and of the Republic of the Congo, sits at the centre of the largest circle that fits inside the part of it
+# that the frame holds, clear of the key and 45 km from every river name, where that part is 5,000 km² or more
+key_box <- sf::st_as_sfc(sf::st_bbox(c(xmin = frame[["xmin"]], ymin = frame[["ymax"]] - 330, xmax = frame[["xmin"]] + 140, ymax = frame[["ymax"]]), crs = map_crs))
+neighbours <- rbind(sf::st_sf(label = map_provinces$NAME_1, geometry = sf::st_geometry(map_provinces))[map_provinces$NAME_1 != "Mai-Ndombe", ],
+  sf::st_sf(label = sub(" OF ", " OF\n", toupper(map_countries$NAME_LONG)), geometry = sf::st_geometry(map_countries))[map_countries$ADM0_A3 == "COG", ]) |>
+  sf::st_intersection(sf::st_difference(sf::st_buffer(sf::st_as_sfc(frame), -25), sf::st_union(key_box, sf::st_union(sf::st_buffer(sf::st_geometry(river_names), 45)))))
+neighbours <- sf::st_cast(sf::st_cast(sf::st_collection_extract(neighbours, "POLYGON"), "MULTIPOLYGON"), "POLYGON")
+neighbours <- neighbours[as.numeric(sf::st_area(neighbours)) >= 5000, ]
+# With no segments asked for, the circle comes back as the line from its centre to its edge, so the centre is the line's first point
+neighbour_names <- sf::st_sf(label = neighbours$label, geometry = sf::st_sfc(purrr::map(sf::st_inscribed_circle(sf::st_geometry(neighbours), dTolerance = 1, nQuadSegs = 0),
+  \(l) sf::st_point(l[1, ])), crs = map_crs))
+landscape_map <- function(terrain) {
+  cod <- dplyr::filter(map_countries, ADM0_A3 == "COD")
+  locator <- tmap::tm_shape(map_countries, bbox = sf::st_bbox(sf::st_buffer(sf::st_as_sfc(sf::st_bbox(cod)), 100))) + tmap::tm_polygons(fill = "grey95", col = "grey60", lwd = 0.3) +
+    tmap::tm_shape(cod) + tmap::tm_polygons(fill = "grey80", col = "grey30", lwd = 0.4) +
+    tmap::tm_shape(province_line) + tmap::tm_polygons(fill = "red", col = "red", lwd = 0.3) +
+    tmap::tm_shape(sf::st_as_sfc(frame)) + tmap::tm_borders(col = "black", lwd = 0.7)
+  # Towns closer than 15 km to the frame and lake names closer than 40 km are left out, as in fig-study-area
+  inside <- purrr::map(c(towns = -15, lakes = -40), \(d) sf::st_buffer(sf::st_as_sfc(frame), d))
+  m <- if (terrain) {
+    tmap::tm_shape(elevation, bbox = frame) + tmap::tm_raster(col = "elevation", col.scale = elevation_scale, col.legend = tmap::tm_legend(title = "Elevation (m)", group_id = "key")) +
+      tmap::tm_shape(map_relief) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("black", "white")), col_alpha = 0.3, col.legend = tmap::tm_legend_hide())
+  } else {
+    tmap::tm_shape(map_relief, bbox = frame) + tmap::tm_raster(col.scale = tmap::tm_scale_continuous(values = c("grey55", "white")), col.legend = tmap::tm_legend_hide()) +
+      tmap::tm_shape(forest_500m) + tmap::tm_raster(col = "forest", col.scale = landscape_scale, col.legend = tmap::tm_legend(title = "Forest in 2016 (%)", group_id = "key")) +
+      tmap::tm_shape(map_roads[!map_roads$boat, ]) + tmap::tm_lines(col = "grey20", lwd = 0.18)
+  }
+  m <- m + tmap::tm_shape(map_lakes) + tmap::tm_polygons(fill = "turquoise", col = "turquoise4", lwd = 0.3) +
+    tmap::tm_shape(map_rivers) + tmap::tm_lines(col = "turquoise3", lwd = 0.7)
+  if (!terrain) m <- m + tmap::tm_shape(map_roads[map_roads$boat, ]) + tmap::tm_lines(col = "blue3", lwd = 0.7, lty = "dashed") +
+    tmap::tm_shape(map_settlements) + tmap::tm_dots(size = 0.018, fill = "#7a0177") +
+    tmap::tm_add_legend(type = "lines", labels = c("Road, track or path", "Boat route"), col = c("grey20", "blue3"), lwd = c(0.6, 0.8), lty = c("solid", "dashed"), group_id = "key") +
+    tmap::tm_add_legend(type = "symbols", labels = "Settlement or camp", fill = "#7a0177", col = "#7a0177", size = 0.25, group_id = "key")
+  m <- m + tmap::tm_shape(map_provinces) + tmap::tm_borders(col = "grey35", lwd = 0.4, lty = "dashed") +
+    tmap::tm_shape(map_countries) + tmap::tm_borders(col = "grey20", lwd = 0.9) +
+    tmap::tm_shape(province_line) + tmap::tm_borders(col = "red", lwd = 1.5)
+  if (terrain) m <- m + tmap::tm_shape(neighbour_names) + tmap::tm_labels("label", size = 0.5, col = "grey25", options = tmap::opt_tm_labels(point.label = FALSE, remove_overlap = TRUE)) +
+    tmap::tm_shape(river_names) + tmap::tm_labels("name", size = 0.5, col = "turquoise4", fontface = "italic", bgcol = "white", bgcol_alpha = 0.6, options = tmap::opt_tm_labels(point.label = FALSE)) +
+    tmap::tm_shape(sf::st_filter(dplyr::filter(map_lakes, !is.na(label)), inside$lakes)) + tmap::tm_labels("label", size = 0.5, col = "turquoise4", fontface = "italic", ymod = -1.6,
+      bgcol = "white", bgcol_alpha = 0.6)
+  m <- m + tmap::tm_shape(sf::st_filter(map_towns, inside$towns)) + tmap::tm_dots(size = 0.08, fill = "black") +
+    tmap::tm_labels("NAME", size = 0.5, col = "grey5", bgcol = "white", bgcol_alpha = 0.6, xmod = 0.4, options = tmap::opt_tm_labels(just = "left", point.label = FALSE, remove_overlap = TRUE)) +
+    tmap::tm_grid(lines = TRUE, lwd = 0.2, labels.size = 0.5) +
+    tmap::tm_scalebar(breaks = c(0, 50), text.size = 0.45, allow_clipping = TRUE, group_id = "key") +
+    tmap::tm_credits(paste0("1:", format(map_scale, big.mark = ",", scientific = FALSE), "\nGrid in km\n", lc_grid$crsCode), size = 0.45, col = "grey20", group_id = "key") +
+    tmap::tm_components("key", position = tmap::tm_pos_in("left", "top"), stack = "vertical", frame_combine = TRUE, bg.color = "white") +
+    tmap::tm_layout(frame = TRUE, asp = 0, inner.margins = 0, outer.margins = c(0.06, 0.05, 0.005, 0.01), legend.text.size = 0.45, legend.title.size = 0.55, component.autoscale = FALSE)
+  if (terrain) m <- m + tmap::tm_inset(locator, height = 4, width = 4, group_id = "key") +
+    tmap::tm_compass(type = "4star", size = 1.5, color.dark = "gray60", text.color = "gray60", position = tmap::tm_pos_in("right", "top"))
+  m
+}
+# Both maps are saved at the print size of their slot, keep the printed scale of 1:5,000,000 within one per cent, and are stacked into one image
+landscape_files <- file.path(tempdir(), c("landscape-terrain.png", "landscape-forest.png"))
+for (j in 1:2) tmap::tmap_save(landscape_map(j == 1), landscape_files[j], width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
+landscape_size <- sapply(landscape_files, frame_inches)
+stopifnot(all(abs(1000 * c(frame[["xmax"]] - frame[["xmin"]], frame[["ymax"]] - frame[["ymin"]]) / (landscape_size * 0.0254) / map_scale - 1) < 0.01))
+magick::image_write(magick::image_append(magick::image_read(landscape_files), stack = TRUE), "03.outputs/PNG/fig-landscape-1.png", density = 300)
 ```
 
 ```{r}

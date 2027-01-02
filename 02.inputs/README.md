@@ -461,3 +461,15 @@ Each source takes one entry in this form.
 | Retrieved | 2026-12-27 |
 | Local path | `02.inputs/naturalearth/raw/ne_10m_admin_0_countries.zip`, `02.inputs/naturalearth/raw/ne_10m_populated_places.zip` |
 | Read by | `map-backdrop` |
+
+### Natural Earth rivers
+
+| Field | Entry |
+|---|---|
+| Dataset | Natural Earth, rivers and lake centrelines at 1:10 million |
+| Publisher | Natural Earth |
+| Link | https://www.naturalearthdata.com/downloads/10m-physical-vectors/ |
+| Licence | Public domain, https://www.naturalearthdata.com/about/terms-of-use/ |
+| Retrieved | 2027-01-01 |
+| Local path | `02.inputs/naturalearth/raw/ne_10m_rivers_lake_centerlines.zip` |
+| Read by | `landscape-map` |
