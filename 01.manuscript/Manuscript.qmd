@@ -1,5 +1,6 @@
 ---
-title: "Testing additional drivers against Verra's standard covariates in deforestation risk maps for Mai Ndombe, Democratic Republic of the Congo"
+title: "Driver selection for deforestation risk models by spatial cross-validation"
+subtitle: "A test against the forest edge benchmark in Mai Ndombe, Democratic Republic of the Congo"
 author:
   - name: Seamus Murphy
     orcid: 0000-0002-1792-0351

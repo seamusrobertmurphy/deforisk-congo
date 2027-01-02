@@ -1,6 +1,6 @@
-# Testing additional drivers against Verra's standard covariates in deforestation risk maps for Mai Ndombe, Democratic Republic of the Congo
+# Driver selection for deforestation risk models by spatial cross-validation
 
-
+*A test against the forest edge benchmark in Mai Ndombe, Democratic Republic of the Congo*
 
 ## Abstract
 
