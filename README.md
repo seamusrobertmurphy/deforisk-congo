@@ -137,10 +137,10 @@ In Mai Ndombe province, Democratic Republic of the Congo, a deforestation risk m
 </tbody>
 </table>
 
-![Fig. 6](03.outputs/PNG/fig-risk-maps.png)
+![Fig. 6](03.outputs/PNG/fig-vt0007-polygons.png)
 
-*Fig. 6 Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in Fig. 4.*
+*Fig. 6 Modelled against actual forest loss in the 98 polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021, above, and the prediction test of 2021 to 2026, below. Both axes are on a square root scale, and a point on the line was modelled exactly.*
 
-![Fig. 7](03.outputs/PNG/fig-vt0007-polygons.png)
+![Fig. 7](03.outputs/PNG/fig-risk-maps.png)
 
-*Fig. 7 Modelled against actual forest loss in the 98 polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021, above, and the prediction test of 2021 to 2026, below. Both axes are on a square root scale, and a point on the line was modelled exactly.*
+*Fig. 7 Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in Fig. 4.*

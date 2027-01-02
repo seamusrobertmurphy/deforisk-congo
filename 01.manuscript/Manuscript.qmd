@@ -38,13 +38,20 @@ format:
     number-sections: true
     geometry: margin=2.5cm
     fontsize: 11pt
+    mainfont: Arial
+    sansfont: Arial
+    monofont: Courier New
     colorlinks: false
     include-in-header:
       text: |
         \IfFileExists{/Applications/Microsoft Word.app/Contents/Resources/DFonts/Aptos.ttf}{\newfontfamily\aptos{Aptos}[Path={/Applications/Microsoft Word.app/Contents/Resources/DFonts/}, Extension=.ttf, UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-Bold-Italic]\setkomafont{disposition}{\aptos\bfseries}}{}
         \usepackage{fvextra}
         \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
-        \AtBeginDocument{\ifdefined\normalem\normalem\fi\ifdefined\captionsetup\captionsetup{labelsep=space}\fi}
+        \usepackage{etoolbox}
+        \usepackage{pdflscape}
+        \catcode`⁻=\active \protected\def⁻{\textsuperscript{−}}
+        \AtBeginEnvironment{longtable}{\fontsize{8}{10}\selectfont}
+        \AtBeginDocument{\ifdefined\normalem\normalem\fi\ifdefined\captionsetup\captionsetup{labelsep=space}\captionsetup[table]{font=normalsize}\fi}
 
 filters:
   - _tools/no-code.lua
@@ -84,9 +91,12 @@ fetch <- function(url, file) if (!file.exists(file)) {
   download.file(url, paste0(file, ".part"), mode = "wb")
   file.rename(paste0(file, ".part"), file)
 }
-fmt_tbl <- function(df, right = NULL, md = NULL) {
+# The house table. Three thin rules are drawn, above the header row, below it and below the last row. Only the header is bold, text is 8 pt under
+# the 11 pt of the prose, and cells are left aligned, with columns of numbers right aligned
+fmt_tbl <- function(df, right = NULL, md = NULL, page = page_cm) {
   df <- dplyr::mutate(df, dplyr::across(dplyr::any_of("Year"), as.integer))
   right <- union(names(df)[vapply(df, is.numeric, TRUE)], right)
+  rule <- officer::fp_border(color = "black", width = 0.5)
   # Columns named in md are read as Markdown, so a citation inside a table prints and joins the reference list. A cell that opens with a bracket
   # starts with a non-breaking space, because LaTeX reads a bracket straight after flextable's font command as a font option
   ft <- flextable::flextable(df)
@@ -94,29 +104,71 @@ fmt_tbl <- function(df, right = NULL, md = NULL) {
   # manuscript's folder, are found by adding that folder to pandoc's resource path
   if (!is.null(md)) ft <- rlang::inject(ftExtra::colformat_md(ft, j = !!md, pandoc_args = "--resource-path=01.manuscript"))
   ft <- ft |>
-    flextable::fontsize(size = 9, part = "all") |>
-    flextable::align(align = "center", part = "header") |>
-    flextable::align(j = setdiff(names(df), right), align = "left", part = "body") |>
-    flextable::align(j = right, align = "right", part = "body") |>
+    flextable::border_remove() |>
+    flextable::hline_top(border = rule, part = "header") |>
+    flextable::hline_bottom(border = rule, part = "header") |>
+    flextable::hline_bottom(border = rule, part = "body") |>
+    flextable::font(fontname = "Arial", part = "all") |>
+    flextable::fontsize(size = table_pt, part = "all") |>
+    flextable::bold(part = "header") |>
+    flextable::bold(bold = FALSE, part = "body") |>
+    flextable::align(j = setdiff(names(df), right), align = "left", part = "all") |>
+    flextable::align(j = right, align = "right", part = "all") |>
+    flextable::valign(valign = "center", part = "all") |>
     flextable::colformat_int(big.mark = "") |>
-    flextable::padding(padding.top = 1, padding.bottom = 1, part = "all") |>
+    flextable::padding(padding.top = 1, padding.bottom = 1, padding.left = 3, padding.right = 3, part = "all") |>
+    flextable::line_spacing(space = 1, part = "all") |>
     flextable::set_table_properties(layout = "autofit")
-  # A PDF page holds 16.5 cm of table inside its margins, and LaTeX does not wrap an autofit cell, so a wide table ran off the page. In a PDF each
-  # column therefore takes a share of 16.5 cm by the length of its longest cell, at least its header's and at most 60 characters, and its text wraps
-  # inside the cell. No column is narrower than 1.3 cm or than its longest single word, which cannot wrap
+  # Word and HTML fit the columns to their text themselves. LaTeX does not wrap an autofit cell, so in a PDF each width is computed here from the
+  # cell text. A column whose longest cell fits on one line keeps that width, and the longer columns share the rest of the page by their length.
+  # A table narrower than the page is not stretched. The header of the PDF format sets table text at 8 pt on lines of 10 pt, and a row stretch
+  # of 2 then makes a row of one line 0.7 cm high and a row of two lines 1.1 cm
+  # Word and HTML fit the columns to their text themselves. LaTeX does not wrap an autofit cell, so in a PDF each width is computed here from the
+  # cell text. A table whose cells all fit on one line keeps those widths and is not stretched. Otherwise the widths are the narrowest that hold
+  # every cell in two lines, or in three where two do not fit the page, and so on, and the room left over goes to the columns that wrap. The header
+  # of the PDF format sets table text at 8 pt on lines of 10 pt, and a row stretch of 2 then makes a row of one line 0.7 cm high and a row of two
+  # lines 1.1 cm. page is the width of the text block, which is wider for a table on a landscape page
   if (knitr::is_latex_output()) {
-    page <- 16.5 / 2.54
-    chars <- pmin(pmax(vapply(df, \(v) max(nchar(as.character(v)), 0L, na.rm = TRUE), 1), nchar(names(df)) + 2), 60)
-    longest_word <- vapply(df, \(v) max(nchar(unlist(strsplit(as.character(v), "[[:space:]]+"))), 0L, na.rm = TRUE), 1)
-    floor_w <- pmax(0.5, 0.075 * longest_word + 0.1)
-    w <- page * chars / sum(chars)
-    small <- w < floor_w
-    w[small] <- floor_w[small]
-    w[!small] <- w[!small] * (page - sum(w[small])) / sum(w[!small])
-    ft <- flextable::set_table_properties(flextable::width(ft, width = w), layout = "fixed")
+    text <- purrr::map(df, \(v) dplyr::coalesce(as.character(v), "") |> gsub("\\[-@[A-Za-z0-9]+\\]", "(0000)", x = _) |> gsub("@[A-Za-z0-9]+", cite_text, x = _))
+    cells <- purrr::imap(text, \(v, name) c(name, v))
+    longest <- \(s) max(nchar(unlist(strsplit(s, "[[:space:]]+"))), 0)
+    # The lines a column takes at a width, its bold header being wider than its cells
+    col_lines <- \(v, w) {
+      n <- floor((w - slack_cm) / char_cm + 1e-9)
+      wrap <- \(s, n) max(1L, lengths(strwrap(s, width = max(n, 1) + 1, simplify = FALSE)))
+      max(wrap(v[1], floor(n / bold_wider)), wrap(v[-1], n))
+    }
+    need <- purrr::map_dbl(cells, \(v) max(nchar(v[1]) * bold_wider, nchar(v[-1]))) * char_cm + slack_cm
+    word <- purrr::map_dbl(cells, \(v) max(longest(v[1]) * bold_wider, longest(v[-1]))) * char_cm + slack_cm
+    room <- page - length(need) * 2 * cell_margin_pt * 2.54 / 72.27
+    w <- need
+    if (sum(need) > room) {
+      for (k in 2:12) {
+        w <- purrr::pmap_dbl(list(cells, word, need), \(v, lo, hi) {
+          try <- c(seq(lo, hi, by = 0.05), hi)
+          try[which(purrr::map_int(try, \(x) col_lines(v, x)) <= k)[1]]
+        })
+        if (sum(w) <= room) break
+      }
+      w <- if (sum(w) > room) w * room / sum(w) else w + (room - sum(w)) * (need - w) / sum(need - w)
+    }
+    ft <- flextable::width(ft, width = w, unit = "cm") |>
+      flextable::set_table_properties(layout = "fixed", opts_pdf = list(arraystretch = row_stretch, tabcolsep = cell_margin_pt))
   }
   ft
 }
+# Settings of the house table. page_cm and landscape_cm are the widths of the text block on a portrait and a landscape page, char_cm is the mean
+# width of a character of 8 pt Arial, slack_cm keeps a cell's text off its edge, cite_text stands for a printed author and year citation, and
+# bold_wider is the extra width of a bold header
+table_pt <- 8
+page_cm <- 16.5
+landscape_cm <- 24.7
+char_cm <- 0.135
+slack_cm <- 0.1
+cell_margin_pt <- 2
+cite_text <- "Xxxxxxxxx et al. (0000)"
+bold_wider <- 1.15
+row_stretch <- 2
 num <- \(x, d = 1) gsub("-(?=[0-9])", "−", sprintf(paste0("%.", d, "f"), round(x, d) + 0), perl = TRUE)
 # A count under ten is written as a word in the prose
 in_words <- \(n) if (n >= 1 && n < 10) c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")[n] else prettyNum(n, big.mark = ",")
@@ -210,6 +262,7 @@ Mai Ndombe province covered `r prettyNum(round(area_km2[["mai_ndombe"]]), big.ma
 
 ```{r}
 #| label: fig-landscape
+#| fig-pos: "p"
 #| fig-cap: "The landscape of Mai Ndombe province, at 1:5,000,000. Above, elevation over shaded relief. Below, the share of each 500 m square that was forest in 2016, with roads, tracks and paths in grey, boat routes in dashed blue and named settlements and camps in purple. Turquoise marks rivers and lakes. Red line, Mai Ndombe province; dashed lines, provinces; solid lines, countries."
 #| echo: true
 #| out-width: "6.25in"
@@ -1394,6 +1447,10 @@ Pixels that the pasture map did not predict counted as no pasture, as the code o
 
 @jaffe2021forecasting kept predictors correlated at *r* below 0.6. Of each pair of drivers with an absolute Pearson correlation of 0.6 or more across the 2016 cells, the driver used by more publications was kept. A tie went to the driver entered more often across those publications, then to a driver of the standard set.
 
+```{=latex}
+\begin{landscape}
+```
+
 ```{r}
 #| label: tbl-drivers
 #| tbl-cap: !expr paste0("Possible drivers of forest loss considered for the risk model of Mai Ndombe, each measured for every 5 km grid cell. The Pub.# column gave the number of the ", dplyr::n_distinct(readr::read_csv("02.inputs/derived/review-model-drivers.csv", show_col_types = FALSE)$key), " publications in the literature review that used each driver. The Verra column marked the ", in_words(sum(driver_columns$standard)), " drivers of the standard set, named in Verra's methods for risk maps. Of any two drivers with an absolute Pearson correlation, *r*, of 0.6 or more across the cells of 2016, the one more publications used was kept. CIESIN, Center for Integrated Earth System Information; FAO, Food and Agriculture Organization of the United Nations; LANCE FIRMS, Land Atmosphere Near real-time Capability for EOS Fire Information for Resource Management System.")
@@ -1453,8 +1510,13 @@ if (file.exists("03.outputs/TBL/driver-screen.csv")) {
         is.na(spread) ~ "No, no value in any cell",
         .default = "No, same value in every cell"))
   readr::write_excel_csv(drivers_tbl, "03.outputs/TBL/tbl-drivers.csv")
-  fmt_tbl(drivers_tbl, md = c("Source", "Kept"))
+  # In the PDF the table sits on landscape pages, as in the Word copy, so that no row takes more than two lines
+  fmt_tbl(drivers_tbl, md = c("Source", "Kept"), page = landscape_cm)
 }
+```
+
+```{=latex}
+\end{landscape}
 ```
 
 ## Spatial model
@@ -1821,29 +1883,6 @@ sel_vt |>
 ```
 
 ```{r}
-#| label: fig-risk-maps
-#| fig-cap: "Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in @fig-forest-loss."
-#| echo: true
-#| fig-width: 6.25
-#| fig-height: 7.7
-#| out-width: "6.25in"
-# The forecast share of each cell's forest lost from 2021 to 2026, from the maps that inla-maps wrote, drawn in the frame and classes of fig-forest-loss
-# so that the forecasts read against the loss observed in its lower map
-risk_p2 <- readr::read_csv("03.outputs/TBL/risk-cells.csv", show_col_types = FALSE) |> dplyr::filter(period == "p2") |>
-  dplyr::mutate(x = round((x - 2500) / 5000) * 5000 + 2500, y = round((y - 2500) / 5000) * 5000 + 2500)
-risk_raster <- \(m) with(dplyr::filter(risk_p2, model == m), terra::rast(data.frame(x = x / 1000, y = y / 1000, lost = 100 * risk), type = "xyz", crs = map_crs$wkt))
-risk_files <- file.path(tempdir(), c("risk-standard.png", "risk-full.png"))
-for (j in 1:2) tmap::tmap_save(loss_map("p2", c("Standard set", "Full set")[j], frame, j == 1,
-  raster = risk_raster(c("standard", "full")[j]), legend = "Forecast loss (%)"), risk_files[j], width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
-# Both maps keep the printed scale of 1:5,000,000 within one per cent
-risk_size <- sapply(risk_files, frame_inches)
-stopifnot(all(abs(1000 * c(frame[["xmax"]] - frame[["xmin"]], frame[["ymax"]] - frame[["ymin"]]) / (risk_size * 0.0254) / map_scale - 1) < 0.01))
-cowplot::ggdraw() + cowplot::draw_image(risk_files[1], x = 0, y = 0.5, width = 1, height = 0.5) +
-  cowplot::draw_image(risk_files[2], x = 0, y = 0, width = 1, height = 0.5) +
-  ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
-```
-
-```{r}
 #| label: fig-vt0007-polygons
 #| fig-cap: !expr paste0("Modelled against actual forest loss in the ", nrow(coarse), " polygons of 100,000 ha, for the benchmark and both alternative maps, in the fit test of 2016 to 2021, above, and the prediction test of 2021 to 2026, below. Both axes are on a square root scale, and a point on the line was modelled exactly.")
 #| fig-width: 6.25
@@ -1869,6 +1908,29 @@ ggplot2::ggplot(test_polygons, ggplot2::aes(actual, modelled)) +
   ggplot2::labs(x = "Actual forest loss (ha)", y = "Modelled forest loss (ha)") +
   ggplot2::theme_bw(base_size = 9) + ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), strip.background = ggplot2::element_rect(fill = "grey92"),
     axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+#| label: fig-risk-maps
+#| fig-cap: "Forest loss forecast for 2021 to 2026 in the 5 km cells of Mai Ndombe, from the standard set, above, and the full set, below, at 1:5,000,000. Each cell shows the share of its forest in 2021 that the model expected to be lost. Lines and colours of the base map as in @fig-forest-loss."
+#| echo: true
+#| fig-width: 6.25
+#| fig-height: 7.7
+#| out-width: "6.25in"
+# The forecast share of each cell's forest lost from 2021 to 2026, from the maps that inla-maps wrote, drawn in the frame and classes of fig-forest-loss
+# so that the forecasts read against the loss observed in its lower map
+risk_p2 <- readr::read_csv("03.outputs/TBL/risk-cells.csv", show_col_types = FALSE) |> dplyr::filter(period == "p2") |>
+  dplyr::mutate(x = round((x - 2500) / 5000) * 5000 + 2500, y = round((y - 2500) / 5000) * 5000 + 2500)
+risk_raster <- \(m) with(dplyr::filter(risk_p2, model == m), terra::rast(data.frame(x = x / 1000, y = y / 1000, lost = 100 * risk), type = "xyz", crs = map_crs$wkt))
+risk_files <- file.path(tempdir(), c("risk-standard.png", "risk-full.png"))
+for (j in 1:2) tmap::tmap_save(loss_map("p2", c("Standard set", "Full set")[j], frame, j == 1,
+  raster = risk_raster(c("standard", "full")[j]), legend = "Forecast loss (%)"), risk_files[j], width = slot[["width"]], height = slot[["height"]], units = "in", dpi = 300)
+# Both maps keep the printed scale of 1:5,000,000 within one per cent
+risk_size <- sapply(risk_files, frame_inches)
+stopifnot(all(abs(1000 * c(frame[["xmax"]] - frame[["xmin"]], frame[["ymax"]] - frame[["ymin"]]) / (risk_size * 0.0254) / map_scale - 1) < 0.01))
+cowplot::ggdraw() + cowplot::draw_image(risk_files[1], x = 0, y = 0.5, width = 1, height = 0.5) +
+  cowplot::draw_image(risk_files[2], x = 0, y = 0, width = 1, height = 0.5) +
+  ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white", colour = NA))
 ```
 
 # Discussion

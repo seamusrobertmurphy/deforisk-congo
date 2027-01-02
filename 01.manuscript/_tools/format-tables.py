@@ -8,16 +8,20 @@ Runs over a rendered .docx and sets, on every data table:
     widest body cell, or the longest word of its header, on one line, measured
     in the table font. A year column stays narrow and a long label column gets
     the room. Asked by Seamus on 2026-11-01 so that every body row is one line.
-  * landscape    a table whose one-line needs exceed 16.5 cm is given its own
-    section on a landscape page, the full text width wide, with the sections
+  * landscape    a table whose rows would take more than three lines at 16.5 cm is
+    given its own section on a landscape page, the full text width wide, with the sections
     before and after it portrait. Every added section keeps the default footer
     and drops the title page footer and the page number start, so the numbers
     run on through every page. Two wide tables with only blank paragraphs
     between them share one landscape section. Asked by Seamus on 2026-11-01.
     A table too wide even for landscape is scaled down, its body rows let wrap,
     and named in the run's output.
-  * row height   0.6 cm on every body row as an exact height, one line of 8 pt,
-    and on the header row the height its wrapped words need, as a minimum
+  * row height   0.7 cm for a row whose text takes one line and 1.1 cm for a row of
+    two lines, header and body alike, and 0.4 cm more for each further line, as a
+    minimum. Asked by Seamus on 2027-01-01.
+  * wrapping     a table whose one-line needs exceed 16.5 cm stays on a portrait page
+    when its rows then take three lines or fewer. Its short columns keep their
+    one-line width and its long columns share the rest by their length
   * cell text    left justified, overriding the per-cell alignment knitr
     writes as direct formatting
   * table font   8 pt, belt and braces over the Table style
@@ -51,8 +55,10 @@ W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 w = lambda tag: f"{{{W}}}{tag}"
 
 TABLE_WIDTH_CM = 16.5
-HEADER_ROW_CM = 1.1
-BODY_ROW_CM = 0.6
+ROW_ONE_CM = 0.7
+ROW_TWO_CM = 1.1
+ROW_LINE_CM = 0.4
+MAX_PORTRAIT_LINES = 3
 TABLE_PT = 8
 JUSTIFY = "left"
 
@@ -120,11 +126,12 @@ def content_needs(tbl, pt):
     return [n + CELL_MARGIN_TWIPS for n in need]
 
 
-def header_lines(tbl, widths, pt):
-    """Lines the tallest header cell needs when its words wrap in the given widths."""
+def row_lines(tr, widths, pt):
+    """Lines the tallest cell of a row needs when its words wrap in the given widths."""
     most = 1
-    for tc, width in zip(tbl.findall(w("tr"))[0].findall(w("tc")), widths):
+    for tc, width in zip(tr.findall(w("tc")), widths):
         room = width - CELL_MARGIN_TWIPS
+        total = 0
         for line in cell_lines(tc):
             lines, cur = 1, 0
             for word in line.split():
@@ -133,8 +140,42 @@ def header_lines(tbl, widths, pt):
                     lines, cur = lines + 1, wd
                 else:
                     cur = cur + sp + wd if cur else wd
-            most = max(most, lines)
+            total += lines
+        most = max(most, total)
     return most
+
+
+def row_twips(lines):
+    """0.7 cm for one line, 1.1 cm for two, and 0.4 cm for each line after that."""
+    cm = ROW_ONE_CM if lines <= 1 else ROW_TWO_CM + (lines - 2) * ROW_LINE_CM
+    return cm_to_twips(cm)
+
+
+def share_widths(needs, target):
+    """Column widths for a table of the target width. When every cell fits on one line the
+    width is shared by need. Otherwise a column that needs less than an equal share keeps
+    its one-line width, and the longer columns share the rest by their need and wrap."""
+    tot = sum(needs)
+    if tot <= 0:
+        return None
+    if tot <= target:
+        new = [int(round(v * target / tot)) for v in needs]
+    else:
+        even = target / len(needs)
+        long = [v > even for v in needs]
+        rest = target - sum(v for v, l in zip(needs, long) if not l)
+        wide = sum(v for v, l in zip(needs, long) if l)
+        new = [int(round(v * rest / wide)) if l else v for v, l in zip(needs, long)]
+    new[-1] += target - sum(new)          # absorb rounding
+    return new
+
+
+def portrait_lines(tbl, target, pt):
+    """The most lines any row takes when the table is laid out at the portrait width."""
+    widths = share_widths(content_needs(tbl, pt), target)
+    if not widths:
+        return 1
+    return max(row_lines(tr, widths, pt) for tr in tbl.findall(w("tr")))
 
 SPEC_PATH = pathlib.Path(__file__).with_name("table-format.json")
 SPEC = json.loads(SPEC_PATH.read_text()) if SPEC_PATH.exists() else []
@@ -220,12 +261,8 @@ def format_table(tbl, spec=None, width=None):
         else:
             old = content_needs(tbl, TABLE_PT)
             fits = sum(old) <= target
-            if not fits:
-                print(f"    a table needs {sum(old) * 2.54 / 1440:.1f} cm and has {target * 2.54 / 1440:.1f} cm, so its body rows may wrap")
-        tot = sum(old)
-        if tot > 0:
-            new = [int(round(v * target / tot)) for v in old]
-            new[-1] += target - sum(new)          # absorb rounding
+        new = share_widths(old, target)
+        if new:
             for c, v in zip(cols, new):
                 c.set(w("w"), str(v))
             # cell widths follow the grid
@@ -247,13 +284,9 @@ def format_table(tbl, spec=None, width=None):
         if rh:
             h.set(w("val"), str(rh["val"]))
             h.set(w("hRule"), rh["hRule"])
-        elif i == 0:
-            lines = header_lines(tbl, new, TABLE_PT) if new else 3
-            h.set(w("val"), str(lines * LINE_TWIPS + 80))
-            h.set(w("hRule"), "atLeast")
         else:
-            h.set(w("val"), str(cm_to_twips(BODY_ROW_CM)))
-            h.set(w("hRule"), "exact" if fits else "atLeast")
+            h.set(w("val"), str(row_twips(row_lines(tr, new, TABLE_PT) if new else 1)))
+            h.set(w("hRule"), "atLeast")
 
         cellspec = (spec or {}).get("header_cells" if i == 0 else "body_cells") or []
         for k, tc in enumerate(tr.findall(w("tc"))):
@@ -468,9 +501,9 @@ def process(path):
                     caption = t
                     break
         spec = spec_for(caption, len(ensure_grid(tbl).findall(w("gridCol"))))
-        # a table whose one-line needs exceed the portrait width goes on its own landscape page
+        # a table whose rows would take more than three lines at the portrait width goes on its own landscape page
         landscape = (spec is None and outer is not None and outer.getparent() is body
-                     and sum(content_needs(tbl, TABLE_PT)) > portrait_width)
+                     and portrait_lines(tbl, portrait_width, TABLE_PT) > MAX_PORTRAIT_LINES)
         format_table(tbl, spec, landscape_width if landscape else portrait_width)
         if landscape:
             wide.append(outer)
@@ -490,7 +523,7 @@ def process(path):
             zout.writestr(name, data)
     shutil.move(tmp, path)
     print(f"  {path.name}: {n} tables set to {TABLE_WIDTH_CM} cm, columns shared by content, "
-          f"{BODY_ROW_CM} cm body rows, {TABLE_PT} pt, {JUSTIFY}-justified")
+          f"{ROW_ONE_CM} cm rows of one line, {ROW_TWO_CM} cm rows of two, {TABLE_PT} pt, {JUSTIFY}-justified")
 
 
 if __name__ == "__main__":

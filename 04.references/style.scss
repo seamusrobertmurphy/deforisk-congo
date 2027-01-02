@@ -16,7 +16,8 @@ $link-color: #000000;
 /* =================================== */
 /* TYPOGRAPHY VARIABLES                */
 /* =================================== */
-$font-family-sans-serif: "Source Sans Pro", -apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+/* Arial, the font of the Word and PDF copies */
+$font-family-sans-serif: Arial, "Helvetica Neue", Helvetica, sans-serif;
 
 /* Root font sizes */
 $font-size-root: 14px;
@@ -35,7 +36,7 @@ $code-font-size: 10px;
 
 /* All headings: unified size and styling */
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Open Sans", sans-serif !important;
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
   font-weight: 600 !important;
   font-size: 1.2rem !important;
   line-height: 1.3 !important;
